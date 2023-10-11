@@ -26,10 +26,10 @@ Running this gradle target will build images with specific tools and download ot
 |capture-proxy-es (Source cluster proxy)|The Traffic Capture Proxy Server acts as a middleman, capturing traffic going to a source, which can then be used by the Traffic Replayer.|https://localhost:19200|
 |capture-proxy-es (Elasticsearch)|http://localhost:9200|
 |replayer|The Traffic Replayer consumes streams of IP packets that were previously recorded by the Traffic Capture Proxy Server and replays the requests to another HTTP server, recording the packet traffic of the new interactions|Pulls from Kafka and Pushes to Target|
-|kafka|localhost:9092|
-|opensearchtarget| https://localhost:29200 |
-|trafficcomparator| localhost:9220  |
-|zookeeper| localhost:2181  |
+|kafka|Stores HTTP(s) requests intended for source cluster|localhost:9092
+|opensearchtarget|Target cluster where both historical and live data is migrated to|https://localhost:29200 |
+|trafficcomparator|TODO:TBD|localhost:9220|
+
 
 
 
