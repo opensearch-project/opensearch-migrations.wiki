@@ -19,15 +19,16 @@ cd TrafficCapture
 Running this gradle target will build images with specific tools and download other images to generate an end-to-end solution locally. After running you should see the following containers:
 
 
-|Name|Accessible Port and Protocol|
+|Name|How to access|
 |---------------------|:--------------:|
-| fetch               | TBD.|
-| capture-proxy-es-1  | https://localhost:19200 |
-| capture-proxy-es-1  | https://localhost:9200  |
-| kafka-1             | localhost:9092  |
-| opensearchtarget-1  | https://localhost:29200 |
-| trafficcomparator-1 | localhost:9220  |
-| zookeeper-1         | localhost:2181  |
+|migration-console|command line drive|
+| fetch |TODO|
+| capture-proxy-es (Source cluster proxy)| https://localhost:19200 |
+| capture-proxy-es (Elasticsearch) | http://localhost:9200  |
+| kafka-1 | localhost:9092  |
+| opensearchtarget-1| https://localhost:29200 |
+| trafficcomparator-1| localhost:9220  |
+| zookeeper-1| localhost:2181  |
 
 
 
