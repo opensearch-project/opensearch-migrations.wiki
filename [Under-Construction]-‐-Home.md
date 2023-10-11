@@ -19,16 +19,17 @@ cd TrafficCapture
 Running this gradle target will build images with specific tools and download other images to generate an end-to-end solution locally. After running you should see the following containers:
 
 
-|Name|How to access|
+|Name|Description|How to access|
 |---------------------|:--------------:|
-|migration-console|command line drive|
-| fetch |TODO|
-| capture-proxy-es (Source cluster proxy)| https://localhost:19200 |
-| capture-proxy-es (Elasticsearch) | http://localhost:9200  |
-| kafka-1 | localhost:9092  |
-| opensearchtarget-1| https://localhost:29200 |
-| trafficcomparator-1| localhost:9220  |
-| zookeeper-1| localhost:2181  |
+|migration-console|A container that contains command-line tools used to facilitate a migration|command line drive|
+|fetch|TODO|
+|capture-proxy-es (Source cluster proxy)|The Traffic Capture Proxy Server acts as a middleman, capturing traffic going to a source, which can then be used by the Traffic Replayer.|https://localhost:19200|
+|capture-proxy-es (Elasticsearch)|http://localhost:9200|
+|replayer|The Traffic Replayer consumes streams of IP packets that were previously recorded by the Traffic Capture Proxy Server and replays the requests to another HTTP server, recording the packet traffic of the new interactions|Pulls from Kafka and Pushes to Target|
+|kafka|localhost:9092|
+|opensearchtarget| https://localhost:29200 |
+|trafficcomparator| localhost:9220  |
+|zookeeper| localhost:2181  |
 
 
 
