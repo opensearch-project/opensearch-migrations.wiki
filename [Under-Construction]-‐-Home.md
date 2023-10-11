@@ -18,22 +18,17 @@ cd TrafficCapture
 ```
 Running this gradle target will build images with specific tools and download other images to generate an end-to-end solution locally. After running you should see the following containers:
 
-+---------------------+----------------+-----------------+
-| Name                | Container Port | Mapping         |
-+---------------------+----------------+-----------------+
-| zookeeper-1         | 2181           | localhost:2181  |
-+---------------------+----------------+-----------------+
-| kafka-1             | 9092           | localhost:9092  |
-+---------------------+----------------+-----------------+
-| capture-proxy-es-1  | 19200          | localhost:19200 |
-| capture-proxy-es-1  | 9200           | localhost:9200  |
-+---------------------+----------------+-----------------+
-| fetch               | TBD.           | localhost:TBD   |
-+---------------------+----------------+-----------------+
-| opensearchtarget-1  | 9200           | localhost:29200 |
-+---------------------+----------------+-----------------+
-| trafficcomparator-1 | 9220           | localhost:9220  |
-+---------------------+----------------+-----------------+
+
+| Name                | Accessible Port and Protocol |
+|---------------------|:--------------:|
+| fetch               | TBD. |
+| capture-proxy-es-1  | https://localhost:19200 |
+| capture-proxy-es-1  | https://localhost:9200  |
+| kafka-1             | localhost:9092  |
+| opensearchtarget-1  | https://localhost:29200 |
+| trafficcomparator-1 | localhost:9220  |
+| zookeeper-1         | localhost:2181  |
+
 
 
 ### How to deploy to AWS
