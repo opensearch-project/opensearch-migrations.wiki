@@ -21,7 +21,7 @@ Running this gradle target will build images with specific tools and download ot
 
 |Name|Description|How to access|
 |----|-----------|:--------------:|
-|migration-console|A container that contains command-line tools used to facilitate a migration|command line drive|
+|migration-console|A container that contains command-line tools used to facilitate a migration. For example, OpenSearch Benchmarks can run from this container.|command line drive|
 |fetch|TODO|
 |capture-proxy-es (Source cluster proxy)|The Traffic Capture Proxy Server acts as a middleman, capturing traffic going to a source, which can then be used by the Traffic Replayer.|https://localhost:19200|
 |capture-proxy-es (Elasticsearch)|http://localhost:9200|
@@ -33,7 +33,18 @@ Running this gradle target will build images with specific tools and download ot
 
 
 
+
 ### How to deploy to AWS
 
 
+### How does it work?
 
+The workloads are started from the Migration Console. There are several options to migrate or compare data with this solution. This options are listed as:
+* Historical Fetch
+* Capture and Replay
+* A combination of Historical Fetch and Capture and Replay
+
+The user has the option to start a Historical Fetch migration, enabling the bulk retrieval of data from the source cluster and its subsequent transfer to the target cluster. The solution also provides a "Capture and Replay" mode for transmitting live or on-demand traffic. Users have the flexibility to immediately replay this data or schedule it for replay from a Kafka topic at a future time. (A detailed guide on the "replay later" process will be available in a separate document.) Traffic can be generated using the OpenSearch Benchmark and is temporarily housed in Kafka before moving to the "Source Cluster." Subsequently, the Replayer processes the captured traffic and directs it to the Target cluster. For in-depth analysis, logs from the Traffic Replayer, which include tuples of both source and target requests and responses, are saved in persistent storage for the user's analysis. TODO: Update with metrics cluster, once available.
+
+
+### How to run
