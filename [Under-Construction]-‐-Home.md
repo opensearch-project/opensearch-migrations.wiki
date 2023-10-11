@@ -13,7 +13,7 @@ This solution may work with other versions of the libraries below but it has bee
 
 From the root the opensearch-migrations repo or downloaded package, run the following:
 ```
-cd TrafficCapture
+cd TrafficCapture # TODO - Make target accessible from home directory so cd is not needed.
 ./gradlew :dockerSolution:composeUp
 ```
 Running this gradle target will build images with specific tools and download other images to generate an end-to-end solution locally. After running you should see the following containers:
