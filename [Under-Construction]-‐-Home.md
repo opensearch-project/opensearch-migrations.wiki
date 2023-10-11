@@ -20,7 +20,7 @@ Running this gradle target will build images with specific tools and download ot
 
 
 |Name|Description|How to access|
-|---------------------|:--------------:|
+|----|-----------|:--------------:|
 |migration-console|A container that contains command-line tools used to facilitate a migration|command line drive|
 |fetch|TODO|
 |capture-proxy-es (Source cluster proxy)|The Traffic Capture Proxy Server acts as a middleman, capturing traffic going to a source, which can then be used by the Traffic Replayer.|https://localhost:19200|
