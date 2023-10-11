@@ -19,9 +19,9 @@ cd TrafficCapture
 Running this gradle target will build images with specific tools and download other images to generate an end-to-end solution locally. After running you should see the following containers:
 
 
-| Name                | Accessible Port and Protocol |
+|Name|Accessible Port and Protocol|
 |---------------------|:--------------:|
-| fetch               | TBD. |
+| fetch               | TBD.|
 | capture-proxy-es-1  | https://localhost:19200 |
 | capture-proxy-es-1  | https://localhost:9200  |
 | kafka-1             | localhost:9092  |
