@@ -34,6 +34,7 @@ From the AWS console, go to Amazon Elastic Container Service, then open your res
 From the migration console, run the following commands from “kafka/bin directory”
    1- List Kafka topics
      `./kafka-topics.sh --bootstrap-server "$MIGRATION_KAFKA_BROKER_ENDPOINTS" –list --command-config ../../aws/msk-iam-auth.properties`
+
    2- Delete the topic listed in the previous command
       `./kafka-topics.sh --bootstrap-server "$MIGRATION_KAFKA_BROKER_ENDPOINTS" --delete --topic <TOPIC_NAME_HERE> --command-config ../../aws/msk-iam-auth.properties`
 Question for Greg and Tanner: How does the proxy handle Kafka reset
