@@ -32,6 +32,7 @@ From the AWS console, go to Amazon Elastic Container Service, then open your res
 
 ### 5. Reset Kafka
 From the migration console, run the following commands from “kafka/bin directory”
+
    1- List Kafka topics
      `./kafka-topics.sh --bootstrap-server "$MIGRATION_KAFKA_BROKER_ENDPOINTS" –list --command-config ../../aws/msk-iam-auth.properties`
 
