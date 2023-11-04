@@ -18,6 +18,7 @@ c. Bind the Capture Proxy to the node’s new port
 d. The Capture Proxy will now capture the incoming traffic, store it in kafka and forward it to the coordinator node on it’s new port.
 
 This is the command that runs the Capture Proxy:
+
 `/runJavaWithClasspath.sh org.opensearch.migrations.trafficcapture.proxyserver.CaptureProxy  --kafkaConnection kafka:9092 --destinationUri  https://localhost:19200  --insecureDestination --listenPort 9200 --sslConfigFile /usr/share/elasticsearch/config/proxy_tls.yml`
 
 ### 2. Run Index Configuration Migration Tool
