@@ -9,13 +9,10 @@ The following steps demonstrate how to use the solution to perform a complete mi
 
 To install a capture proxy on a coordinator node, the following needs to happen:
 
-   1-	Reassign the coordinator node’s port to a different port (so that the Capture Proxy can take over that port and start listening on it) 
-
-   2-   Assign the original to the Capture Proxy
-
-   3-	Bind the Capture Proxy to the node’s new port (command?)
-
-   4-	The Capture Proxy will now capture the incoming traffic, store it in kafka and forward it to the coordinator node on it’s new port.
+a. Reassign the coordinator node’s port to a different port (so that the Capture Proxy can take over that port and start listening on it)
+b. Assign the original to the Capture Proxy
+c. Bind the Capture Proxy to the node’s new port
+d. The Capture Proxy will now capture the incoming traffic, store it in kafka and forward it to the coordinator node on it’s new port.
 
 This is the command that runs the Capture Proxy:
 `/runJavaWithClasspath.sh org.opensearch.migrations.trafficcapture.proxyserver.CaptureProxy  --kafkaConnection kafka:9092 --destinationUri  https://localhost:19200  --insecureDestination --listenPort 9200 --sslConfigFile /usr/share/elasticsearch/config/proxy_tls.yml`
@@ -38,13 +35,13 @@ From the migration console, run the following commands from “kafka/bin directo
 
    2- Delete the topic listed in the previous command
       `./kafka-topics.sh --bootstrap-server "$MIGRATION_KAFKA_BROKER_ENDPOINTS" --delete --topic <TOPIC_NAME_HERE> --command-config ../../aws/msk-iam-auth.properties`
-Question for Greg and Tanner: How does the proxy handle Kafka reset
+    
 ### 6. Complete Historical Backfill using Data Prepper
-TODO: Kartik/ Brian
+
 ### 7. Start Replayer
 From the AWS console, go to Amazon Elastic Container Service, then open your respective migration cluster, open the Tasks tab. Start the “migration-{stage}-traffic-replayer”.
 
 ### 8. Verify Results
-TODO: Mikayla
+
 ### 9. Remove Migration Assistant Cloud Formation Stacks
 Refer to the “Uninstall the solution” section of this guide.
