@@ -10,8 +10,11 @@ The following steps demonstrate how to use the solution to perform a complete mi
 To install a capture proxy on a coordinator node, the following needs to happen:
 
 a. Reassign the coordinator node’s port to a different port (so that the Capture Proxy can take over that port and start listening on it)
+
 b. Assign the original to the Capture Proxy
+
 c. Bind the Capture Proxy to the node’s new port
+
 d. The Capture Proxy will now capture the incoming traffic, store it in kafka and forward it to the coordinator node on it’s new port.
 
 This is the command that runs the Capture Proxy:
