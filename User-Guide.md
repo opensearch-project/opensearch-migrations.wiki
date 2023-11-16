@@ -1,51 +1,81 @@
-Please keep in mind that this document is still under construction.
+# Capture Proxy
 
-The following steps demonstrate how to use the solution to perform a complete migration, including backfill and continuous traffic capture. This method words without disrupting traffic intended for your source cluster by making the following assumptions:
+## How to attach a Capture Proxy on a coordinator node.
 
-* The proxy can be installed on multiple coordinator nodes in a rolling deployment way. At least one coordinating node has to be enabled at all times
-* A “last modified” timestamp field must exist on all migrated documents for optimistic locking. TODO: Specify request format. 
+Follow documentation for [deploying solution](../../deployment/README.md). Then, on a cluster with at least two coordinator nodes, the user can attach a Capture Proxy on a node by following these steps:
+Please note that this is one method for installing the Capture Proxy on a node, and that these steps may vary depending on your environment.
 
-### 1. Prerequisite: Setup proxy on each coordinating node 
 
-To install a capture proxy on a coordinator node, the following needs to happen:
+These are the **prerequisites** to being able to attach the Capture Proxy:
 
-a. Reassign the coordinator node’s port to a different port (so that the Capture Proxy can take over that port and start listening on it)
+* **Make sure that your MSK client is accessible by the coordinator nodes in the cluster*
+    * Add the following IAM policy to the node/EC2 instance so that it’s able to store the captured traffic in Kafka:
+    * From the AWS Console, go to the EC2 instance page, click on **IAM Role**,  click on **Add permissions**, choose **Create inline policy**, click on **JSON VIEW** then add the following policy (replace region and account-id).
 
-b. Assign the original to the Capture Proxy
+    ```json
+    {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Action": "kafka-cluster:Connect",
+                "Resource": "arn:aws:kafka:<region>:<account-id>:cluster/migration-msk-cluster-<stage>/*",
+                "Effect": "Allow"
+            },
+            {
+                "Action": [
+                    "kafka-cluster:CreateTopic",
+                    "kafka-cluster:DescribeTopic",
+                    "kafka-cluster:WriteData"
+                ],
+                "Resource": "arn:aws:kafka:<region>:<account-id>:topic/migration-msk-cluster-<stage>/*",
+                "Effect": "Allow"
+            }
+        ]
+    }
+  ```
 
-c. Bind the Capture Proxy to the node’s new port
+* **Verify Java installation is accessible**. 
+  * From linux command line of that EC2 instance, Check that the JAVA_HOME environment variable is set properly `(echo $JAVA_HOME)`, if not, then try running the following command that might help set it correctly:
 
-d. The Capture Proxy will now capture the incoming traffic, store it in kafka and forward it to the coordinator node on it’s new port.
+    `JAVA_HOME=$(dirname "$(dirname "$(type -p java)")")`
+      * If that doesn’t work, then find the java directory on your node and set it as $JAVA_HOME
 
-This is the command that runs the Capture Proxy:
+### Follow these steps to attach a Capture Proxy on the node.
 
-`/runJavaWithClasspath.sh org.opensearch.migrations.trafficcapture.proxyserver.CaptureProxy  --kafkaConnection kafka:9092 --destinationUri  https://localhost:19200  --insecureDestination --listenPort 9200 --sslConfigFile /usr/share/elasticsearch/config/proxy_tls.yml`
+1. **Log in to one of the coordinator nodes** for command line access.
+2. **Update node’s port setting**.
+    1. **Update elasticsearch.yml/opensearch.yml**. Add this line to the node’s config file:
+       http.port: 19200
+3. **Restart Elasticsearch/OpenSearch process** so that the process will bind to the newly configured port. For example, if systemctl is available on your linux distribution you can run the following (Note: depending on your installation of Elasticsearch, these methods may not work for you)
+   1. `sudo systemctl restart elasticsearch.service`
+   
+4. **Verify process is bound to new port**. Run netstat -tapn to see if the new port is being listened on.
+   If the new port is not there, then there is a chance that Elasticsearch/ OpenSearch is not running, in that case, you must start the process again. (Depending on your setup, restarting/starting the Elasticsearch process may differ)
+5. **Test the new port** by sending any kind of traffic or request, e.g; curl https://localhost:19200 or http://
+6. **Download Capture Proxy**:
+    1. Go to the Opensearch Migrations latest releases page: https://github.com/opensearch-project/opensearch-migrations/releases/latest
+    2. Copy the link for the Capture Proxy tar file, mind your instance’s architecture.
+    3. `curl -L0 <capture-proxy-tar-file-link> --output CaptureProxyX64.tar.gz`
+    4.  Unpack solution tarball: `tar -xvf CaptureProxyX64.tar.gz`
+    5. `cd CaptureProxyX64/bin`
+7. **Running the Capture Proxy**:
+        1. `nohup ./CaptureProxyX64 --kafkaConnection <msk-endpoint> --destinationUri http://localhost:19200 —listenPort 9200 —enableMSKAuth --insecureDestination &`
 
-### 2. Run Index Configuration Migration Tool
-Run the following command from the Migration-Console
-`python metadata_migration.py -r ~/fetch_migration_logstash/dp_pipeline.yaml`
-
-### 3. Trial Run: Client Requests
-Allow traffic intended for your source cluster to be proxied to source and sent to target via Migration Assistant network path (I.e., Capture Proxy, MSK, Replayer, and Target). Verify HTTP requests to the Target cluster are returning expected reponses. TODO: Mikayla needs to specify how to verify.
-
-### 4. Begin Migration – Suspend Replayer Container
-From the AWS console, go to Amazon Elastic Container Service, then open your respective migration cluster, open the Tasks tab. Stop the “migration-{stage}-traffic-replayer”.
-
-### 5. Reset Kafka
-From the migration console, run the following commands from “kafka/bin directory”
-
-   1- List Kafka topics
-     `./kafka-topics.sh --bootstrap-server "$MIGRATION_KAFKA_BROKER_ENDPOINTS" –list --command-config ../../aws/msk-iam-auth.properties`
-
-   2- Delete the topic listed in the previous command
-      `./kafka-topics.sh --bootstrap-server "$MIGRATION_KAFKA_BROKER_ENDPOINTS" --delete --topic <TOPIC_NAME_HERE> --command-config ../../aws/msk-iam-auth.properties`
+    **Explanation of parameters** in the command above:
     
-### 6. Complete Historical Backfill using Data Prepper
+    * **--kafkaConnection**: your MSK client endpoint.
+    * **--destinationUri**: URI of the server that the Capture Proxy is capturing traffic for.
+    * **--listenPort**: Exposed port for clients to connect to this proxy. (The original port that the node was listening to)
+    * **--enableMSKAuth**: Enables SASL Kafka properties required for connecting to MSK with IAM auth.
+    * **--insecureDestination**: Do not check the destination server’s certificate.
 
-### 7. Start Replayer
-From the AWS console, go to Amazon Elastic Container Service, then open your respective migration cluster, open the Tasks tab. Start the “migration-{stage}-traffic-replayer”.
-
-### 8. Verify Results
-
-### 9. Remove Migration Assistant Cloud Formation Stacks
-Refer to the “Uninstall the solution” section of this guide.
+8. **Test the port** that the Capture Proxy is now listening to.
+    1. `curl https://localhost:9200` or `http://`
+    2. You should expect the same response when sending a request to either ports (9200, 19200), except that the traffic sent to the port that the Capture Proxy is listening to, will be captured and sent to your MSK Client, also forwarded to the new Elasticsearch port.
+9. **Verify requests are sent to Kafka**
+   * **Verify that a new topic has been created**
+     1. Log in to the Migration Console container.
+     2. Go the Kafka tools directory
+       cd kafka-tools/kafka/bin
+     3. Run the following command to list the Kafka topics, and confirm that a new topic was created.
+         `./kafka-topics.sh --bootstrap-server "$MIGRATION_KAFKA_BROKER_ENDPOINTS" --list --command-config ../../aws/msk-iam-auth.properties`
