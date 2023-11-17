@@ -10,4 +10,4 @@ Welcome to the opensearch-migrations wiki!
 
 4. [Migrate Existing Data from Source Cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/4.-Migrate-Existing-Data-from-Source-Cluster)
 
-5 [Migrate Live Data with the Traffic Replayer](https://github.com/opensearch-project/opensearch-migrations/wiki/5.-Migrate-Live-Data-with-the-Traffic-Replayer)
+5. [Migrate Live Data with the Traffic Replayer](https://github.com/opensearch-project/opensearch-migrations/wiki/5.-Migrate-Live-Data-with-the-Traffic-Replayer)
