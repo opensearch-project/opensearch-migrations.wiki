@@ -7,4 +7,4 @@ Welcome to the opensearch-migrations wiki!
 
 [3. Installing Capture Proxy](https://github.com/opensearch-project/opensearch-migrations/wiki/3.-Installing-Capture-Proxy)
 
-[4. Migrate Existing Content from Sou](https://github.com/opensearch-project/opensearch-migrations/wiki/4.-Migrate-Existing-Content-from-Source-Cluster)
+[4.  Migrate Existing Content from Source Cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/4.-Migrate-Existing-Content-from-Source-Cluster)
