@@ -41,7 +41,19 @@ The solution architecture, adaptable for cloud deployment, unfolds as follows:
 :assumption: This architecture is based on the use of AWS cloud infrastructure, but most tools are designed to be cloud-independent. A local containerized version of this solution is also available.
 
 
+Deploying to AWS (covered later in the guide) will deploy the following into your AWS account:
 
+![image](https://github.com/opensearch-project/opensearch-migrations/assets/42596015/6d28199f-e89d-4fd9-9f9c-e343732eee36)
+
+1.	Traffic is directed to the existing cluster, reaching each coordinator node.
+2.	A Capture Proxy is added before each coordinator node in the cluster, allowing for traffic capture and storage in Amazon MSK.
+3.	Once continuous traffic capture is in place, the user initiates a historical backfill.
+4.	Following the backfill, the user replays the captured traffic using a Traffic Replayer.
+5.	The user evaluates the outcomes from routing traffic to both the original and the new cluster.
+6.	After confirming the new cluster’s functionality meets expectations, the user dismantles all related stacks, retaining only the new cluster’s setup. Additionally, the user can retire and discard the old cluster’s legacy infrastructure and all of the solution’s stacks, keeping only the new cluster.
+
+
+### Installing the proxy
 
 
 
