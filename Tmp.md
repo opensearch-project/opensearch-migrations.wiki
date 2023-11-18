@@ -1,1 +1,3 @@
-![image](https://github.com/opensearch-project/opensearch-migrations/assets/42596015/2f636032-af16-4db8-ac2e-5bc2c9378be9)
+
+![image](https://github.com/opensearch-project/opensearch-migrations/assets/42596015/78f73200-b307-4ef8-9a4f-af7c1d5322b7)
+
