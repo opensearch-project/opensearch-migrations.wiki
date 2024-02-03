@@ -2,12 +2,10 @@
 
 ## Table of Contents
 
-1. [Solution Overview](https://github.com/opensearch-project/opensearch-migrations/wiki/1.-Solution-Overview)
+1. [Deploy to AWS](https://github.com/opensearch-project/opensearch-migrations/wiki/2.-Deploy-to-AWS)
 
-2. [Deploy to AWS](https://github.com/opensearch-project/opensearch-migrations/wiki/2.-Deploy-to-AWS)
+2. [Install Capture Proxy](https://github.com/opensearch-project/opensearch-migrations/wiki/3.-Install-Capture-Proxy)
 
-3. [Install Capture Proxy](https://github.com/opensearch-project/opensearch-migrations/wiki/3.-Install-Capture-Proxy)
+3. [Migrate Existing Data from Source Cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/4.-Migrate-Existing-Data-from-Source-Cluster)
 
-4. [Migrate Existing Data from Source Cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/4.-Migrate-Existing-Data-from-Source-Cluster)
-
-5. [Migrate Live Data with the Traffic Replayer](https://github.com/opensearch-project/opensearch-migrations/wiki/5.-Migrate-Live-Data-with-the-Traffic-Replayer)
+4. [Migrate Live Data with the Traffic Replayer](https://github.com/opensearch-project/opensearch-migrations/wiki/5.-Migrate-Live-Data-with-the-Traffic-Replayer)
