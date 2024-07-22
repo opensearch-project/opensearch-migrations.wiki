@@ -68,7 +68,7 @@ The sample data we'll use is [the AWS Public Blockchain dataset](https://registr
 
 The BTC transaction data we'll load into our source cluster is at the S3 URI `s3://aws-public-blockchain/v1.0/btc/transactions/`. 
 
-## Create the AWS Glue Job
+## 6. Create the AWS Glue Job
 
 Select the AWS Glue Connection we created in the previous step in the console and create a Job for it.  We'll want an S3 data source and an Amazon OpenSearch Service data target, configured like so:
 
@@ -101,7 +101,7 @@ curl -u <your username>:<your password> -X PUT "http://<your source cluster doma
 
 You can also adjust any additional settings for this index at time, too.
 
-## Run the Glue Job
+## 7. Run the Glue Job
 
 Once the Glue source/target are configured, you can run the job in the AWS Console to load the data into your source cluster.  This is done by clicking the "Run" button.  You can then watch the progress of the run by clicking on the "Runs" tab in the console.
 
