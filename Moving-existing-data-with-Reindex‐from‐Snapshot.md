@@ -88,7 +88,11 @@ Throughput: 38.13 MiB/sec
 
 ### Moving the Templates and Indices
 
-Now that RFS has a snapshot of your source cluster to work with, we can move your templates and indices to the target cluster.  We do this with the command:
+Now that RFS has a snapshot of your source cluster to work with, we can move your templates and indices to the target cluster.  This entails reading the settings for these entities from the snapshot, possibly performing minor transformations to make the settings compatible with the new target version of OpenSearch, and then re-creating them on the target cluster. 
+
+**NOTE:** If a template or index of the same name already exists on the target cluster, this tool will not overwrite the existing one on the target.  
+
+We do this with the command:
 
 ```shell
 console metadata migrate
