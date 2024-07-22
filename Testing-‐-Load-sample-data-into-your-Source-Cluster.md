@@ -1,6 +1,6 @@
 ## What is this guide?
 
-This guide demonstrates a way to quickly load some test data into an Elasticsearch or OpenSearch source cluster using AWS Glue and the AWS Open Dataset library.  In it, we'll walk through how to index bitcoin transaction data on the source cluster.
+This guide demonstrates a way to quickly load some test data into an Elasticsearch or OpenSearch source cluster using AWS Glue and the AWS Open Dataset library.  In it, we'll walk through how to index bitcoin transaction data on the source cluster.  For more context, check out [the official AWS Docs on setting up Glue connections to OpenSearch](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-connect-opensearch-home.html)
 
 ## 1. Create your source cluster
 
@@ -22,4 +22,14 @@ The key fields are:
 
 ## 3. Create an AWS Glue Connection
 
-We next need to create an AWS Glue Connection in order to provide a path to our source cluster to AWS Glue.  Once again, we can do this via the AWS Console.  Navigate 
+We next need to create an AWS Glue Connection in order to provide a path to our source cluster to AWS Glue.  Once again, we can do this via the AWS Console.  Navigate to the Glue Console and create a new Connection of the `Amazon OpenSearch Service` type, filling in your source cluster's details for each field (including VPC/Subnet/Security group).  Use the Secret from the previous step.
+
+![Screenshot 2024-07-22 at 10 03 33 AM](https://github.com/user-attachments/assets/b5978b2e-de58-4d46-ad47-ac960e729b89)
+
+## 4. (Optional) Examine the source data set
+
+The sample data we'll use is [the AWS Public Blockchain dataset](https://registry.opendata.aws/aws-public-blockchain/), which is freely available.  You can learn more about it [in this blog post](https://aws.amazon.com/blogs/database/access-bitcoin-and-ethereum-open-datasets-for-cross-chain-analytics/), and browse its [contents in S3 with this link](https://us-east-2.console.aws.amazon.com/s3/buckets/aws-public-blockchain).
+
+The BTC transaction data we'll load into our source cluster is at the S3 URI `s3://aws-public-blockchain/v1.0/btc/transactions/`. 
+
+
