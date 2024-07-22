@@ -101,7 +101,7 @@ curl -u <your username>:<your password> -X PUT "http://<your source cluster doma
 
 You can also adjust any additional settings for this index at time, too.
 
-### Run the Glue Job
+## Run the Glue Job
 
 Once the Glue source/target are configured, you can run the job in the AWS Console to load the data into your source cluster.  This is done by clicking the "Run" button.  You can then watch the progress of the run by clicking on the "Runs" tab in the console.
 
