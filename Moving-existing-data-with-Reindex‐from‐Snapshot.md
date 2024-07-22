@@ -94,8 +94,46 @@ Now that RFS has a snapshot of your source cluster to work with, we can move you
 console metadata migrate
 ```
 
-By default, this will migrate none of your templates, all of your non-system indices (those **not** prefixed w/ `.`), and use whatever replica and shard counts you had originally.
+This command is synchronous, meaning it will exit when the migration of your templates/indices finishes.
 
+#### Template/Index allowlisting
 
+By default, the tool has an empty allowlist for templates, meaning none will be migrated.  In contrast, the default allowlist for indices is open, meaning all non-system indices (those not prefixed with `.`) will be migrated.  You can tweak these allowlists with a comma-separated list of items you specifically with to migrate.  If you specify an custom allowlist for the templates or indices, the default allowlist is disregarded and **only** the items you have in your allowlist will be moved.  You can adjust each of those defaults by tweaking the `/etc/migration_services.yaml` file.
 
+**TODO: Link the forthcoming user-guide documentation for this**
+
+You can open up the file like so:
+
+```shell
+vim /etc/migration_services.yaml
+```
+
+Afterwards, you can tweak the default options for `metadata_migration` like so:
+```
+metadata_migration:
+  from_snapshot:
+  min_replicas: 1
+  otel_endpoint: http://localhost:4317
+  index_allowlist: Index1,.my_system_index,logs-2023
+  component_template_allowlist: component2,component7
+  index_template_allowlist: logs_template
+```
+
+In the above example, the tool will migrate the following items from the snapshot per the allowlist:
+* The indices `Index1`, `.my_system_index`, and `logs-2023`
+* The index template `logs_template`
+* The component templates `component2` and `component7`
+
+#### Setting the minimum replica count
+
+As discussed in the [pre-requisite section](#pre-requisites), you may need to adjust the minimum replica count if your target cluster is an Amazon OpenSearch Service Domain in order to confirm to its zonal requirements.  By default, the minimum number of replicas is set to `1`, which works fine if your Domain is in two AZs.  If your domain is in three AZs, you will need to bump this to `2` in the `/etc/migration_services.yaml`:
+
+```
+metadata_migration:
+  from_snapshot:
+  min_replicas: 2 # <====== set here
+  otel_endpoint: http://localhost:4317
+```
+
+How this setting works is by transforming the JSON for your index settings so that the replica count for all migrated indices is no less than `1 + min_replicas`.  
 
