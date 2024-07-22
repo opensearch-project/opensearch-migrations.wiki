@@ -84,9 +84,9 @@ Even though the target type here is OpenSearch, it will work for Elasticsearch a
 
 <img width="666" alt="Screenshot 2024-07-22 at 11 29 22 AM" src="https://github.com/user-attachments/assets/264d0d17-f7f4-4c07-8567-6cae47c3ccd1">
 
-### Run the Glue Job
+### (Optional) Pre-Configure the index settings
 
-By default, the Glue Job will create a single-shard index.  The data set we're using is roughly 1 TB in size, and [the standard guidance](https://www.elastic.co/guide/en/elasticsearch/reference/7.10/size-your-shards.html#shard-size-recommendation) is to keep shards between 10-50 GB in size.  Therefore, we'll want to pre-create out index with more shards:
+By default, the Glue Job will create a single-shard index with no special settings.  The data set we're using is roughly 1 TB in size, and [the standard guidance](https://www.elastic.co/guide/en/elasticsearch/reference/7.10/size-your-shards.html#shard-size-recommendation) is to keep shards between 10-50 GB in size.  Therefore, we'll want to pre-create our index with more shards:
 
 ```
 curl -u <your username>:<your password> -X PUT "http://<your source cluster domain>:9200/bitcoin-data" -H 'Content-Type: application/json' -d'
@@ -99,6 +99,10 @@ curl -u <your username>:<your password> -X PUT "http://<your source cluster doma
 '
 ```
 
-Once the Glue source/target are configured, you can run the job in the AWS Console to load the data into your source cluster.
+You can also adjust any additional settings for this index at time, too.
+
+### Run the Glue Job
+
+Once the Glue source/target are configured, you can run the job in the AWS Console to load the data into your source cluster.  This is done by clicking the "Run" button.  You can then watch the progress of the run by clicking on the "Runs" tab in the console.
 
 
