@@ -135,5 +135,5 @@ metadata_migration:
   otel_endpoint: http://localhost:4317
 ```
 
-How this setting works is by transforming the JSON for your index settings so that the replica count for all migrated indices is no less than `1 + min_replicas`.  
+How this setting works is by transforming the JSON for your index settings so that the replica count for all migrated indices is no less than `1 + min_replicas`.  If your original replica count is larger than the `min_replicas` setting, the tool will not change the value when it is moving the index settings to the target cluster.
 
