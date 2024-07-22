@@ -11,3 +11,18 @@ This approach improves the migration experience by:
 
 You can gain more context on the problem it solves by looking at [this RFC](https://github.com/opensearch-project/OpenSearch/issues/12667) and [this design doc](https://github.com/opensearch-project/opensearch-migrations/blob/main/RFS/docs/DESIGN.md).
 
+## Caveats and Limitations
+
+RFS is under active development as its capabilities are expanded.  With that in mind, here are some current known limitations:
+* **Source Version:** RFS can use Elasticsearch 7.10 and 7.17 as its source cluster
+* **Target Version:** RFS can use OpenSearch 2.14+ as its target cluster
+* **Auth:** RFS support no-auth or basic auth for the source and target
+* **Template and Index Configuration**: RFS provides basic transformations for template/index settings from the source to target versions, but if you have non-standard settings you'll want to pre-create your templates/indices on the target cluster before running RFS.
+
+
+
+
+
+
+
+
