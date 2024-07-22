@@ -47,7 +47,7 @@ The trust policy should allow the AWS Glue Service the ability to assume the rol
 }
 ```
 
-For the permissions, attach the `AWSGlueServiceRole` managed permission set.  Additionally, we need to give the role access to the Secret we created above; make a new inline permission and attach it to the role as well.  It will look something like:
+For the permissions, attach the `AWSGlueServiceRole` and `AmazonS3ReadOnlyAccess` managed permission sets.  Additionally, we need to give the role access to the Secret we created above; make a new inline permission and attach it to the role as well.  It will look something like:
 
 ```
 {
