@@ -20,13 +20,7 @@ The key fields are:
 
 ![Screenshot 2024-07-22 at 9 36 55 AM](https://github.com/user-attachments/assets/dde7e343-4a9c-4f0b-af6d-e7048ecd1b14)
 
-## 3. Create an AWS Glue Connection
-
-We next need to create an AWS Glue Connection in order to provide a path to our source cluster to AWS Glue.  Once again, we can do this via the AWS Console.  Navigate to the Glue Console and create a new Connection of the `Amazon OpenSearch Service` type, filling in your source cluster's details for each field (including VPC/Subnet/Security group).  Use the Secret from the previous step.
-
-![Screenshot 2024-07-22 at 10 03 33 AM](https://github.com/user-attachments/assets/b5978b2e-de58-4d46-ad47-ac960e729b89)
-
-## 4. Create AWS Glue access IAM Role
+## 3. Create AWS Glue access IAM Role
 
 We need to create an IAM Role to give our AWS Glue Job permission to do work in our account.  Go to the AWS Console and create a new IAM Role.
 
@@ -62,10 +56,49 @@ For the permissions, attach the `AWSGlueServiceRole` and `AmazonS3ReadOnlyAccess
 }
 ```
 
+## 4. Create an AWS Glue Connection
+
+We next need to create an AWS Glue Connection in order to provide a path to our source cluster to AWS Glue.  Once again, we can do this via the AWS Console.  Navigate to the Glue Console and create a new Connection of the `Amazon OpenSearch Service` type, filling in your source cluster's details for each field (including VPC/Subnet/Security group).  Use the Secret from the previous step.
+
+![Screenshot 2024-07-22 at 10 03 33 AM](https://github.com/user-attachments/assets/b5978b2e-de58-4d46-ad47-ac960e729b89)
+
 ## 5. (Optional) Examine the source data set
 
 The sample data we'll use is [the AWS Public Blockchain dataset](https://registry.opendata.aws/aws-public-blockchain/), which is freely available.  You can learn more about it [in this blog post](https://aws.amazon.com/blogs/database/access-bitcoin-and-ethereum-open-datasets-for-cross-chain-analytics/), and browse its [contents in S3 with this link](https://us-east-2.console.aws.amazon.com/s3/buckets/aws-public-blockchain).
 
 The BTC transaction data we'll load into our source cluster is at the S3 URI `s3://aws-public-blockchain/v1.0/btc/transactions/`. 
+
+## Create the AWS Glue Job
+
+Select the AWS Glue Connection we created in the previous step in the console and create a Job for it.  We'll want an S3 data source and an Amazon OpenSearch Service data target, configured like so:
+
+### S3 Source
+
+Set the S3 URI to `s3://aws-public-blockchain/v1.0/btc/transactions`, be sure to enable `Recursive` reading of the contents of the bucket.  The data format is Parquet.
+
+![Screenshot 2024-07-22 at 10 50 28 AM](https://github.com/user-attachments/assets/6fc4c0da-45b9-4c09-ba73-1619f59c9dd3)
+
+### OpenSearch Target
+
+Even though the target type here is OpenSearch, it will work for Elasticsearch as well.  Select the AWS Glue Connection we created in the previous step, and specify an index name to store the BTC transaction data in.
+
+<img width="666" alt="Screenshot 2024-07-22 at 11 29 22 AM" src="https://github.com/user-attachments/assets/264d0d17-f7f4-4c07-8567-6cae47c3ccd1">
+
+### Run the Glue Job
+
+By default, the Glue Job will create a single-shard index.  The data set we're using is roughly 1 TB in size, and [the standard guidance](https://www.elastic.co/guide/en/elasticsearch/reference/7.10/size-your-shards.html#shard-size-recommendation) is to keep shards between 10-50 GB in size.  Therefore, we'll want to pre-create out index with more shards:
+
+```
+curl -u <your username>:<your password> -X PUT "http://<your source cluster domain>:9200/bitcoin-data" -H 'Content-Type: application/json' -d'
+{
+  "settings": {
+    "number_of_shards": 40,
+    "number_of_replicas": 1
+  }
+}
+'
+```
+
+Once the Glue source/target are configured, you can run the job in the AWS Console to load the data into your source cluster.
 
 
