@@ -26,7 +26,43 @@ We next need to create an AWS Glue Connection in order to provide a path to our 
 
 ![Screenshot 2024-07-22 at 10 03 33 AM](https://github.com/user-attachments/assets/b5978b2e-de58-4d46-ad47-ac960e729b89)
 
-## 4. (Optional) Examine the source data set
+## 4. Create AWS Glue access IAM Role
+
+We need to create an IAM Role to give our AWS Glue Job permission to do work in our account.  Go to the AWS Console and create a new IAM Role.
+
+The trust policy should allow the AWS Glue Service the ability to assume the role:
+
+```
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "Service": "glue.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+        }
+    ]
+}
+```
+
+For the permissions, attach the `AWSGlueServiceRole` managed permission set.  Additionally, we need to give the role access to the Secret we created above; make a new inline permission and attach it to the role as well.  It will look something like:
+
+```
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": "secretsmanager:GetSecretValue",
+            "Resource": "arn:aws:secretsmanager:us-east-1:XXXXXXXXXXXX:secret:migration-assistant-source-cluster-creds-YDtnmx"
+        }
+    ]
+}
+```
+
+## 5. (Optional) Examine the source data set
 
 The sample data we'll use is [the AWS Public Blockchain dataset](https://registry.opendata.aws/aws-public-blockchain/), which is freely available.  You can learn more about it [in this blog post](https://aws.amazon.com/blogs/database/access-bitcoin-and-ethereum-open-datasets-for-cross-chain-analytics/), and browse its [contents in S3 with this link](https://us-east-2.console.aws.amazon.com/s3/buckets/aws-public-blockchain).
 
