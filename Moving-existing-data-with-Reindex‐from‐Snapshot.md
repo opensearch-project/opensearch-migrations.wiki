@@ -19,7 +19,39 @@ RFS is under active development as its capabilities are expanded.  With that in 
 * **Auth:** RFS support no-auth or basic auth for the source and target
 * **Template and Index Configuration**: RFS provides basic transformations for template/index settings from the source to target versions, but if you have non-standard settings you'll want to pre-create your templates/indices on the target cluster before running RFS.
 
+## How to use RFS
 
+All the following operations should be performed on the Migration Console.  You can learn more about the individual commands and additional options they have with the `--help` flag
+
+### Check the starting state of the clusters
+
+You can see the indices that are currently on the source and target cluster by running the command:
+
+```shell
+console clusters cat-indices
+```
+
+### Create a source snapshot
+
+You can create the initial snapshot on the source cluster using the console CLI as well:
+
+```shell
+console snapshot create
+```
+
+Depending on the size of the data on the source cluster and the bandwidth you've configured the cluster to provide for snapshots, this can take a while.  You can tweak the maximum rate at which the source cluster's nodes will create the snapshot using the `--max-snapshot-rate-mb-per-node` option.  The tradeoff here is that increasing the speed at which the snapshot is created also increases the amount of resources the nodes are devoting to that creation instead of serving normal traffic.  If you don't specify a number for this, it will use the default for whatever version of source cluster you're using.  See [the docs for ES 7.10 here](https://www.elastic.co/guide/en/elasticsearch/reference/7.10/put-snapshot-repo-api.html#put-snapshot-repo-api-request-body) for more context.
+
+You can get a point-in-time update on the snapshot status like so:
+
+```shell
+console snapshot status --deep-check
+```
+
+Alternatively, you can watch the status actively like so:
+
+```shell
+watch -n 1 console snapshot status --deep-check
+```
 
 
 
