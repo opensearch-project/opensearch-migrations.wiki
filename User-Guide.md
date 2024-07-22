@@ -15,4 +15,4 @@ Follow the steps below for an outline of how to perform a migration using the Mi
 
 These pages offer some tips and suggestions for more easily trying out the Migration Assistant without executing it against a real source cluster:
 
-* [How to load sample data into a source cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/Testing-‐-Load-sample-data-into-your-Source-Cluster)
+* [How to load sample data into a source cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/Load-sample-data-into-your-Source-Cluster)
