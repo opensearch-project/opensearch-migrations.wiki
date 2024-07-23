@@ -11,8 +11,8 @@ Follow the steps below for an outline of how to perform a migration using the Mi
 
 4. [Migrate Live Data with the Traffic Replayer](https://github.com/opensearch-project/opensearch-migrations/wiki/4.-Migrate-Live-Data-with-the-Traffic-Replayer)
 
-## Testing
+## Tips & Tricks
 
-These pages offer some tips and suggestions for more easily trying out the Migration Assistant without executing it against a real source cluster:
+These pages offer some tips and tricks you can use when working with the Migration Assistant:
 
 * [How to load sample data into a source cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/Load-sample-data-into-your-Source-Cluster)
