@@ -141,3 +141,36 @@ metadata_migration:
 
 How this setting works is by transforming the JSON for your index settings so that the replica count for all migrated indices is no less than `1 + min_replicas`.  If your original replica count is larger than the `min_replicas` setting, the tool will not change the value when it is moving the index settings to the target cluster.
 
+### Moving the Documents
+
+The final step of the process is moving the documents from the source snapshot to the target cluster.  Unlike the previous commands (`console snapshot create` and `console metadata migrate`) which performed their work locally on the Migration Console, this command kicks off a fleet of Amazon ECS workers which are responsible for transferring the documents.  This fleet of workers can be scaled up and down using the Console CLI to increase the rate at which documents are transferred to the target cluster, at the expense of increased load on the target cluster.  The workers coordinate using metadata stored in a special index on the target cluster, and each worker is responsible to moving one shard from the source cluster's snapshot at a time.  The work they perform is independent, so they can hypothetically be scaled up to match the number of shards present in the snapshot - if the target cluster can handle that volume of ingest traffic.
+
+We can start the process by running the following command, which will scale up the worker fleet from 0 -> 1:
+
+```shell
+console backfill start
+```
+
+Because this command spins up an ECS Container, it may take a couple minutes before work starts happening.  After beginning the document migration, you can check progress in a couple ways.  First, you can see the states indices on the target cluster (how many docs they have, how much data) using the command:
+
+```shell
+console clusters cat-indices
+```
+
+Additionally, you can use the status check command to see more detail about things like the number of shards completed, in progress, remaining, and the overall status of the operation:
+
+```shell
+console backfill status --deep-check
+```
+
+To speed up the transfer, you can scale the number of workers with its own command.  As before, it may take a few minutes for these additional workers to come online.  This will update the worker fleet to a size of ten:
+
+```shell
+console backfill scale 10
+```
+
+Once the `console backfill status --deep-check` command reports that all shards are completed, we then spin down all our workers with the command:
+
+```shell
+console backfill stop
+```
