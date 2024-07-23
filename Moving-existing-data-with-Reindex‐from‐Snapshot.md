@@ -130,7 +130,7 @@ In the above example, the tool will migrate the following items from the snapsho
 
 #### Setting the minimum replica count
 
-As discussed in the [pre-requisite section](#pre-requisites), you may need to adjust the minimum replica count if your target cluster is an Amazon OpenSearch Service Domain in order to confirm to its zonal requirements.  By default, the minimum number of replicas is set to `1`, which works fine if your Domain is in two AZs.  If your domain is in three AZs, you will need to bump this to `2` in the `/etc/migration_services.yaml`:
+As discussed in the [pre-requisite section](#pre-requisites), you may need to adjust the minimum replica count if your target cluster is an Amazon OpenSearch Service Domain in order to conform to its zonal requirements.  By default, the minimum number of replicas is set to `1`, which works fine if your Domain is in two AZs.  If your domain is in three AZs, you will need to bump this to `2` in the `/etc/migration_services.yaml`:
 
 ```
 metadata_migration:
