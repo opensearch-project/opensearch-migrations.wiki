@@ -3,7 +3,7 @@
 
 Follow the steps below for an outline of how to perform a migration using the Migration Assistant:
 
-1. [Deploy to AWS](https://github.com/opensearch-project/opensearch-migrations/wiki/1.-Deploy-to-AWS)
+1. [Deploy to AWS](https://github.com/opensearch-project/opensearch-migrations/wiki/1.-Build-and-Deploy-to-AWS)
 
 2. [Install Capture Proxy](https://github.com/opensearch-project/opensearch-migrations/wiki/2.-Install-Capture-Proxy)
 
