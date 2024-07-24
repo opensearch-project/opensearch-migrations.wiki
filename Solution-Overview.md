@@ -36,7 +36,7 @@ The solution architecture, adaptable for cloud deployment, unfolds as follows:
 4. Post-backfill, the captured traffic is replayed using the Traffic Replayer.
 5. The results from directing traffic to both the original and new clusters are then evaluated.
 
-:assumption: This architecture is based on the use of AWS cloud infrastructure, but most tools are designed to be cloud-independent. A local containerized version of this solution is also available.
+This architecture is based on the use of AWS cloud infrastructure, but most tools are designed to be cloud-independent. A local containerized version of this solution is also available.
 
 
 Deploying to AWS (covered later in the guide) will deploy the following into your AWS account:
