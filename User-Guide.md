@@ -1,13 +1,13 @@
 Follow the steps below for an outline of how to perform a migration using the Migration Assistant.
 
-# 1. Deploying the Migration Assistant
+# Deploying the Migration Assistant
 
 The Migration Assistant controls, monitors, processes and verifies a migration.  This process requires infrastructure that can be removed after a migration has completed.  See the following options for deployment./ 
 
 * [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) [Recommended]
 * [Manual CDK deployment](https://github.com/opensearch-project/opensearch-migrations/wiki/1.-Build-and-Deploy-to-AWS)
 
-# 2. Data Migration
+# Data Migration
 
 With the infrastructure deploy there are two paths for migration to the new cluster, existing and live data migration.
 
