@@ -1,3 +1,6 @@
+#### Overview
+* [Migration Console Overview](https://github.com/opensearch-project/opensearch-migrations/wiki/Solution-Overview)
+
 #### Deploying the Migration Assistant
 * [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) [Recommended]
 * [Manual CDK deployment](https://github.com/opensearch-project/opensearch-migrations/wiki/1.-Build-and-Deploy-to-AWS)
@@ -11,4 +14,4 @@
 
 #### Live Data
 1. [Install Capture Proxy](https://github.com/opensearch-project/opensearch-migrations/wiki/2.-Install-Capture-Proxy)
-1. [Migrate Live Data with the Traffic Replayer](https://github.com/opensearch-project/opensearch-migrations/wiki/4.-Migrate-Live-Data-with-the-Traffic-Replayer) 
+1. [Migrate Live Data with the Traffic Replayer](https://github.com/opensearch-project/opensearch-migrations/wiki/4.-Migrate-Live-Data-with-the-Traffic-Replayer)
