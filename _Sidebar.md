@@ -11,7 +11,7 @@
 * [Console commands reference](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Console-commands-references)
 
 #### Existing Data
-* [Migrate Existing Data from Source Cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/3.-Migrate-Existing-Data-from-Source-Cluster)
+* [Migrate Existing Data from Source Cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)
 
 #### Live Data
 1. [Install Capture Proxy](https://github.com/opensearch-project/opensearch-migrations/wiki/2.-Install-Capture-Proxy)
