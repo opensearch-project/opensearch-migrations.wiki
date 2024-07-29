@@ -22,7 +22,7 @@ To control the migration process a console environment is deployed with the Migr
 
 Existing data requires selecting the data to be migrated from the source and applying it on the target, see detailed steps below.
 
-* [Migrate Existing Data from Source Cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/3.-Migrate-Existing-Data-from-Source-Cluster)
+* [Migrate Existing Data from Source Cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)
 
 ## Live Data
 
