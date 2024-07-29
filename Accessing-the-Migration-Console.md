@@ -1,6 +1,4 @@
-## Access the migration console
-
-## AWS Solutions bootstrap
+# AWS Solutions bootstrap
 
 Following the AWS solutions deployment the bootstrap box contains a script that makes it easier to access the migration console through that instance.
 
@@ -11,7 +9,7 @@ export AWS_REGION=us-west-2
 ```
 _Typically STAGE is `dev`, check the parameters of the Solution SO0290 bootstrap stack_
 
-## Manually via AWS CLI
+# Manually via AWS CLI
 
 On a machine with the AWS command line interface and session manager you can directly connect to the migration console.  Note; you'll need to run `aws configure` with credentials that have access to the environment.
 
