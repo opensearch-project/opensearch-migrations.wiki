@@ -15,8 +15,8 @@ With the infrastructure deploy there are two paths for migration to the new clus
 
 To control the migration process a console environment is deployed with the Migration Assistant.  Through the command line interface the migration process is controlled.
 
-- Accessing the Migration Console _(To be created)_
-- Console commands reference _(To be created)_
+- [Accessing the Migration Console](https://github.com/opensearch-project/opensearch-migrations/wiki/Accessing-the-Migration-Console)
+- [Console commands reference](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Console-commands-references)
 
 ## Existing data
 
