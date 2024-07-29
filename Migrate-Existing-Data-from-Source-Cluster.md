@@ -6,11 +6,21 @@ Note, you'll need to [Access the Migration Console Container](https://github.com
 
 ### Option 1: Migrate data with Reindex-from-Snapshot
 
-Reindex-from-Snapshot (RFS) is the preferred method for migrating your existing data.  It uses a novel approach to improve the migration experience, taking a snapshot of the source cluster to AWS S3 then extracting the cluster's settings and documents from that snapshot and sending them to the target cluster without having to communicate with the source cluster again.
+Reindex-from-Snapshot (RFS) is the preferred method for migrating your existing data by takking a snapshot of the source cluster then extracting the cluster's settings and documents from that snapshot and sending them to the target cluster without having to communicate with the source cluster again.
 
-To get started with using RFS, [follow this guide](https://github.com/opensearch-project/opensearch-migrations/wiki/Moving-existing-data-with-Reindex‐from‐Snapshot).
+1. Verify the clusters are operational `console clusters cat-indices`
+2. Create the snapshot of the source `console snapshot create`
+3. Check on the snapshot progress with `console snapshot status --deep-check`
+4. Migrate all of the cluster metadata `console metadata migrate`
+5. Migrate all documents `console backfill start`
+6. Check on the backfill process with `console backfill status --deep-check`
+
+A more detailed guide is available [here](https://github.com/opensearch-project/opensearch-migrations/wiki/Moving-existing-data-with-Reindex‐from‐Snapshot).
 
 ### Option 2: Migrate data with OpenSearch Ingestion
+
+_TODO: This needs an additional doc pass_
+
 **Note**: Using OpenSearch Ingestion Service is currently an experimental feature that must be enabled with the `migrationConsoleEnableOSI` option. Currently only Managed OpenSearch service as a source to Managed OpenSearch service as a target migrations are supported
 
 After enabling and deploying the CDK, and logging into the Migration Console
