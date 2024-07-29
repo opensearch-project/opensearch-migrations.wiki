@@ -1,5 +1,6 @@
 #### Overview
 * [Migration Console Overview](https://github.com/opensearch-project/opensearch-migrations/wiki/Solution-Overview)
+* [User Guide](https://github.com/opensearch-project/opensearch-migrations/wiki/User-Guide)
 
 #### Deploying the Migration Assistant
 * [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) [Recommended]
