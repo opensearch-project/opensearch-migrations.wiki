@@ -2,17 +2,7 @@
 
 With the Capture Proxy installed on your coordinator nodes, capturing traffic to Kafka, you are now set to start migrating existing data from your cluster.
 
-### Access the Migration Console Container
-
-To access the Migration Console container, use the following command:
-
-```shell
-# Use this command template with your stage and region
-# ./accessContainer.sh migration-console STAGE REGION
-
-# Example for accessing the migration console in 'dev' stage and 'us-east-1' region
-./accessContainer.sh migration-console dev us-east-1
-```
+Note, you'll need to [Access the Migration Console Container](https://github.com/opensearch-project/opensearch-migrations/wiki/Accessing-the-Migration-Console) for either options.
 
 ### Option 1: Migrate data with Reindex-from-Snapshot
 
