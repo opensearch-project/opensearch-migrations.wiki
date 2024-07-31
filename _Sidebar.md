@@ -3,8 +3,7 @@
 * [User Guide](https://github.com/opensearch-project/opensearch-migrations/wiki/User-Guide)
 
 #### Deploying the Migration Assistant
-* [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) [Recommended]
-* [Manual CDK deployment](https://github.com/opensearch-project/opensearch-migrations/wiki/1.-Build-and-Deploy-to-AWS)
+* [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) 
 
 #### Migration console 
 * [Accessing the Migration Console](https://github.com/opensearch-project/opensearch-migrations/wiki/Accessing-the-Migration-Console)
