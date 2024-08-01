@@ -1,7 +1,7 @@
 ## How to Deploy
 
 [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/)
-
+<a href="http://example.com/" target="_blank">Hello, world!</a>
 
 ## Executing A Migrations
 * [Accessing the Migration Console](https://github.com/opensearch-project/opensearch-migrations/wiki/Accessing-the-Migration-Console)
