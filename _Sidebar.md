@@ -9,45 +9,47 @@
 
 ### Phases of a Migrations
 
+Here is the outline with the requested changes:
+
+```markdown
 #### 1. Assessment
-   - **Breaking Change Analysis**
-   - **Migration Scope Definition**
-     - **Gap Mitigation Plan**
+   A. Breaking Change Analysis
+   B. Migration Scope Definition
+
+
 #### 2. Setup Verification
-   - **Proxy Function Verification**
-     - **Coordinate Node Traffic Verification**
-     - **Passthrough Mode Traffic Check**
-     - **Replication Mode Traffic Check**
-     - **Target Cluster Client Behavior Check**
-   - **Backfill Operation Verification**
-   - **Metadata Migration Capability**
-   - **Replay**
+   A. Proxy Function Verification
+   B. Backfill Operation Verification
+   C. Metadata Migration Capability
+   D. Replay
 
 #### 3. System Reset
-   - **Proxy Reset to Passthrough Mode**
-   - **Target System Reset**
-   - **Kafka Reset**
-   - **Replayer Stoppage**
+   A. Proxy Reset to Passthrough Mode
+   B. Target System Reset
+   C. Kafka Reset
+   D. Replayer Stoppage
 
 #### 4. Backfill
-   - **Proxy Passthrough to Capture**
-   - **Metadata Migration Execution**
-   - **Backfill Execution**
-   - **Backfill Result Validation**
-   - **Proxy Verification**
-
+   A. Proxy Passthrough to Capture
+   B. Metadata Migration Execution
+   C. Backfill Execution
+   D. Backfill Result Validation
+   E. Proxy Verification
 
 #### 5. Replay Activation
-   - **Catch-up Mode Initiation**
+   A. Catch-up Mode Initiation
 
 #### 6. Synchronization and Validation
-   - **Synchronized Cluster Validation**
-   - **In-flight Validation**
+   A. Synchronized Cluster Validation
+   B. In-flight Validation
 
 #### 7. Client Traffic Switchover
- 
+
 #### 8. Post-Migration Cleanup
-   - Conduct cleanup operations post-migration.
+   A. Conduct cleanup operations post-migration.
+```
+
+If you need any further adjustments, feel free to let me know!
 
 
 ### Other Helpful Pages
