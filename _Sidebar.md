@@ -7,45 +7,46 @@
 * [Accessing the Migration Console](https://github.com/opensearch-project/opensearch-migrations/wiki/Accessing-the-Migration-Console)
 * [Console commands reference](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Console-commands-references)
 
-### Phases of a Migrations
+Certainly! Here's the outline using checkboxes in Markdown:
 
-Here is the outline with the requested changes:
+### Phases of a Migration
 
 #### 1. Assessment
-   * A. Breaking Change Analysis
-   * B. Migration Scope Definition
-
+   - [ ] Breaking Change Analysis  
+   - [ ] Migration Scope Definition  
 
 #### 2. Setup Verification
-   A. Proxy Function Verification
-   B. Backfill Operation Verification
-   C. Metadata Migration Capability
-   D. Replay
+   - [ ] Proxy Function Verification  
+   - [ ] Backfill Operation Verification  
+   - [ ] Metadata Migration Capability  
+   - [ ] Replay  
 
 #### 3. System Reset
-   A. Proxy Reset to Passthrough Mode
-   B. Target System Reset
-   C. Kafka Reset
-   D. Replayer Stoppage
+   - [ ] Proxy Reset to Passthrough Mode  
+   - [ ] Target System Reset  
+   - [ ] Kafka Reset  
+   - [ ] Replayer Stoppage  
 
 #### 4. Backfill
-   A. Proxy Passthrough to Capture
-   B. Metadata Migration Execution
-   C. Backfill Execution
-   D. Backfill Result Validation
-   E. Proxy Verification
+   - [ ] Proxy Passthrough to Capture  
+   - [ ] Metadata Migration Execution  
+   - [ ] Backfill Execution  
+   - [ ] Backfill Result Validation  
+   - [ ] Proxy Verification  
 
 #### 5. Replay Activation
-   A. Catch-up Mode Initiation
+   - [ ] Catch-up Mode Initiation  
 
 #### 6. Synchronization and Validation
-   A. Synchronized Cluster Validation
-   B. In-flight Validation
+   - [ ] Synchronized Cluster Validation  
+   - [ ] In-flight Validation  
 
 #### 7. Client Traffic Switchover
 
 #### 8. Post-Migration Cleanup
-   A. Conduct cleanup operations post-migration.
+   - [ ] Conduct cleanup operations post-migration.
+
+In Markdown, checkboxes are created with `- [ ]` for unchecked boxes. This format is useful for task lists or to-do lists and can be used interactively in some Markdown editors or platforms like GitHub. Let me know if you need any further adjustments!
 
 
 If you need any further adjustments, feel free to let me know!
