@@ -1,6 +1,4 @@
-# User Guide: End-to-End Migration
-
-This User Guide outlines the process for successfully performing an end-to-end migration. The solution offered in this repository caters to several specific scenarios:
+This Overview outlines the process for successfully performing an end-to-end migration. The solution offered in this repository caters to several specific scenarios:
 
 1. Migrating cluster metadata, such as index settings, aliases, and templates.
 2. Migrating existing or historical data from a source to a target cluster.
