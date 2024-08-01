@@ -9,13 +9,11 @@
 
 ### Phases of a Migrations
 
-# Migration Process Outline
-
-## 1. Assessment
+#### 1. Assessment
    - **Breaking Change Analysis**
    - **Migration Scope Definition**
      - **Gap Mitigation Plan**
-## 2. Setup Verification
+#### 2. Setup Verification
    - **Proxy Function Verification**
      - **Coordinate Node Traffic Verification**
      - **Passthrough Mode Traffic Check**
@@ -25,13 +23,13 @@
    - **Metadata Migration Capability**
    - **Replay**
 
-## 3. System Reset
+#### 3. System Reset
    - **Proxy Reset to Passthrough Mode**
    - **Target System Reset**
    - **Kafka Reset**
    - **Replayer Stoppage**
 
-## 4. Backfill
+#### 4. Backfill
    - **Proxy Passthrough to Capture**
    - **Metadata Migration Execution**
    - **Backfill Execution**
@@ -39,16 +37,16 @@
    - **Proxy Verification**
 
 
-## 5. Replay Activation
+#### 5. Replay Activation
    - **Catch-up Mode Initiation**
 
-## 6. Synchronization and Validation
+#### 6. Synchronization and Validation
    - **Synchronized Cluster Validation**
    - **In-flight Validation**
 
-## 7. Client Traffic Switchover
+#### 7. Client Traffic Switchover
  
-## 8. Post-Migration Cleanup
+#### 8. Post-Migration Cleanup
    - Conduct cleanup operations post-migration.
 
 
