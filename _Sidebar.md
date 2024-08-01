@@ -9,18 +9,48 @@
 
 ### Phases of a Migrations
 
-1.  Assessment
-    a. Breaking Change Analysis
-    b. Gap Mitigation Plan
-2.  Setup Verification
-3.  System Reset
-4.  Proxy Capture Enablement
-5.  Metadata Migration
-6.  [Reindex-from-Snapshot](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)
-7.  Replay Activation
-8.  Synchronization and Validation
-9.  Client Traffic Switchover
-10. Post-Migration Cleanup
+# Migration Process Outline
+
+## 1. Assessment
+   - **Breaking Change Analysis**
+   - **Migration Scope Definition**
+     - **Gap Mitigation Plan**
+## 2. Setup Verification
+   - **Proxy Function Verification**
+     - **Coordinate Node Traffic Verification**
+     - **Passthrough Mode Traffic Check**
+     - **Replication Mode Traffic Check**
+     - **Target Cluster Client Behavior Check**
+   - **Backfill Operation Verification**
+   - **Metadata Migration Capability**
+   - **Replay**
+
+## 3. System Reset
+   - **Proxy Reset to Passthrough Mode**
+   - **Target System Reset**
+   - **Kafka Reset**
+   - **Replayer Stoppage**
+
+## 4. Backfill
+   - **Proxy Passthrough to Capture**
+   - **Metadata Migration Execution**
+   - **Backfill Execution**
+   - **Backfill Result Validation**
+   - **Proxy Verification**
+
+
+## 5. Replay Activation
+   - **Catch-up Mode Initiation**
+
+## 6. Synchronization and Validation
+   - **Synchronized Cluster Validation**
+   - **In-flight Validation**
+
+## 7. Client Traffic Switchover
+ 
+## 8. Post-Migration Cleanup
+   - Conduct cleanup operations post-migration.
+
 
 ### Other Helpful Pages
 
