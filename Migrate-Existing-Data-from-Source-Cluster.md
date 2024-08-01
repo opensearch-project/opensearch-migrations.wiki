@@ -1,6 +1,7 @@
 ## Starting a Migration of Existing Data
 
-With the Capture Proxy installed on your coordinator nodes, capturing traffic to Kafka, you are now set to start migrating existing data from your cluster.
+### Capturing Live Traffic Before Starting Existing Data Migration (Optional)
+If you are interested in capturing live traffic, you must direct traffic to the Capture Proxy, which captures traffic to Kafka. This live traffic will eventually be replayed onto the target cluster after synchronization. You are now set to start migrating existing data from your cluster.
 
 Note, you'll need to [Access the Migration Console Container](https://github.com/opensearch-project/opensearch-migrations/wiki/Accessing-the-Migration-Console) for either options.
 
