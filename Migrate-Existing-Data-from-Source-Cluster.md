@@ -7,7 +7,7 @@ Note, you'll need to [Access the Migration Console Container](https://github.com
 
 ### Option 1: Migrate data with Reindex-from-Snapshot
 
-Reindex-from-Snapshot (RFS) is the preferred method for migrating your existing data by takking a snapshot of the source cluster then extracting the cluster's settings and documents from that snapshot and sending them to the target cluster without having to communicate with the source cluster again.
+Reindex-from-Snapshot (RFS) is the preferred method for migrating your existing data by taking a snapshot of the source cluster then extracting the cluster's settings and documents from that snapshot and sending them to the target cluster without having to communicate with the source cluster again.
 
 1. Verify the clusters are operational
    * `console clusters cat-indices`
