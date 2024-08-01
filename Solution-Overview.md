@@ -42,11 +42,13 @@ This architecture is based on the use of AWS cloud infrastructure, but most tool
 
 Deploying to AWS (covered later in the guide) will deploy the following into your AWS account:
 
-![image](https://github.com/opensearch-project/opensearch-migrations/assets/42596015/6d28199f-e89d-4fd9-9f9c-e343732eee36)
+<img width="926" alt="image" src="https://github.com/user-attachments/assets/49f748fc-f513-462a-ad01-f8735c87abe2">
 
-1.	Traffic is directed to the existing cluster, reaching each coordinator node.
-2.	A Capture Proxy is added before each coordinator node in the cluster, allowing for traffic capture and storage in Amazon MSK.
-3.	Once continuous traffic capture is in place, the user initiates a historical backfill.
-4.	Following the backfill, the user replays the captured traffic using a Traffic Replayer.
-5.	The user evaluates the outcomes from routing traffic to both the original and the new cluster.
-6.	After confirming the new cluster’s functionality meets expectations, the user dismantles all related stacks, retaining only the new cluster’s setup. Additionally, the user can retire and discard the old cluster’s legacy infrastructure and all of the solution’s stacks, keeping only the new cluster.
+
+1. Traffic is directed to the existing cluster.
+2. An ALB with Capture Proxies are added allowing for traffic capture and storage in Amazon Managed Streaming for Apache Kafka (MSK).
+3. With continuous traffic capture in place, a Reindex-from-Snapshot (RFS) is initiated by the user.
+4. Once Reindex-from-Snapshot, traffic captured is replayed by the user using a Traffic Replayer.
+5. The user evaluates the outcomes from routing traffic to both the original and the new cluster.
+6. After confirming the target cluster’s functionality meets expectations, the user dismantles all related stacks, retaining only the new cluster’s setup.
+    Additionally, the user may retire and discard the old cluster’s legacy infrastructure.
