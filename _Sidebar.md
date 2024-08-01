@@ -1,5 +1,4 @@
 #### Overview
-* [Migration Console Overview](https://github.com/opensearch-project/opensearch-migrations/wiki/Solution-Overview)
 * [User Guide](https://github.com/opensearch-project/opensearch-migrations/wiki/User-Guide)
 
 #### Deploying the Migration Assistant
