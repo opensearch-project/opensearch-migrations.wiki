@@ -1,4 +1,4 @@
-[Solution Overview](https://github.com/opensearch-project/opensearch-migrations/wiki/Solution-Overview)
+## Deploying Migration Assistant for Amazon OpenSearch
 
 [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/)
 
