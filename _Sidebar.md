@@ -3,7 +3,7 @@
 * [User Guide](https://github.com/opensearch-project/opensearch-migrations/wiki/User-Guide)
 
 #### Deploying the Migration Assistant
-* [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) 
+* [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/){:target="_blank"} 
 
 #### Migration console 
 * [Accessing the Migration Console](https://github.com/opensearch-project/opensearch-migrations/wiki/Accessing-the-Migration-Console)
