@@ -1,4 +1,4 @@
-## Deploying Migration Assistant for Amazon OpenSearch
+## How to Deploy
 
 [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/)
 
