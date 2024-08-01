@@ -1,12 +1,12 @@
-### How to Deploy
+### Deploy
 
 [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/)
 
-## How to Access
+### Access
 * [Accessing the Migration Console](https://github.com/opensearch-project/opensearch-migrations/wiki/Accessing-the-Migration-Console)
 * [Console commands reference](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Console-commands-references)
 
-### Existing Data Migrations
+### Migrate Existing Data
 * [Migrate Existing Data from Source Cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)
 
 ### Live Capture Synchronization
