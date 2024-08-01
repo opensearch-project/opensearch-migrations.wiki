@@ -10,6 +10,8 @@
 ### Phases of a Migrations
 
 1.  Assessment
+    a. Breaking Change Analysis
+    b. Gap Mitigation Plan
 2.  Setup Verification
 3.  System Reset
 4.  Proxy Capture Enablement
