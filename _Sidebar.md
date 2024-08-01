@@ -12,8 +12,8 @@
 Here is the outline with the requested changes:
 
 #### 1. Assessment
-   - A. Breaking Change Analysis
-   - B. Migration Scope Definition
+   * A. Breaking Change Analysis
+   * B. Migration Scope Definition
 
 
 #### 2. Setup Verification
