@@ -6,9 +6,18 @@
 * [Accessing the Migration Console](https://github.com/opensearch-project/opensearch-migrations/wiki/Accessing-the-Migration-Console)
 * [Console commands reference](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Console-commands-references)
 
-### Migrate Existing Data
-* [Migrate Existing Data from Source Cluster](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)
+### Phases of a Migrations
 
-### Live Capture Synchronization
-1. [Install Capture Proxy](https://github.com/opensearch-project/opensearch-migrations/wiki/2.-Install-Capture-Proxy)
-1. [Migrate Live Data with the Traffic Replayer](https://github.com/opensearch-project/opensearch-migrations/wiki/4.-Migrate-Live-Data-with-the-Traffic-Replayer)
+1.  Assessment
+2.  Setup Verification
+3.  System Reset
+4.  Proxy Capture Enablement
+5.  Metadata Migration
+6.  Reindex-from-Snapshot
+7.  Replay Activation
+8.  Synchronization and Validation
+9.  Client Traffic Switchover
+10. Post-Migration Cleanup
+
+
+
