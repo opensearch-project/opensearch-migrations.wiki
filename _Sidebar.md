@@ -13,7 +13,7 @@
 3.  System Reset
 4.  Proxy Capture Enablement
 5.  Metadata Migration
-6.  Reindex-from-Snapshot
+6.  [Reindex-from-Snapshot](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)
 7.  Replay Activation
 8.  Synchronization and Validation
 9.  Client Traffic Switchover
