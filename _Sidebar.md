@@ -11,7 +11,6 @@
 
 Here is the outline with the requested changes:
 
-```markdown
 #### 1. Assessment
    A. Breaking Change Analysis
    B. Migration Scope Definition
@@ -47,7 +46,7 @@ Here is the outline with the requested changes:
 
 #### 8. Post-Migration Cleanup
    A. Conduct cleanup operations post-migration.
-```
+
 
 If you need any further adjustments, feel free to let me know!
 
