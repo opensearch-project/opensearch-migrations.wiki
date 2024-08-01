@@ -46,11 +46,6 @@ Certainly! Here's the outline using checkboxes in Markdown:
 #### 8. Post-Migration Cleanup
    - [ ] Conduct cleanup operations post-migration.
 
-In Markdown, checkboxes are created with `- [ ]` for unchecked boxes. This format is useful for task lists or to-do lists and can be used interactively in some Markdown editors or platforms like GitHub. Let me know if you need any further adjustments!
-
-
-If you need any further adjustments, feel free to let me know!
-
 
 ### Other Helpful Pages
 
