@@ -30,7 +30,7 @@ Certainly! Here's the outline using checkboxes in Markdown:
 #### 4. Backfill
    - [ ] Proxy Passthrough to Capture  
    - [ ] Metadata Migration Execution  
-   - [ ] Backfill Execution  
+   - [ ] [Backfill Execution](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)  
    - [ ] Backfill Result Validation  
    - [ ] Proxy Verification  
 
