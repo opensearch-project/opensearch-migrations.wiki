@@ -7,7 +7,6 @@
 * [Accessing the Migration Console](https://github.com/opensearch-project/opensearch-migrations/wiki/Accessing-the-Migration-Console)
 * [Console commands reference](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Console-commands-references)
 
-Certainly! Here's the outline using checkboxes in Markdown:
 
 ### Phases of a Migration
 
