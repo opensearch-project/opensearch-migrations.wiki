@@ -11,8 +11,8 @@
 ### Phases of a Migration
 
 #### 1. Assessment
-> a. Migration Scope Definition  
-> b. Breaking Change Analysis  
+ - a. Migration Scope Definition  
+ - b. Breaking Change Analysis  
 
 
 #### 2. Setup Verification
