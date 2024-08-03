@@ -17,7 +17,7 @@
 
 
 #### 2. Setup Verification
-   - A. [Traffic Capture Proxy Setup Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Setup)  
+   - A. [Capture Proxy Setup Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Setup)  
    - B. [Snapshot Creation Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation-Verification)
    - C. Metadata Migration Verification  
    - D. Backfill Operation Verification  
