@@ -17,10 +17,12 @@
 
 
 #### 2. Setup Verification
-   - [ ] [Traffic Capture Proxy Setup](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Setup)  
+   - [ ] [Traffic Capture Proxy Setup Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Setup)  
+   - [ ] Snapshot Creation Verification
+   - [ ] Metadata Migration Verification  
    - [ ] Backfill Operation Verification  
-   - [ ] Metadata Migration Capability  
-   - [ ] Replay  
+   - [ ] Replay Verification
+   - [ ] Cleanup Verification
 
 #### 3. System Reset
    - [ ] Proxy Reset to Passthrough Mode  
