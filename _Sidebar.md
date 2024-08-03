@@ -28,6 +28,7 @@
    - A. [System Reset Before Migration](https://github.com/opensearch-project/opensearch-migrations/wiki/System-Reset-Before-Migration)
 
 #### 4. Backfill
+   - A. Snapshot Creation
    - A. Capture Proxy Enablement 
    - B. Metadata Migration Execution  
    - C. [Backfill Execution](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)  
