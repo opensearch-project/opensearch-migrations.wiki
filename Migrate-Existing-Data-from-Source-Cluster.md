@@ -26,7 +26,7 @@ A more detailed guide is available [here](https://github.com/opensearch-project/
 
 ### Option 2: Migrate data with OpenSearch Ingestion
 
-_TODO: This needs an additional doc pass_
+_TODO: This needs an additional doc pass. This documentation should only be in the GitHub repo.
 
 **Note**: Using OpenSearch Ingestion Service is currently an experimental feature that must be enabled with the `migrationConsoleEnableOSI` option. Currently only Managed OpenSearch service as a source to Managed OpenSearch service as a target migrations are supported
 
