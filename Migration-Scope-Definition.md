@@ -21,7 +21,7 @@ Before starting a migration, consider the scope of the components involved. The 
 
 | Component|Supported|Comments and Recommendations|
 |----------|----------|------------------|
-|**Documents**|Yes||
+|**Documents**|Yes|Migrate existing data with Reindex-from-Snapshot and live traffic with Capture-and-Replay|
 |**Index Settings**|Yes|Migrate with Metadata Migration Tool|
 |**Index Mappings**|Yes|Migrate with Metadata Migration Tool|
 |**Index Templates**|Yes|Migrate with Metadata Migration Tool|
