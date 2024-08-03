@@ -1,6 +1,7 @@
 ### Deploying Solution
 
 * [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) (External Link)
+* Configuration Options
 
 ### Accessing Migration Console
 
