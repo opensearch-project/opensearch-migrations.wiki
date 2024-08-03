@@ -43,7 +43,7 @@
 #### 7. Client Traffic Switchover
 
 #### 8. Post-Migration Cleanup
-   - [ ] Teardown Migration Infrastructure
+   - A. [Migration Infrastructure Teardown](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Infrastructure-Teardown)
 
 
 ### Other Helpful Pages
