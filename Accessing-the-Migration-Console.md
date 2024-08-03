@@ -24,6 +24,5 @@ aws ecs execute-command --cluster "migration-${STAGE}-ecs-cluster" --task "${TAS
 
 <!-- TODO: Add steps to validate a user is on the migration console. -->
 
-<! -- ## Troubleshooting
+<! -- TODO: ## Troubleshooting -->
 
-TODO: -->
