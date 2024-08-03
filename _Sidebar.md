@@ -22,7 +22,6 @@
    - C. [Metadata Migration Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Metadata-Migration-Verification)
    - D. [Reindex-from-Snapshot Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Backfill-Reindex%E2%80%90from%E2%80%90Snapshot-Verification)
    - E. [Replay Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Replay-Verification)
-   - F. [Teardown Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Teardown-Verification)
 
 #### 3. System Reset
    - A. [System Reset Before Migration](https://github.com/opensearch-project/opensearch-migrations/wiki/System-Reset-Before-Migration)
