@@ -43,7 +43,7 @@
 #### 7. Client Traffic Switchover
 
 #### 8. Post-Migration Cleanup
-   - [ ] Conduct cleanup operations post-migration.
+   - [ ] Teardown Migration Infrastructure
 
 
 ### Other Helpful Pages
