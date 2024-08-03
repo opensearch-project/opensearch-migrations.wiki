@@ -20,7 +20,7 @@
    - A. [Capture Proxy Setup Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Setup)  
    - B. [Snapshot Creation Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation-Verification)
    - C. [Metadata Migration Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Metadata-Migration-Verification)
-   - D. [Backfill Reindex-from-Snapshot Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Backfill-Reindex%E2%80%90from%E2%80%90Snapshot-Verification)
+   - D. [Reindex-from-Snapshot Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Backfill-Reindex%E2%80%90from%E2%80%90Snapshot-Verification)
    - E. [Replay Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Replay-Verification)
    - F. [Teardown Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Teardown-Verification)
 
