@@ -1,8 +1,6 @@
 ### Deploying Solution
 
-[AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/)
-<a href="https://example.com" target="_blank" rel="noopener noreferrer">Visit Example</a>
-
+* [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) (External Link)
 
 ### Accessing Migration Console
 
