@@ -28,10 +28,10 @@
 
 #### 4. Backfill
    - A. [Snapshot Creation](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation)
-   - A. Capture Proxy Enablement 
-   - B. Metadata Migration Execution  
-   - C. [Backfill Execution](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)  
-   - D. Backfill Result Validation  
+   - B. Capture Proxy Data Replication 
+   - C. Metadata Migration Execution  
+   - D. [Backfill Execution](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)  
+   - E. Backfill Result Validation  
 
 #### 5. Replay Activation and Validation
    - A. Catch-up Mode Initiation  
