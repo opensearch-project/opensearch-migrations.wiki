@@ -1,0 +1,1 @@
+@lewijcan - Please add steps for provisioning Elasticsearch source. Explain why one should use this CDK. 
