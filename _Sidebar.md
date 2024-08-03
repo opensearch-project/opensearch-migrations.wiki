@@ -39,7 +39,7 @@
    - C. In-flight Validation  
 
 #### 6. Client Traffic Switchover
-   - A. Switching Traffic from 
+   - A. Switching Traffic from Source to Target
 
 #### 8. Post-Migration Cleanup
    - B. [Migration Infrastructure Teardown](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Infrastructure-Teardown)
