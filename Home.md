@@ -1,6 +1,6 @@
-# OpenSearch Migration Overview
+# Migration Assistant for Amazon OpenSearch
 
-This Overview outlines the process for successfully performing an end-to-end, zero-downtime migration. The solution offered in this repository caters to several specific scenarios:
+This overview outlines the process for successfully performing an end-to-end, zero-downtime migration. The solution offered in this repository caters to several specific scenarios:
 
 1. **Metadata Migration** - Migrating cluster metadata, such as index settings, aliases, and templates.
 2. **Backfill Migration** - Migrating existing or historical data from a source to a target cluster.
