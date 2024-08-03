@@ -47,6 +47,7 @@
 
 
 ### Other Helpful Pages
+* Limitations
 
 * [Loading Sample Data into Source](https://github.com/opensearch-project/opensearch-migrations/wiki/Load-sample-data-into-your-Source-Cluster)
 
