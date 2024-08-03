@@ -1,0 +1,1 @@
+After a migration is complete all resources should be removed except for the target cluster, and optionally you Cloudwatch Logs, and Replayer logs.
