@@ -49,7 +49,7 @@
 ### Other Helpful Pages
 * Limitations
 
-* Source cluster setup for testing
+* [Provisioning Source Cluster for Testing](https://github.com/opensearch-project/opensearch-migrations/wiki/Provisioning-Source-Cluster-for-Testing)
 
 * [Loading Sample Data into Source](https://github.com/opensearch-project/opensearch-migrations/wiki/Load-sample-data-into-your-Source-Cluster)
 
