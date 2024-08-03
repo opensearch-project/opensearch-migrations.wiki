@@ -5,3 +5,7 @@ The Traffic Capture Proxy can can operate in both passthrough and replication mo
 ### Replication setup and validation
 
 ### Troubleshooting
+
+### Related Links
+
+* [Traffic Capture Proxy Failure Modes](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficCaptureProxyServer/README.md#failure-modes)
