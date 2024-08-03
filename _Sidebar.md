@@ -17,32 +17,31 @@
 
 
 #### 2. Setup Verification
-   - [ ] [Traffic Capture Proxy Setup Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Setup)  
-   - [ ] [Snapshot Creation Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation-Verification)
-   - [ ] Metadata Migration Verification  
-   - [ ] Backfill Operation Verification  
-   - [ ] Replay Verification
-   - [ ] Cleanup Verification
+   - A. [Traffic Capture Proxy Setup Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Setup)  
+   - B. [Snapshot Creation Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation-Verification)
+   - C. Metadata Migration Verification  
+   - D. Backfill Operation Verification  
+   - E. Replay Verification
+   - F. Teardown Verification
 
 #### 3. System Reset
-   - [ ] Proxy Reset to Passthrough Mode  
-   - [ ] Target System Reset  
-   - [ ] Kafka Reset  
-   - [ ] Replayer Stoppage  
+   - A. Proxy Reset to Passthrough Mode
+   - B. Replayer Stoppage  
+   - C. Kafka Reset 
+   - D. Target Cluster Reset
 
 #### 4. Backfill
-   - [ ] Proxy Passthrough to Capture  
-   - [ ] Metadata Migration Execution  
-   - [ ] [Backfill Execution](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)  
-   - [ ] Backfill Result Validation  
-   - [ ] Proxy Verification  
+   - A. Capture Proxy Enablement 
+   - B. Metadata Migration Execution  
+   - C. [Backfill Execution](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)  
+   - D. Backfill Result Validation  
 
 #### 5. Replay Activation
-   - [ ] Catch-up Mode Initiation  
+   - A. Catch-up Mode Initiation  
 
 #### 6. Synchronization and Validation
-   - [ ] Synchronized Cluster Validation  
-   - [ ] In-flight Validation  
+   - A. Synchronized Cluster Validation  
+   - B. In-flight Validation  
 
 #### 7. Client Traffic Switchover
 
