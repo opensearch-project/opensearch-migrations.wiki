@@ -7,7 +7,7 @@ export STAGE=dev
 export AWS_REGION=us-west-2
 ./deployment/cdk/opensearch-service-migration/accessContainer.sh migration-console ${STAGE} ${AWS_REGION}
 ```
-Typically, STAGE is `dev`, but may differed depending on what the user specified at deployment.
+Typically, STAGE is `dev`, but may differ depending on what the user specified at deployment.
 
 # Manually via AWS CLI
 
