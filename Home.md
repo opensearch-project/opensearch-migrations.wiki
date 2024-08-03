@@ -1,5 +1,8 @@
 # Migration Assistant for Amazon OpenSearch
 
+> [!CAUTION]
+> This documentation wiki is under construction for the next release of Migration Assistant. The contents of this wiki can be used but it will be changing rapidly until the release of Migration Assistant 2.0. This release is targeted for the September 2024.
+
 This overview outlines the process for successfully performing an end-to-end, zero-downtime migration. The solution offered in this repository caters to several specific scenarios:
 
 1. **Metadata Migration** - Migrating cluster metadata, such as index settings, aliases, and templates.
