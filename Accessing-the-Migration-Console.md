@@ -11,7 +11,7 @@ Typically, STAGE is `dev`, but may differ depending on what the user specified a
 
 ## Manually via AWS CLI
 
-On a machine with the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)and the [AWS Session Manager Plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) you can directly connect to the migration console.  Note: you'll need to run `aws configure` with credentials that have access to the environment.
+On a machine with the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and the [AWS Session Manager Plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) you can directly connect to the migration console.  Note: you'll need to run `aws configure` with credentials that have access to the environment.
 
 ```
 export STAGE=dev
