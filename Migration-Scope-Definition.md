@@ -1,4 +1,4 @@
-Before starting a migration consider what is in scope. Below is a table of components that should be considered for a migration, identifies if they are supported by Migration Assistant and provides some comments and recommendations.
+Before starting a migration, consider the scope of the components involved. The table below outlines the components that should be considered for migration, indicates their support by the Migration Assistant, and provides comments and recommendations.
 
 | Component|Supported|Comments and Recommendations|
 |----------|----------|------------------|
