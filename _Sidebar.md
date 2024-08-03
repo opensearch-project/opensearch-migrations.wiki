@@ -33,17 +33,16 @@
    - C. [Backfill Execution](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)  
    - D. Backfill Result Validation  
 
-#### 5. Replay Activation
+#### 5. Replay Activation and Validation
    - A. Catch-up Mode Initiation  
+   - B. Synchronized Cluster Validation  
+   - C. In-flight Validation  
 
-#### 6. Synchronization and Validation
-   - A. Synchronized Cluster Validation  
-   - B. In-flight Validation  
-
-#### 7. Client Traffic Switchover
+#### 6. Client Traffic Switchover
+   - A. Switching Traffic from 
 
 #### 8. Post-Migration Cleanup
-   - A. [Migration Infrastructure Teardown](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Infrastructure-Teardown)
+   - B. [Migration Infrastructure Teardown](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Infrastructure-Teardown)
 
 
 ### Other Helpful Pages
