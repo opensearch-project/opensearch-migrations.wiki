@@ -20,17 +20,23 @@ It's crucial to note that migration strategies are not universally applicable. T
 ### Elasticsearch/OpenSearch Source
 Your source cluster in this solution operates on Elasticsearch or OpenSearch, hosted on EC2 instances or similar computing environments. A proxy is set up to interact with this source cluster, either positioned in front of or directly on the coordinating nodes of the cluster.
 
+### Migration Management Console
+A console that provides a migration-specific CLI and offers a variety of tools to streamline the migration process.
+
 ### Traffic Capture Proxy
 This component is designed for HTTP RESTful traffic, playing a dual role. It not only forwards traffic to the source cluster but also splits and channels this traffic to a stream-processing service for later playback.
 
 ### Traffic Replayer
 Acting as a traffic simulation tool, the Traffic Replayer replays recorded request traffic to a target cluster, mirroring source traffic patterns. It links original requests and their responses to those directed at the target cluster, facilitating comparative analysis.
 
+### Metadata Migration Tool
+A tool integrated into the Migration CLI that can also be used independently to migrate cluster metadata, including index mappings, index configuration settings, templates, component templates, and aliases.
+
 ### Reindex-from-Snapshot
 Reindexing data from an existing snapshot on Elastic Container Service (ECS) workers that coordinate the migration of documents from an existing snapshot, reindexing the documents in parallel to a target cluster.
 
-### Migration Management Console
-A console that provides a migration-specific CLI and offers a variety of tools to streamline the migration process.
+### Target Cluster
+The destination cluster for migration or comparison in an A/B test.
 
 ### Architecture Overview
 This architecture is based on the use of AWS cloud infrastructure, but most tools are designed to be cloud-independent. A local containerized version of this solution is also available.
