@@ -1,7 +1,9 @@
 ## AWS Solutions bootstrap
 
 Following the AWS solutions deployment the bootstrap box contains a script that makes it easier to access the migration console through that instance.
+<span style="color:red"> 
 TODO: It is not clear how a user can get to accessContainer.sh. Please specify.
+</span>
 ```
 export STAGE=dev
 export AWS_REGION=us-west-2
