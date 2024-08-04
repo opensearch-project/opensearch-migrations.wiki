@@ -50,7 +50,6 @@
 
 
 ### Other Helpful Pages
-* Limitations
 
 * [Provisioning Source Cluster for Testing](https://github.com/opensearch-project/opensearch-migrations/wiki/Provisioning-Source-Cluster-for-Testing)
 
