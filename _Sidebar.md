@@ -1,4 +1,6 @@
-[Home - Migration Overview](https://github.com/opensearch-project/opensearch-migrations/wiki)
+### Migration Guide
+
+[Migration Assistant for Amazon OpenSearch](https://github.com/opensearch-project/opensearch-migrations/wiki)
 
 ### Deploying Solution
 
