@@ -1,5 +1,5 @@
 ### Migration Guide
-* [Where to Begin](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Scope-Definition) 
+* [Where to Begin](https://github.com/opensearch-project/opensearch-migrations/wiki/Where-to-Begin) 
 * [Migration Assistant Overview](https://github.com/opensearch-project/opensearch-migrations/wiki)
 
 ### Deploying Solution
