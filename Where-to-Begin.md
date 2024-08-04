@@ -1,3 +1,12 @@
+## Introduction
+
+This guide is focused on Migration Assistant for Amazon OpenSearch. But before we can determine if this is the right tool for you. You have to understand what are your specific needs and the current tools that are available to perform an upgrade or migration. 
+
+Migration Assistant fills gaps that exist in other current migrations solutions, but there are cases where other solutions would be recommended.
+
+If you are interested in a moving more than one major version, for example, from Elasticssearch 6.8 to OpenSearch 2.3, Migration Assistant offers you the ability to do this as one hop. Alternative tooling, such as rolling upgrades or snapshot restore would require multiple upgrades since you are unable to jump more than one major version without reindexing your data. If you are interested in capturing live traffic and having a means to perform a zero-down-time migration this solution is also right for you. 
+
+
 ## Supported Migration paths
 
 ### Tested Source and Target Versions
