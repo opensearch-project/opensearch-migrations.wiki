@@ -41,5 +41,40 @@ Before starting a migration, consider the scope of the components involved. The 
 | **Plugins**                      | No                  | Check plugin compatibility; some Elasticsearch plugins may not have direct equivalents in OpenSearch.                                                                                              |
 
 
-### Questions Asked Before Beginning and Why they Matter
+## Questions Asked Before Beginning and Why they Matter
+### 1. What are the source and target platforms and their versions?
+*Why this matters:* A user needs to confirm that their migration tooling work with the intended source and target migration path. 
+
+### 2. By when do you expect the migration to be completed?
+Why this matters: If using Migration Assistant or other tooling their may be additional features/enhancements that improve your experience. Alternatively, their may be a limitation is later supported. If you find that the tooling has a limitation preventing you from completing a migration or if you would have an improved user experience by a change, please open a feature request [here](https://github.com/opensearch-project/opensearch-migrations/issues/new/choose).
+
+### 3. How much data is stored in the cluster?
+*Why this matters:* Migration Assistant should be used on Clusters 100TB or less. Assessment testing should be done to estimate the total cost of a migration adequately scaling your tooling to meet the needs. In general, the faster you can execute a migration, the lower the cost and the less risks. Even if scaling to a large number of resources. 
+
+### 4. Could you specify the mean and peak throughput of the cluster?
+*Why this matters:* If you are using Capture and Replay, you should make sure that your peak loads are operating within limits of this tooling. The Proxy should be scaled to handle peak throughput. Less critical, the Replayer may fall behind in peaks, depending on scaling but their should be enough Replayer resources available to synchronize the source and target clusters. In other words, the Replayer should be able to handle traffic replay faster than was original sent to the source cluster to catch and guarantee the clusters can remain in sync. This is also a function of your backfill time. The longer the backfill, the longer it takes for the Replayer to catch up.
+
+5. Provide a breakdown of nodes in the cluster. (e.g., Total nodes, number of coordinating nodes, and number of data nodes.)
+6. What version of the Lucene index are you currently using?
+7. What's the main application of your cluster? (e.g., search, logging, analytics, etc.)
+8. How much downtime can you afford during the migration?
+9. What's your level of acceptance for discrepancies during the upgrade? For example, if relevancy is re-ordered because the two clusters aren't exactly in sync, is this tolerable?
+10. Are there any SLAs in place for downstream users or services?
+11. Provide the details of the most recent upgrade, including versions involved. If available, a history of all upgrade paths would be beneficial.
+12. How many client applications connect to the cluster? Are you aware of any potential upgrade compatibility concerns?
+13. Are you utilizing Kibana or any other visualization tools?
+14. List any plugins in use that will require migration.
+15. Is inter-node encryption active within the cluster?
+16. Do you have data encryption at rest enabled?
+17. Which authentication and authorization mechanisms are in place?
+18. Are there schematic diagrams showcasing how Elasticsearch/OpenSearch integrates with your entire system?
+19. Is Logstash or DataPrepper part of your current setup?
+20. Do you possess a dedicated environment for trial upgrades before the production shift? Please outline your typical upgrade process.
+21. Share any specifics about the requests directed at your cluster that might pose migration challenges (e.g., request format, payload size).
+22. Would you be open to a trusted proxy preceding your source cluster, even if it adds a 10-30ms latency?
+23. To clients hit source domains directly or is there a layer of indirection (e.g., LB)
+24. Are retention policies in place? If so, for how long, and is it on all indices?
+25. Do you have the option to rebuild your cluster from source? In other words, is your data stored in some other persistent storage that you can load into a target cluster?
+26. What are the transactions per second? How about indices per second, queries per second?
+
 
