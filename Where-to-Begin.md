@@ -54,9 +54,15 @@ Why this matters: If using Migration Assistant or other tooling their may be add
 ### 4. Could you specify the mean and peak throughput of the cluster?
 *Why this matters:* If you are using Capture and Replay, you should make sure that your peak loads are operating within limits of this tooling. The Proxy should be scaled to handle peak throughput. Less critical, the Replayer may fall behind in peaks, depending on scaling but their should be enough Replayer resources available to synchronize the source and target clusters. In other words, the Replayer should be able to handle traffic replay faster than was original sent to the source cluster to catch and guarantee the clusters can remain in sync. This is also a function of your backfill time. The longer the backfill, the longer it takes for the Replayer to catch up.
 
-5. Provide a breakdown of nodes in the cluster. (e.g., Total nodes, number of coordinating nodes, and number of data nodes.)
-6. What version of the Lucene index are you currently using?
-7. What's the main application of your cluster? (e.g., search, logging, analytics, etc.)
+### 5. Provide a breakdown of nodes in the cluster. (e.g., Total nodes, number of coordinating nodes, and number of data nodes.)
+*Why this matters:* This is a considering for how the Traffic Capture Proxy is deployed. Specifically, if the proxy is installed on nodes, rather than in front of a cluster, then a user has to make sure that each coordinating node has a proxy deployed so that traffic is guarenteed to make to to target server. 
+
+### 6. What version of the Lucene index are you currently using?
+*Why this matters:* You need to understand if you are doing more than one major hop. If so, one of the indexing solutions must be performed to move your cluster to the latest version. 
+
+### 7. What's the main application of your cluster? (e.g., search, logging, or other)
+*Why this matters:* For logging use cases, there are typically less updates to existing documents. Depending on the retention period a user may want to tee traffic with the Capture and Proxy solution without the need for backfilling data. For example, if the retention period of data is 2 weeks, data can be teed for two weeks and then the source cluster can be decommissioned. For search use cases, you have to consider how often your records are updates. If records are updated within a very short period (typically less than 1s but dependent on the scale of your cluster.
+
 8. How much downtime can you afford during the migration?
 9. What's your level of acceptance for discrepancies during the upgrade? For example, if relevancy is re-ordered because the two clusters aren't exactly in sync, is this tolerable?
 10. Are there any SLAs in place for downstream users or services?
