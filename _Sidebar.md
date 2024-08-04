@@ -13,7 +13,7 @@
 
 #### 1. Assessment
  - A. [Migration Scope Definition](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Scope-Definition)  
- - B. Understanding breaking changes
+ - B. [Understanding Breaking Changes](https://github.com/opensearch-project/opensearch-migrations/wiki/Understanding-breaking-changes)
 
 #### 2. Setup Verification
    - A. Client Verification
