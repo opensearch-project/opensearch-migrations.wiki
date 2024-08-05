@@ -52,3 +52,6 @@ The design deployed in AWS is as follows:
 4. Once a backfill has been completed, traffic captured is replayed by the user using a Traffic Replayer.
 5. The user evaluates the outcomes from routing traffic to both the original and the new cluster.
 6. After confirming the target cluster’s functionality meets expectations, the user dismantles all related stacks, retaining only the new cluster’s setup. Additionally, the user may retire and discard the old cluster’s legacy infrastructure.
+
+
+Owner: @sumobrian
