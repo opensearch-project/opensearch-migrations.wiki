@@ -19,7 +19,7 @@
  - A. [Understanding Breaking Changes](https://github.com/opensearch-project/opensearch-migrations/wiki/Understanding-breaking-changes)
 
 #### 2. Setup Verification
-   - A. [Client Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Client-Verification
+   - A. [Client Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Client-Verification)
    - B. [Snapshot Creation Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation-Verification)
    - C. [Metadata Migration Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Metadata-Migration-Verification)
    - D. [Capture Proxy Setup Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Setup)
