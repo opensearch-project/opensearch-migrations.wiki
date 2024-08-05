@@ -28,5 +28,5 @@ TODO: Add steps to validate a user is on the migration console.
 
 TODO: Add documentation on creating a github issue
 
-owner: @lewijacn
+owner: @mikaylathompson
 
