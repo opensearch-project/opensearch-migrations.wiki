@@ -40,7 +40,7 @@
    - C. [In-flight Validation](https://github.com/opensearch-project/opensearch-migrations/wiki/In%E2%80%90flight-Validation)
 
 #### 5. Client Traffic Switchover
-   - A. Switching Traffic from Source to Target
+   - A. [Switching Traffic from Source to Target](https://github.com/opensearch-project/opensearch-migrations/wiki/Switching-Traffic-from-Source-to-Target)
 
 #### 6. Post-Migration Cleanup
    - B. [Migration Infrastructure Teardown](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Infrastructure-Teardown)
