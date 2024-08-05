@@ -5,10 +5,13 @@ Passthrough is probably not needed with new ALB mode
 
 ### Replication setup and validation
 
+
 ### Troubleshooting
 
 ### Related Links
 
 * [Traffic Capture Proxy Failure Modes](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficCaptureProxyServer/README.md#failure-modes)
+
+### How to Contribute
 
 owner: @AndreKurait
