@@ -27,26 +27,23 @@
    - F. [Reindex-from-Snapshot Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Backfill-Reindex%E2%80%90from%E2%80%90Snapshot-Verification)
    - G. [System Reset Before Migration](https://github.com/opensearch-project/opensearch-migrations/wiki/System-Reset-Before-Migration)
 
-#### 3. Snapshot
-
-#### 4. Metadata Migration
-
-#### 5. Backfill
+#### 3. Backfill
    - A. [Snapshot Creation](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation)
-   - B. Capture Proxy Data Replication 
-   - C. Metadata Migration Execution  
-   - D. [Backfill Execution](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)  
-   - E. Backfill Result Validation  
+   - B. Metadata Migration
+   - C. Capture Proxy Data Replication 
+   - D. Metadata Migration Execution  
+   - E. [Backfill Execution](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)  
+   - F. Backfill Result Validation  
 
-#### 6. Replay Activation and Validation
+#### 4. Replay Activation and Validation
    - A. Catch-up Mode Initiation  
    - B. Synchronized Cluster Validation  
    - C. In-flight Validation  
 
-#### 7. Client Traffic Switchover
+#### 5. Client Traffic Switchover
    - A. Switching Traffic from Source to Target
 
-#### 8. Post-Migration Cleanup
+#### 6. Post-Migration Cleanup
    - B. [Migration Infrastructure Teardown](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Infrastructure-Teardown)
 
 
