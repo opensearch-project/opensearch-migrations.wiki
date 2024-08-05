@@ -26,3 +26,5 @@ TODO: Add steps to validate a user is on the migration console.
 
 ## Troubleshooting
 
+TODO: Add documentation on creating a github issue
+
