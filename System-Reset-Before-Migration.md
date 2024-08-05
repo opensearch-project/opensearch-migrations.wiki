@@ -5,3 +5,6 @@ The following steps outline out to reset resources with Migration Assistant befo
 ### Replayer Stoppage  
 ### Kafka Reset 
 ### Target Cluster Reset
+
+
+@owner: lewijacn
