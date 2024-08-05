@@ -7,8 +7,10 @@ Link to execution documentation for metadata migration cycle. How to test and ve
 
 Reading Metadata from snapshot.
 
-
 ### Troubleshooting
 
+### Related Links
+
+### How to Contribute
 
 owner: @peternied
