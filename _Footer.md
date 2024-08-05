@@ -1,1 +1,1 @@
-owner: @sumobrian
+If the documentation is unclear or there is a bug, please [open and issue](https://github.com/opensearch-project/opensearch-migrations/issues).
