@@ -1,3 +1,7 @@
+## Managing the Migration Process via the Migration Console
+
+The Migrations Assistant deployment includes an ECS task that hosts tools to run different phases of the migration and to check on progress/results of the migration.
+
 ## AWS Solutions bootstrap
 
 Following the AWS solutions deployment the bootstrap box contains a script that makes it easier to access the migration console through that instance.
