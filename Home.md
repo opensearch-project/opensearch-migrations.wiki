@@ -21,7 +21,7 @@ It's crucial to note that migration strategies are not universally applicable. T
 Your source cluster in this solution operates on Elasticsearch or OpenSearch, hosted on EC2 instances or similar computing environments. A proxy is set up to interact with this source cluster, either positioned in front of or directly on the coordinating nodes of the cluster.
 
 ### Migration Management Console
-A console that provides a migration-specific CLI and offers a variety of tools to streamline the migration process.
+A console that provides a migration-specific CLI and offers a variety of tools to streamline the migration process.  Everything necessary for completing a migration, other than cleaning up the migration resources, can be done via this Console.
 
 ### Traffic Capture Proxy
 This component is designed for HTTP RESTful traffic, playing a dual role. It not only forwards traffic to the source cluster but also splits and channels this traffic to a stream-processing service for later playback.
