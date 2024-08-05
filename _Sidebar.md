@@ -35,9 +35,9 @@
    - E. [Backfill Result Validation](https://github.com/opensearch-project/opensearch-migrations/wiki/Backfill-Result-Validation) 
 
 #### 4. Replay Activation and Validation
-   - A. Catch-up Mode Initiation  
-   - B. Synchronized Cluster Validation  
-   - C. In-flight Validation  
+   - A. [Catch-up Mode Initiation](https://github.com/opensearch-project/opensearch-migrations/wiki/Catch%E2%80%90up-Mode-Initiation)  
+   - B. [Synchronized Cluster Validation](https://github.com/opensearch-project/opensearch-migrations/wiki/Synchronized-Cluster-Validation)  
+   - C. [In-flight Validation](https://github.com/opensearch-project/opensearch-migrations/wiki/In%E2%80%90flight-Validation)
 
 #### 5. Client Traffic Switchover
    - A. Switching Traffic from Source to Target
