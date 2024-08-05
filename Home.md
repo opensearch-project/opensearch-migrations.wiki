@@ -7,10 +7,10 @@ This overview outlines the process for successfully performing an end-to-end, ze
 
 1. **Metadata Migration** - Migrating cluster metadata, such as index settings, aliases, and templates.
 2. **Backfill Migration** - Migrating existing or historical data from a source to a target cluster.
-3. **Live Traffic Migration** - Transferring ongoing or live traffic between clusters.
-4. **Comparative Tooling** - Comparing an existing cluster with a prospective new one.
+3. **Live Traffic Migration** - Replicating live ongoing traffic from source to target cluster.
+4. **Comparative Tooling** - Comparing the performance and behaviors of an existing cluster with a prospective new one.
 
-In this guide, we focus on scenarios 1-3, guiding you through a backfill from a source cluster while concurrently handling live production traffic, which will be captured and redirected to a target cluster. 
+In this guide, we focus on scenarios 1-3, guiding you through a backfill from a source cluster while concurrently handling live production traffic, which will be captured and replayed to a target cluster. 
 
 It's crucial to note that migration strategies are not universally applicable. This guide provides a detailed methodology, based on certain assumptions detailed throughout, emphasizing the importance of robust engineering practices to ensure a successful migration.
 
