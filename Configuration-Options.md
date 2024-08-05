@@ -7,3 +7,6 @@ TODO: Since there are too many options available in Options.md, this page should
 This data will be integrated directly into the implementation guide.
 
 For a more advanced list of options, please refer to [opensearch-migrations options.md](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/cdk/opensearch-service-migration/options.md)
+
+
+Owner: @lewijacn
