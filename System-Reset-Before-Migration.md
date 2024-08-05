@@ -6,5 +6,9 @@ The following steps outline out to reset resources with Migration Assistant befo
 ### Kafka Reset 
 ### Target Cluster Reset
 
+### Troubleshooting
 
-@owner: lewijacn
+### Related Links
+
+### How to Contribute
+owner: @lewijacn
