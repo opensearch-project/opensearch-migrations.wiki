@@ -2,7 +2,7 @@
 
 Following the AWS solutions deployment the bootstrap box contains a script that makes it easier to access the migration console through that instance.
 
-<!-- TODO: It is not clear how a user can get to accessContainer.sh. Please specify. -->
+TODO: It is not clear how a user can get to accessContainer.sh. Please specify.
 
 ```
 export STAGE=dev
@@ -22,7 +22,7 @@ export TASK_ARN=$(aws ecs list-tasks --cluster migration-${STAGE}-ecs-cluster --
 aws ecs execute-command --cluster "migration-${STAGE}-ecs-cluster" --task "${TASK_ARN}" --container "${SERVICE_NAME}" --interactive --command "/bin/bash"
 ```
 
-<!-- TODO: Add steps to validate a user is on the migration console. -->
+TODO: Add steps to validate a user is on the migration console.
 
-<!-- TODO: ## Troubleshooting -->
+### Troubleshooting
 
