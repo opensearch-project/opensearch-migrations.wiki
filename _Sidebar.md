@@ -29,7 +29,7 @@
 
 #### 3. Backfill
    - A. [Snapshot Creation](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation)
-   - B. Metadata Migration
+   - B. [Metadata Migration](https://github.com/opensearch-project/opensearch-migrations/wiki/Metadata-Migration)
    - C. Capture Proxy Data Replication 
    - D. Metadata Migration Execution  
    - E. [Backfill Execution](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)  
