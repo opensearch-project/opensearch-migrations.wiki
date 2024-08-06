@@ -1,6 +1,6 @@
 ## What is Reindex-from-Snapshot?
 
-Reindex-from-Snapshot (RFS) is a novel solution for migrating documents from one Elasticsearch/OpenSearch cluster to another.  The premise of RFS is that we can take a snapshot of a source cluster then have a separate process (or processes) parse the snapshot to extract the documents and metadata and reindex them on the target cluster without having to involve the source cluster again after the snapshot is finished.  The format of Elasticsearch/OpenSearch indices is such that each shard of each index can be parsed, extracted, and  independently, meaning the work can be fanned out at the shard level.  
+Reindex-from-Snapshot (RFS) is a novel solution for migrating documents from one Elasticsearch/OpenSearch cluster to another.  The premise of RFS is that we can take a snapshot of a source cluster then have a separate process (or processes) parse the snapshot to extract the documents and reindex them on the target cluster without having to involve the source cluster again after the snapshot is finished.  The format of Elasticsearch/OpenSearch indices is such that each shard of each index can be parsed, extracted, and  independently, meaning the work can be fanned out at the shard level.  
 
 This approach improves the migration experience by:
 * Removing load from the source cluster during backfill migration after the source cluster snapshot is taken
@@ -16,8 +16,7 @@ You can gain more context on the problem it solves by looking at [this RFC](http
 RFS is under active development as its capabilities are expanded.  With that in mind, here are some current known limitations:
 * **Source Version:** RFS can use Elasticsearch 7.10 and 7.17 as its source cluster
 * **Target Version:** RFS can use OpenSearch 2.14+ as its target cluster
-* **Auth:** RFS support no-auth or basic auth for the source and target
-* **Template and Index Configuration**: RFS provides basic transformations for template/index settings from the source to target versions, but if you have non-standard settings you'll want to pre-create your templates/indices on the target cluster before running RFS.
+* **Auth:** RFS support no-auth or basic auth for the source, and no-auth, basic auth, or sigv4 for the target
 
 ## Pre-Requisites
 
@@ -28,12 +27,6 @@ Before using RFS to move your data and configuration, please consider the follow
 In order for RFS to read and parse the snapshot data, the snapshot needs to be present in a location it has access to.  We use AWS S3 as that location, and the Migration Assistant creates an S3 Bucket for this purpose.  As a result, it is necessary to install the Elasticsearch S3 Repository Plugin on your source nodes [as described here](https://www.elastic.co/guide/en/elasticsearch/plugins/7.10/repository-s3.html).
 
 Additionally, you need to ensure that the plugin has been configured with AWS Credentials that grant it the ability to read/write to AWS S3.  If your Elasticsearch cluster is running on EC2 or ECS instances with an execution IAM Role, that means you'll want to include the S3 Permissions in that.  Alternatively, you can store them in the Elasticsearch Key Store [as described here](https://www.elastic.co/guide/en/elasticsearch/plugins/7.10/repository-s3-client.html).
-
-### (Conditional) Know how many zones your Amazon OpenSearch Service is in
-
-If you are using Amazon OpenSearch Service (AOS) as your target cluster, you will need to know how many availability zones your Domain is deployed in.  This number is the "dimensionality".  This number is important because Amazon OpenSearch Service requires that the number of copies of your data is a multiple of this dimensionality.  For example, if your AOS Domains is present in 3 AZs, the minimum number of replicas for your indices will be 2 (one original copy plus two replicas means three copies).  Similarly, if your AOS Domain is present in just two AZs, the minimum number of replicas you can have is 1.
-
-This becomes relevant when we migrate your indices, and will be discussed further there.
 
 ## How to use RFS
 
