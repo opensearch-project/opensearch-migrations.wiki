@@ -128,67 +128,15 @@ Throughput: 38.13 MiB/sec
 
 ### (Conditional) Metadata Migration
 
-Depending on your use-case, you may want to migrate the Source Cluster's templates, indices, and other settings before moving the documents themselves.  Some of advantages of doing so include ensuring documents are ingested correctly and ensuring the correct number of shards on your indices.  Please refer to the guide on Metadata Migration for more details.
+Depending on your use-case, you may want to migrate the Source Cluster's templates, indices, and other settings before moving the documents themselves.  Some of advantages of doing so include ensuring documents are ingested correctly and ensuring the correct number of shards on your indices.  Please refer to [the guide on Metadata Migration](https://github.com/opensearch-project/opensearch-migrations/wiki/Metadata-Migration) for more details.
 
+If you don't want to perform a Metadata Migration using the Migration Assistant, you will want to ensure the indices on the Target Cluster have an appropriate number of shards for the data that RFS will transfer to them; see [the official Amazon OpenSearch Service documentation here](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/sizing-domains.html#bp-sharding).  You can ensure your indices will have the correct number of shards on the Target Cluster by manually creating indices of the same names as those you will be be migrating the documents from on the Source Cluster.  For example, if you have have an index `logs-2024-08-06-01` on the Source Cluster with 20 shards, you will want to use the Target Cluster's REST API to create an identically-named index (`logs-2024-08-06-01`) and 20 shards.  RFS will find these indices on the Target Cluster and migrate the correct documents to them.
 
-
-
-Now that RFS has a snapshot of your source cluster to work with, we can move your templates and indices to the target cluster.  This entails reading the settings for these entities from the snapshot, possibly performing minor transformations to make the settings compatible with the new target version of OpenSearch, and then re-creating them on the target cluster. 
-
-**NOTE:** If a template or index of the same name already exists on the target cluster, this tool will not overwrite the existing one on the target.  
-
-We do this with the command:
-
-```shell
-console metadata migrate
-```
-
-This command is synchronous, meaning it will exit when the migration of your templates/indices finishes.
-
-#### Template/Index allowlisting
-
-By default, the tool has an empty allowlist for templates, meaning none will be migrated.  In contrast, the default allowlist for indices is open, meaning all non-system indices (those not prefixed with `.`) will be migrated.  You can tweak these allowlists with a comma-separated list of items you specifically with to migrate.  If you specify an custom allowlist for the templates or indices, the default allowlist is disregarded and **only** the items you have in your allowlist will be moved.  You can adjust each of those defaults by tweaking the `/etc/migration_services.yaml` file.
-
-**TODO: Link the forthcoming user-guide documentation for this**
-
-You can open up the file like so:
-
-```shell
-vim /etc/migration_services.yaml
-```
-
-Afterwards, you can tweak the default options for `metadata_migration` like so:
-```
-metadata_migration:
-  from_snapshot:
-  min_replicas: 1
-  otel_endpoint: http://localhost:4317
-  index_allowlist: Index1,.my_system_index,logs-2023
-  component_template_allowlist: component2,component7
-  index_template_allowlist: logs_template
-```
-
-In the above example, the tool will migrate the following items from the snapshot per the allowlist:
-* The indices `Index1`, `.my_system_index`, and `logs-2023`
-* The index template `logs_template`
-* The component templates `component2` and `component7`
-
-#### Setting the minimum replica count
-
-As discussed in the [pre-requisite section](#pre-requisites), you may need to adjust the minimum replica count if your target cluster is an Amazon OpenSearch Service Domain in order to conform to its zonal requirements.  By default, the minimum number of replicas is set to `1`, which works fine if your Domain is in two AZs.  If your domain is in three AZs, you will need to bump this to `2` in the `/etc/migration_services.yaml`:
-
-```
-metadata_migration:
-  from_snapshot:
-  min_replicas: 2 # <====== set here
-  otel_endpoint: http://localhost:4317
-```
-
-How this setting works is by transforming the JSON for your index settings so that the replica count for all migrated indices is no less than `1 + min_replicas`.  If your original replica count is larger than the `min_replicas` setting, the tool will not change the value when it is moving the index settings to the target cluster.
+If you do not pre-create the indices on the Target Cluster, either manually or via a Metadata Migration, RFS will create new indices on the Target Cluster by using the implicit, default settings per the Target Cluster's version.  This will almost certainly mean the wrong number of shards for your indices.
 
 ### Moving the Documents
 
-The final step of the process is moving the documents from the source snapshot to the target cluster.  Unlike the previous commands (`console snapshot create` and `console metadata migrate`) which performed their work locally on the Migration Console, this command kicks off a fleet of Amazon ECS workers which are responsible for transferring the documents.  This fleet of workers can be scaled up and down using the Console CLI to increase the rate at which documents are transferred to the target cluster, at the expense of increased load on the target cluster.  The workers coordinate using metadata stored in a special index on the target cluster, and each worker is responsible to moving one shard from the source cluster's snapshot at a time.  The work they perform is independent, so they can hypothetically be scaled up to match the number of shards present in the snapshot - if the target cluster can handle that volume of ingest traffic.
+This step kicks off a fleet of Amazon ECS workers which are responsible for transferring the documents from the Source Snapshot to the Target Cluster.  This fleet of workers can be scaled up and down using the Console CLI to increase the rate at which documents are transferred to the Target Cluster, at the expense of increased load on the target cluster.  The workers coordinate using metadata stored in a special index on the Target Cluster, and each worker is responsible to moving one shard from the Source Cluster's Snapshot at a time.  The work they perform is independent, so they can hypothetically be scaled up to match the number of shards present in the snapshot - if the target cluster can handle that volume of ingest traffic.
 
 We can start the process by running the following command, which will scale up the worker fleet from 0 -> 1:
 
