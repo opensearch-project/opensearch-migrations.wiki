@@ -17,15 +17,15 @@
 
 #### 1. Assessment
  - A. [Understanding Breaking Changes](https://github.com/opensearch-project/opensearch-migrations/wiki/Understanding-breaking-changes)
+ - B. [Required Client Changes](https://github.com/opensearch-project/opensearch-migrations/wiki/Client-Verification)
 
 #### 2. Setup Verification
-   - A. [Client Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Client-Verification)
-   - B. [Snapshot Creation Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation-Verification)
-   - C. [Metadata Migration Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Metadata-Migration-Verification)
-   - D. [Capture Proxy Setup Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Setup)
-   - E. [Replay Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Replay-Verification)  
-   - F. [Reindex-from-Snapshot Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Backfill-Reindex%E2%80%90from%E2%80%90Snapshot-Verification)
-   - G. [System Reset Before Migration](https://github.com/opensearch-project/opensearch-migrations/wiki/System-Reset-Before-Migration)
+   - A. [Snapshot Creation Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation-Verification)
+   - B. [Metadata Migration Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Metadata-Migration-Verification)
+   - C. [Capture Proxy Setup Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Setup)
+   - D. [Replay Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Replay-Verification)  
+   - E. [Reindex-from-Snapshot Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Backfill-Reindex%E2%80%90from%E2%80%90Snapshot-Verification)
+   - F. [System Reset Before Migration](https://github.com/opensearch-project/opensearch-migrations/wiki/System-Reset-Before-Migration)
 
 #### 3. Backfill
    - A. [Capture Proxy Data Replication](https://github.com/opensearch-project/opensearch-migrations/wiki/Capture-Proxy-Data-Replication) 
