@@ -8,11 +8,13 @@ Any time you apply a transformation to your data (changing index names, field na
 We recommend running queries against the target cluster with production-like before switching over production traffic to ensure that the client is able to communicate with it, find the necessary indices and fields, and obtain the expected results.
 
 If you have a complicated situation with multiple transformations or breaking changes, we highly recommend performing a migration with representative, non-production data (e.g. a staging environment) and fully ensuring client compatibility with the target cluster.
+
 ### Limitations
 
 Client changes are generally beyond the scope of the Migration Assistant because they deal with direct, unmediated communication between clients and the customer's clusters.
 
-Ta
+There are specific concerns around migrating from post-fork Elasticsearch (7.10.2+) to OpenSearch because some Elasticsearch clients contain checks of the license or version that artificially break compatibility. No post-fork Elasticsearch clients are fully compatible with OpenSearch 2.x, so there are particularly acute challenges here and it may be necessary to switch to an Opensearch 1 client before doing the migration.
+
 ### Troubleshooting
 
 The Replayer outputs tuples that give a detailed view into the exact requests being sent to the cluster. Examining these tuples can help identify any transformations between the requests sent to the source and target to ensure these are accounted for in client code.
