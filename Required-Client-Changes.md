@@ -15,6 +15,8 @@ Client changes are generally beyond the scope of the Migration Assistant because
 
 There are specific concerns around migrating from post-fork Elasticsearch (7.10.2+) to OpenSearch because some Elasticsearch clients contain checks of the license or version that artificially break compatibility. No post-fork Elasticsearch clients are fully compatible with OpenSearch 2.x, so there are particularly acute challenges here and it may be necessary to switch to an Opensearch 1 client before doing the migration.
 
+TODO: this approach needs to be tested
+
 ### Troubleshooting
 
 The Replayer outputs tuples that give a detailed view into the exact requests being sent to the cluster. Examining these tuples can help identify any transformations between the requests sent to the source and target to ensure these are accounted for in client code.
