@@ -41,7 +41,6 @@ First, you'll want to make a new S3 Bucket for the snapshot to be written into. 
 aws s3api create-bucket --bucket <your-bucket-name> --region <your-aws-region>
 ```
 
-
 You can then register a new S3 Snapshot Repository on your Source Cluster like so:
 
 ```
@@ -70,7 +69,6 @@ You should get a response like `{"accepted":true}`.  Go into the AWS Console and
 
 ![Screenshot 2024-08-06 at 3 25 25 PM](https://github.com/user-attachments/assets/200818a5-e259-4837-aa2a-44c0bd7b099c)
 
-
 ## How to use RFS
 
 All the following operations should be performed on the Migration Console using the Console CLI.  You can learn more about the individual commands and additional options they have with the `--help` flag.  You can also look at [the documentation for the Console CLI here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/dockerSolution/src/main/docker/migrationConsole/lib/console_link/README.md) for additional details about the operations.
@@ -83,9 +81,15 @@ You can see the indices that are currently on the source and target cluster by r
 console clusters cat-indices
 ```
 
-### Create a source snapshot
+### (Conditional) Create a Source Snapshot
 
-You can create the initial snapshot on the source cluster like so:
+You need to create a Snapshot of your Source Cluster using the Console CLI if you have not already done so.  You can quickly check to see if you have one using the command:
+
+```
+console snapshot status
+```
+
+It will report `SUCCESS` if a snapshot already exists.  If not, you can create the initial Snapshot on the Source Cluster like so:
 
 ```shell
 console snapshot create
@@ -122,7 +126,12 @@ Anticipated duration remaining: 0h 0m 0s
 Throughput: 38.13 MiB/sec
 ```
 
-### Moving the Templates and Indices
+### (Conditional) Metadata Migration
+
+Depending on your use-case, you may want to migrate the Source Cluster's templates, indices, and other settings before moving the documents themselves.  Some of advantages of doing so include ensuring documents are ingested correctly and ensuring the correct number of shards on your indices.  Please refer to the guide on Metadata Migration for more details.
+
+
+
 
 Now that RFS has a snapshot of your source cluster to work with, we can move your templates and indices to the target cluster.  This entails reading the settings for these entities from the snapshot, possibly performing minor transformations to make the settings compatible with the new target version of OpenSearch, and then re-creating them on the target cluster. 
 
