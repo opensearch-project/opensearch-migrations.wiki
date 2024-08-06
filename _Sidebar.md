@@ -17,7 +17,7 @@
 
 #### 1. Assessment
  - A. [Understanding Breaking Changes](https://github.com/opensearch-project/opensearch-migrations/wiki/Understanding-breaking-changes)
- - B. [Required Client Changes](https://github.com/opensearch-project/opensearch-migrations/wiki/Client-Verification)
+ - B. [Required Client Changes](https://github.com/opensearch-project/opensearch-migrations/wiki/Required-Client-Changes)
 
 #### 2. Setup Verification
    - A. [Snapshot Creation Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation-Verification)
