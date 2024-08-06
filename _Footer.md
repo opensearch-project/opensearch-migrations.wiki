@@ -1,1 +1,1 @@
-If the documentation is unclear or there is a bug, please [open and issue](https://github.com/opensearch-project/opensearch-migrations/issues).
+If the documentation is unclear or there is a bug, please [open an issue](https://github.com/opensearch-project/opensearch-migrations/issues).
