@@ -1,13 +1,22 @@
 ### Assumptions
-- Traffic Capture Proxy fronted by AWS Application Load Balancer
-
-### Passthrough setup and validation
-- Passthrough is not needed when running dedicated Traffic Capture Proxy fleet in ECS
+- Traffic Capture Proxy deployed in ECS (not within cluster nodes)
+- Migration Console deployed
 
 ### Replication setup and validation
-
+1. Navigate to Migration ECS Cluster in AWS Console
+1. Navigate to Capture Proxy Service
+1. Verify > 0 desired count and running
+   * if not, update service to increase to at least 1 and wait for startup
+1. Within "Load balancer health" on "Health and Metrics" tab, verify all targets are reporting healthy
+    * This means the ALB is able to connect to the source cluster through the capture proxy
+1. Navigate to the Migration Console Terminal
+1. Execute `console kafka describe-topic-records`
+1. Wait 30 seconds for another elb health check to be recorded 
+1. Execute `console kafka describe-topic-records` again, Verify RECORDS increased between runs
 
 ### Limitations
+* Does not validate clients/upstream network infrastructure has access to Migrations ALB
+* If source cluster requires auth, will not be able to verify beyond receiving 401 status code  
 
 ### Troubleshooting
 
