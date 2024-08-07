@@ -27,6 +27,7 @@ The Migrations ALB is deployed with a listener which is able to shift traffic be
 * If source cluster requires auth, will not be able to verify beyond receiving 401 status code  
 
 ### Troubleshooting
+* Verify Source Cluster allows traffic ingress from Capture Proxy Security Group
 * Navigate to Traffic Capture Proxy ECS Tasks to investigate failing tasks
    * Change "Filter desired status" to "Any desired status" in order to see all tasks and navigate to logs for stopped tasks
 
