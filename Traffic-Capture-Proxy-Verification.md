@@ -8,6 +8,13 @@ The Migrations ALB is deployed with a listener which is able to shift traffic be
 1. Within AWS Console, navigate to EC2 > Load Balancers
 1. Navigate to MigrationAssistant ALB
 1. Examine Listener on port 9200, verify 100% of traffic is directed to Source Proxy
+1. Navigate to Migration ECS Cluster in AWS Console
+1. Navigate to Target Proxy Service
+1. Verify > 0 desired count and running
+   * if not, update service to increase to at least 1 and wait for startup
+1. Within "Load balancer health" on "Health and Metrics" tab, verify all targets are reporting healthy
+    * This means the ALB is able to connect to the target cluster through the target proxy
+1. (Reset) Update Target Proxy service desired count back to original value in ECS
 
 ### Replication setup and validation
 1. Navigate to Migration ECS Cluster in AWS Console
@@ -20,7 +27,8 @@ The Migrations ALB is deployed with a listener which is able to shift traffic be
 1. Execute `console kafka describe-topic-records`
 1. Wait 30 seconds for another elb health check to be recorded 
 1. Execute `console kafka describe-topic-records` again, Verify RECORDS increased between runs
-1. (Optional) Update Traffic Capture Proxy service desired count to 0 in ECS
+1. (Reset) Update Traffic Capture Proxy service desired count back to original value in ECS
+
 
 ### Limitations
 * Does not validate clients/upstream network infrastructure has access to Migrations ALB
