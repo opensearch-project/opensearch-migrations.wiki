@@ -17,6 +17,7 @@ RFS is under active development as its capabilities are expanded.  With that in 
 * **Source Version:** RFS can use Elasticsearch 7.10 and 7.17 as its source cluster
 * **Target Version:** RFS can use OpenSearch 2.14+ as its target cluster
 * **Auth:** RFS support no-auth or basic auth for the source, and no-auth, basic auth, or sigv4 for the target
+* **Deleted and Updated Documents:** There are some quirks around how documents that have been deleted/updated are stored in Elasticsearch snapshots that we have plans to address but have not yet completed.  Until we address those quirks, the potential impact would be that, for those updated/deleted documents, they may be present on the migrated cluster in the way you don’t expect.
 
 ## Pre-Requisites
 
@@ -33,7 +34,6 @@ Additionally, you need to ensure that the plugin has been configured with AWS Cr
 #### Verifying S3 Repository Plugin configuration
 
 You can verify that you've configured the S3 Repository Plugin correctly by taking a test snapshot.
-
 
 First, you'll want to make a new S3 Bucket for the snapshot to be written into.  This is easy with the AWS CLI:
 
