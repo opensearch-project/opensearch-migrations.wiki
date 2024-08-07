@@ -61,12 +61,18 @@ Why this matters: If using Migration Assistant or other tooling their may be add
 *Why this matters:* You need to understand if you are doing more than one major hop. If so, one of the indexing solutions must be performed to move your cluster to the latest version. 
 
 ### 7. What's the main application of your cluster? (e.g., search, logging, or other)
-*Why this matters:* For logging use cases, there are typically less updates to existing documents. Depending on the retention period a user may want to tee traffic with the Capture and Proxy solution without the need for backfilling data. For example, if the retention period of data is 2 weeks, data can be teed for two weeks and then the source cluster can be decommissioned. For search use cases, you have to consider how often your records are updates. If records are updated within a very short period (typically less than 1s but dependent on the scale of your cluster.
+*Why this matters:* For logging use cases, there are typically less updates to existing documents. Depending on the retention period a user may want to tee traffic with the Capture and Proxy solution without the need for backfilling data. For example, if the retention period of data is 2 weeks, data can be teed for two weeks and then the source cluster can be decommissioned. For search use cases, you have to consider how often your records are updated. If records are updated within a very short period (typically less than 1s but dependent on the scale of your cluster).
 
 8. How much downtime can you afford during the migration?
+*Why this matters:* Zero-down time migrations are an option with Migration Assistant but with increased infrastructure costs for Capture and Replay and requires careful planning for client switchover. 
+
 9. What's your level of acceptance for discrepancies during the upgrade? For example, if relevancy is re-ordered because the two clusters aren't exactly in sync, is this tolerable?
+*Why this matters:* When clusters are synchronized, there may be slight delay (typically less than 1s) between source and target
+
 10. Are there any SLAs in place for downstream users or services?
+
 11. Provide the details of the most recent upgrade, including versions involved. If available, a history of all upgrade paths would be beneficial.
+
 12. How many client applications connect to the cluster? Are you aware of any potential upgrade compatibility concerns?
 13. Are you utilizing Kibana or any other visualization tools?
 14. List any plugins in use that will require migration.
