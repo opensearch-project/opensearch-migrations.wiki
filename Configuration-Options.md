@@ -29,6 +29,7 @@ To find all available arguments that can be provided to `reindexFromSnapshotExtr
 To find all available arguments that can be provided to `trafficReplayerExtraArgs` see the `@Parameter` fields [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficReplayer/src/main/java/org/opensearch/migrations/replay/TrafficReplayer.java). At a minimum no extra arguments may be needed, but currently cases such as using SIGV4 auth for the target cluster require additional arguments e.g. `--sigv4-auth-header-service-region es,us-east-1`.
 
 TODO: Make Replayer args clearer in a README file
+TODO: Present a clear path for what options need to be provided for different auth patterns (no auth, basic auth, sigv4) that are used for source/target cluster
 
 
 Owner: @lewijacn
