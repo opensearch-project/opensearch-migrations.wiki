@@ -19,12 +19,14 @@
 * If source cluster requires auth, will not be able to verify beyond receiving 401 status code  
 
 ### Troubleshooting
+* Navigate to Traffic Capture Proxy ECS Tasks to investigate failing tasks
+   * Change "Filter desired status" to "Any desired status" in order to see all tasks and navigate to logs for stopped tasks
 
-### Related Links
 ### Related Links
 
 * [Traffic Capture Proxy Failure Modes](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficCaptureProxyServer/README.md#failure-modes)
-### How to Contribute
 
+### How to Contribute
+Cut a GitHub issue referencing page and assigning to
 
 owner: @AndreKurait
