@@ -150,20 +150,53 @@ Because this command spins up an ECS Container, it may take a couple minutes bef
 console clusters cat-indices
 ```
 
-Additionally, you can use the status check command to see more detail about things like the number of shards completed, in progress, remaining, and the overall status of the operation:
-
-```shell
-console backfill status --deep-check
-```
-
 To speed up the transfer, you can scale the number of workers with its own command.  As before, it may take a few minutes for these additional workers to come online.  This will update the worker fleet to a size of ten:
 
 ```shell
 console backfill scale 10
 ```
 
-Once the `console backfill status --deep-check` command reports that all shards are completed, we then spin down all our workers with the command:
+You can use the status check command to see more detail about things like the number of shards completed, in progress, remaining, and the overall status of the operation:
+
+```shell
+console backfill status --deep-check
+
+BackfillStatus.RUNNING
+Running=10
+Pending=0
+Desired=10
+Shards total: 48
+Shards completed: 16
+Shards incomplete: 32
+Shards in progress: 0
+Shards unclaimed: 32
+```
+
+When the operation is finished, the `console backfill status --deep-check` command will report that all shards are completed:
+
+```shell
+console backfill status --deep-check
+
+BackfillStatus.RUNNING
+Running=2
+Pending=8
+Desired=10
+Shards total: 48
+Shards completed: 48
+Shards incomplete: 0
+Shards in progress: 0
+Shards unclaimed: 0
+```
+
+Note that the status will still be "RUNNING".  This is an indication that the worker fleet is still active, even though all the shards in the snapshot have been migrated.  You can spin down all the workers with the command:
 
 ```shell
 console backfill stop
 ```
+
+You can also scale the cluster down just like you scaled it up:
+
+```shell
+console backfill scale 0
+```
+
