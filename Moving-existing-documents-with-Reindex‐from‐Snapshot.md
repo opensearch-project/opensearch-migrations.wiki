@@ -200,3 +200,8 @@ You can also scale the cluster down just like you scaled it up:
 console backfill scale 0
 ```
 
+### Properly scaling the RFS worker fleet
+
+There are several considerations when picking a number of RFS workers to run.  RFS is theoretically capable of migrating every shard, simultaneously, in parallel.  This is due to the work for each shard being independent.  In practice, however, the ability to parallelize the work of migrating documents will be limited by the ability of the Target Cluster to handle the ingest traffic from the RFS workers.
+
+It is recommended to scale up the RFS worker fleet slowly while monitoring the health metrics of the Target Cluster to avoid over-saturating it.  Amazon OpenSearch Domains provide a number of metrics and logs that can provide this insight; refer to [the official documentation on the subject](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring.html).  The AWS Console for Amazon Opensearch Service surfaces details that can be useful for this as well.
