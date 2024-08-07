@@ -21,11 +21,12 @@
 
 #### 2. Setup Verification
    - A. [Snapshot Creation Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation-Verification)
-   - B. [Metadata Migration Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Metadata-Migration-Verification)
-   - C. [Capture Proxy Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Verification)
-   - D. [Replay Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Replay-Verification)  
-   - E. [Reindex-from-Snapshot Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Backfill-Reindex%E2%80%90from%E2%80%90Snapshot-Verification)
-   - F. [System Reset Before Migration](https://github.com/opensearch-project/opensearch-migrations/wiki/System-Reset-Before-Migration)
+   - A. [Metadata Migration Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Metadata-Migration-Verification)
+   - A. [Client Traffic Switchover Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Client-Traffic-Switchover-Verification)
+   - A. [Capture Proxy Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Traffic-Capture-Proxy-Verification)
+   - A. [Replay Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Replay-Verification)  
+   - A. [Reindex-from-Snapshot Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Backfill-Reindex%E2%80%90from%E2%80%90Snapshot-Verification)
+   - A. [System Reset Before Migration](https://github.com/opensearch-project/opensearch-migrations/wiki/System-Reset-Before-Migration)
 
 #### 3. Backfill
    - A. [Capture Proxy Data Replication](https://github.com/opensearch-project/opensearch-migrations/wiki/Capture-Proxy-Data-Replication) 
