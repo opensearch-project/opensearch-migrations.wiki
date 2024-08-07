@@ -10,4 +10,4 @@ Or to remove an individual stack from the deployment we can execute
 ```
 cdk destroy migration-console --c contextId=<CONTEXT_ID>
 ```
-**Note**: If the given contextId has the retention policy for the OpenSearch Domain set to `DESTROY`, it will remove this resource and all its data when the stack is deleted. In order to retain the Domain on stack deletion the `domainRemovalPolicy` would need to be set to `RETAIN`.
+**Note**: If the given contextId has created a target cluster Domain and has the retention policy for the OpenSearch Domain set to `DESTROY`, it will remove this resource and all its data when the stack is deleted. In order to retain the Domain on stack deletion the `domainRemovalPolicy` would need to be set to `RETAIN`.
