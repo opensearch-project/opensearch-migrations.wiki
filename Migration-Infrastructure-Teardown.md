@@ -3,13 +3,11 @@ After a migration is complete all resources should be removed except for the tar
 To remove all the CDK stack(s) which get created during a deployment you can execute a command similar to below within the CDK directory
 
 ```
-# For demo context
-cdk destroy "*" --c contextId=demo-deploy
+cdk destroy "*" --c contextId=<CONTEXT_ID>
 ```
 Or to remove an individual stack from the deployment we can execute
 
 ```
-# For demo context
-cdk destroy migration-console --c contextId=demo-deploy
+cdk destroy migration-console --c contextId=<CONTEXT_ID>
 ```
-**Note**: The `demo-deploy` contextId has the retention policy for the OpenSearch Domain set to DESTROY, which will remove this resource and all its data when the stack is deleted. In order to retain the Domain on stack deletion the domainRemovalPolicy would need to be set to RETAIN.
+**Note**: If the given contextId has the retention policy for the OpenSearch Domain set to `DESTROY`, it will remove this resource and all its data when the stack is deleted. In order to retain the Domain on stack deletion the `domainRemovalPolicy` would need to be set to `RETAIN`.
