@@ -69,6 +69,26 @@ You should get a response like `{"accepted":true}`.  Go into the AWS Console and
 
 ![Screenshot 2024-08-06 at 3 25 25 PM](https://github.com/user-attachments/assets/200818a5-e259-4837-aa2a-44c0bd7b099c)
 
+#### Cleaning up from verification
+
+To clean up the resources created while verifying your plugin is correctly configured, start by deleting the snapshot that was created:
+
+```shell
+curl -X DELETE "http://<your-source-cluster>:9200/_snapshot/test_s3_repository/test_snapshot_1?pretty"
+```
+
+Then, delete the snapshot repository:
+
+```shell
+curl -X DELETE "http://<your-source-cluster>:9200/_snapshot/test_s3_repository?pretty"
+```
+
+Finally, delete the created S3 Bucket and its contents:
+```shell
+aws s3 rm s3://<your-bucket-name> --recursive
+aws s3api delete-bucket --bucket <your-bucket-name> --region <your-aws-region>
+```
+
 ## How to use RFS
 
 All the following operations should be performed on the Migration Console using the Console CLI.  You can learn more about the individual commands and additional options they have with the `--help` flag.  You can also look at [the documentation for the Console CLI here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/dockerSolution/src/main/docker/migrationConsole/lib/console_link/README.md) for additional details about the operations.
