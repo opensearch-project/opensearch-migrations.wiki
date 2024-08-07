@@ -113,6 +113,7 @@ When your snapshot is completed, you'll see something like:
 
 ```shell
 console snapshot status --deep-check
+
 SUCCESS
 Snapshot is SUCCESS.
 Percent completed: 100.00%
@@ -134,7 +135,7 @@ If you don't want to perform a Metadata Migration using the Migration Assistant,
 
 If you do not pre-create the indices on the Target Cluster, either manually or via a Metadata Migration, RFS will create new indices on the Target Cluster by using the implicit, default settings per the Target Cluster's version.  This will almost certainly mean the wrong number of shards for your indices.
 
-### Moving the Documents
+### Document Migration
 
 This step kicks off a fleet of Amazon ECS workers which are responsible for transferring the documents from the Source Snapshot to the Target Cluster.  This fleet of workers can be scaled up and down using the Console CLI to increase the rate at which documents are transferred to the Target Cluster, at the expense of increased load on the target cluster.  The workers coordinate using metadata stored in a special index on the Target Cluster, and each worker is responsible to moving one shard from the Source Cluster's Snapshot at a time.  The work they perform is independent, so they can hypothetically be scaled up to match the number of shards present in the snapshot - if the target cluster can handle that volume of ingest traffic.
 
@@ -200,6 +201,12 @@ You can also scale the cluster down just like you scaled it up:
 console backfill scale 0
 ```
 
+### Properly scaling the RFS worker fleet
+
+There are several considerations when picking a number of RFS workers to run.  RFS is theoretically capable of migrating every shard, simultaneously, in parallel.  This is due to the work for each shard being independent.  In practice, however, the ability to parallelize the work of migrating documents will be limited by the ability of the Target Cluster to handle the ingest traffic from the RFS workers.
+
+It is recommended to scale up the RFS worker fleet slowly while monitoring the health metrics of the Target Cluster to avoid over-saturating it.  Amazon OpenSearch Domains provide a number of metrics and logs that can provide this insight; refer to [the official documentation on the subject](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring.html).  The AWS Console for Amazon Opensearch Service surfaces details that can be useful for this as well.
+
 ### Verifying the document migration
 
 Before examining the contents of the Target Cluster, it is recommended to run a `_refresh` ([docs here](https://www.elastic.co/guide/en/elasticsearch/reference/7.17/indices-refresh.html)) and `_flush` ([docs here](https://www.elastic.co/guide/en/elasticsearch/reference/7.17/indices-flush.html)) on the Target.  This will help ensure that the contents of the Cluster will be accurate portrayed.
@@ -211,9 +218,3 @@ console clusters cat-indices
 ```
 
 This will display the number of documents on each of the indices on the Target Cluster.  It is further recommended to run some queries against the Target Cluster that mimic your production workflow and closely examine the results returned.
-
-### Properly scaling the RFS worker fleet
-
-There are several considerations when picking a number of RFS workers to run.  RFS is theoretically capable of migrating every shard, simultaneously, in parallel.  This is due to the work for each shard being independent.  In practice, however, the ability to parallelize the work of migrating documents will be limited by the ability of the Target Cluster to handle the ingest traffic from the RFS workers.
-
-It is recommended to scale up the RFS worker fleet slowly while monitoring the health metrics of the Target Cluster to avoid over-saturating it.  Amazon OpenSearch Domains provide a number of metrics and logs that can provide this insight; refer to [the official documentation on the subject](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring.html).  The AWS Console for Amazon Opensearch Service surfaces details that can be useful for this as well.
