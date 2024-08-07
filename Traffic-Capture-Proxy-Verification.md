@@ -1,6 +1,13 @@
 ### Assumptions
 - Traffic Capture Proxy deployed in ECS (not within cluster nodes)
+- Target Proxy Service is deployed
 - Migration Console deployed
+
+### Source Passthrough Mode Validation
+The Migrations ALB is deployed with a listener which is able to shift traffic between the source and target clusters through proxy services running. This should start in Source Passthrough mode
+1. Within AWS Console, navigate to EC2 > Load Balancers
+1. Navigate to MigrationAssistant ALB
+1. Examine Listener on port 9200, verify 100% of traffic is directed to Source Proxy
 
 ### Replication setup and validation
 1. Navigate to Migration ECS Cluster in AWS Console
@@ -13,6 +20,7 @@
 1. Execute `console kafka describe-topic-records`
 1. Wait 30 seconds for another elb health check to be recorded 
 1. Execute `console kafka describe-topic-records` again, Verify RECORDS increased between runs
+1. (Optional) Update Traffic Capture Proxy service desired count to 0 in ECS
 
 ### Limitations
 * Does not validate clients/upstream network infrastructure has access to Migrations ALB
