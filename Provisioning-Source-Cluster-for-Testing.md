@@ -7,6 +7,8 @@ git clone https://github.com/lewijacn/opensearch-cluster-cdk.git && cd opensearc
 
 2. Configure cluster options
 
+The below options configure a single node Elasticsearch 7.10.2 cluster on EC2 as well as a VPC to place the cluster into, though alternatively a `vpcId` could be provided for an existing VPC. These options can be copied and pasted into a `cdk.context.json` file in the current repository root directory to use for a deployment. Be sure to swap the `<STAGE>` placeholders with the desired deployment stage e.g. `dev`
+
 ```
 {
   "source-single-node-ec2": {
@@ -30,6 +32,6 @@ git clone https://github.com/lewijacn/opensearch-cluster-cdk.git && cd opensearc
 }
 ```
 
-A full list of options can be found [here](https://github.com/lewijacn/opensearch-cluster-cdk/tree/migration-es?tab=readme-ov-file#required-context-parameters)
+For a full list of options, please reference the CDK options [here](https://github.com/lewijacn/opensearch-cluster-cdk/tree/migration-es?tab=readme-ov-file#required-context-parameters)
 
 Owner: @lewijacn
