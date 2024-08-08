@@ -5,7 +5,7 @@ This page lays out configuration options for three key migrations:
 
 Notice that each of these migrations may be dependent upon either a snapshot or capture proxy. Also note that other than the snapshot/proxy prerequisite, each of these three migrations are independent of each other. For a complete list of options, please refer to opensearch-migrations [options.md](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/cdk/opensearch-service-migration/options.md)
 
-Regardless of the type of migration, options for the source and target, shown below, should be configured for the Migration tools to perform the necessary migration 
+Regardless of the type of migration, options for the source and target that are shown below should be configured for the Migration tools to perform the necessary migration 
 
 | Name                              | Example                                                              | Description                                                                                                                              |
 |-----------------------------------|----------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|
