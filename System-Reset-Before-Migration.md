@@ -2,9 +2,23 @@ The following steps outline how to reset resources with Migration Assistant befo
 
 
 ### Proxy Reset to Passthrough Mode
-### Replayer Stoppage  
-### Kafka Reset 
+TODO: Not currently available through migration console, add steps to perform on AWS Console
+
+### Replayer Stoppage
+To stop a running Replayer service, the following command can be executed:
+```
+console replay stop
+```
+### Kafka Reset
+The clear all captured traffic from the Kafka topic, the following command can be executed. **Note**: This command will result in the loss of any captured traffic data up to this point by the capture proxy and thus should be used with caution.
+```
+console kafka delete-topic
+```
 ### Target Cluster Reset
+To clear non-system indices from the target cluster that may have been created from testing, the following command can be executed:
+```
+console clusters clear-indices --cluster target
+```
 
 ### Troubleshooting
 
