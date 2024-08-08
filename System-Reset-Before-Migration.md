@@ -21,6 +21,7 @@ console clusters clear-indices --cluster target
 ```
 
 ### Troubleshooting
+* Verify other Setup Verification steps were successful beforehand
 
 ### Related Links
 
