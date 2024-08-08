@@ -39,7 +39,15 @@ Service migration-dev-traffic-replayer-default set to 0 desired count. Currently
 
 ### Time Scaling
 
-<!-- The Replayer Notice that the period between the beginning of requests is scaled, while still keeping -->
+The Replayer replays requests in the same order that requests were received on each distinct connection to the source.  For example, assume that there are two connections to a server whose requests are using keepalive.  One connection is a sequence of PUT requests sent every minute.  The other connection has GET requests sent every second.
+
+In any case, the Replayer will send the PUT and GET requests on separate connections to the target cluster.  If a connection breaks, the Replayer will reestablish a connection but it will never have two requests from the same source connection in-flight simultaneously.  Ordering within a request is also guaranteed.  However, relative timing between the connections isn't guaranteed.
+
+Assume that for the stated scenario, that the source cluster responds to all requests (GETs and POSTs) within 100ms.  Assume that the target cluster will respond in the same amount of time.  With a speedup factor of 1 (no change in rates from the source), the target will experience the same rates and same quiescent periods between each request as the source experienced.  With a speedup factor of 2, the both the POSTs and GETs will run at 2x the speed.  This is because the time for the target to respond is still less than the accelerated interval time of 500ms for GETs and 30s for PUTs is still less than the 100ms that the target will need to respond to the requests.
+
+If the speed is increased to 10x, the server will still be able to respond to PUTs fast enough that subsequent requests can be sent out on the accelerated schedule.  As long as the GET requests take 100ms to respond, the Replayer will be able to keep the same target pace for the GET traffic.  10x is the largest speedup value for this scenario where the GET and PUT requests on these two persistent connections can keep the same relative time and sequencing.  
+
+If the responses begin to take longer for GETs, retries are required, or if the speedup factor is increased, so that the previous requests aren't completed by the time that the next request should have been scheduled, the Replayer is forced to wait for the previous request _on that connection_ to finish before sending the next request.  In those cases for this example, the global relative ordering will be different between the target and the server since relative times are maintained on a per-connection basis.  Furthermore, the target won't be able to 'keep-up' with the requested rate.
 
 ### Limitations
 
