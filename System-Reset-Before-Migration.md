@@ -15,7 +15,7 @@ The clear all captured traffic from the Kafka topic, the following command can b
 console kafka delete-topic
 ```
 ### Target Cluster Reset
-To clear non-system indices from the target cluster that may have been created from testing, the following command can be executed:
+To clear non-system indices from the target cluster that may have been created from testing, the following command can be executed. **Note**: This command will result in the loss of all data on the target cluster and should be used with caution.
 ```
 console clusters clear-indices --cluster target
 ```
