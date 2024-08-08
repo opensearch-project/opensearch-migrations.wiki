@@ -25,4 +25,6 @@ console clusters clear-indices --cluster target
 ### Related Links
 
 ### How to Contribute
+Cut a GitHub issue referencing page and assigning to
+
 owner: @lewijacn
