@@ -39,6 +39,8 @@ The below options configure a single node Elasticsearch 7.10.2 cluster on EC2 as
   }
 }
 ```
+Note: Other versions of Elasticsearch or OpenSearch can be specified in distributionUrl.
+
 5. CDK Bootstrap region if first CDK deployment in region
 
 **Note**: This action should only need to be performed once for a region
