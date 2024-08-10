@@ -17,9 +17,6 @@ Commands:
   backfill    Commands related to controlling the configured backfill...
   clusters    Commands to interact with source and target clusters
 
-owner: @mikaylathompson
-
-
   completion  Generate shell completion script and instructions for setup.
   kafka       All actions related to Kafka operations
   metadata    Commands related to migrating metadata to the target cluster.
