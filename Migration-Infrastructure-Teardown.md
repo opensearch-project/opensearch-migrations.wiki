@@ -12,7 +12,6 @@ cdk destroy migration-console --c contextId=<CONTEXT_ID>
 ```
 **Note**: If the given contextId has created a target cluster Domain and has the retention policy for the OpenSearch Domain set to `DESTROY`, it will remove this resource and all its data when the stack is deleted. In order to retain the Domain on stack deletion the `domainRemovalPolicy` would need to be set to `RETAIN`.
 
-TODO: There is a known issue with the MSKUtility stack custom resource sometimes failing to get removed, and taking a long time to remove on retry. This removal scenario should be improved.
 
-
-### Trouble shooting
+### Troubleshooting
+There is a known issue with the MSKUtility stack custom resource sometimes failing to get removed, and taking a long time to remove on retry. The current workaround, while this teardown is being improved, is to retry delete of this stack on failure.
