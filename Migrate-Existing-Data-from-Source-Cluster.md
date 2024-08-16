@@ -18,6 +18,7 @@ RFS is under active development as its capabilities are expanded.  With that in 
 * **Target Version:** RFS can use OpenSearch 2.14+ as its target cluster
 * **Auth:** RFS support no-auth or basic auth for the source, and no-auth, basic auth, or sigv4 for the target
 * **Deleted and Updated Documents:** There are some quirks around how documents that have been deleted/updated are stored in Elasticsearch snapshots that we have plans to address but have not yet completed.  Until we address those quirks, the potential impact would be that, for those updated/deleted documents, they may be present on the migrated cluster in the way you don’t expect.
+* Documents that have soft deletes will not be replicated on target cluster
 
 ## Pre-Requisites
 
