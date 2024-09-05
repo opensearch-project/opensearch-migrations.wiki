@@ -9,9 +9,10 @@ If you are interested in moving more than one major version, for example, from E
 ## Supported Migration Paths
 
 ### Tested Source and Target Versions
-* Elasticsearch 6.8 to OpenSearch 2.13 (Undergoing testing)
-* Elasticsearch 7.10.2 to OpenSearch 2.13
-* OpenSearch 1.3 to OpenSearch 2.13
+* Elasticsearch 6.8.23 to OpenSearch 2.14.0
+* Elasticsearch 7.10.2 to OpenSearch 2.14.0
+* Elasticsearch 7.17.22 to OpenSearch 2.14.0
+* OpenSearch 1.3.16 to OpenSearch 2.14.0
 
 > [!NOTE]  
 > We expect minor versions within the specified major versions above (i.e., Elasticsearch 6 and 7 and OpenSearch 1 and 2) to be supported, but the versions above are tested.
