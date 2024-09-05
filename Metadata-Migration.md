@@ -1,4 +1,4 @@
-## Migrating existing cluster metadata
+## Migrating metadata from an existing cluster
 
 ## Caveats and Limitations
 
