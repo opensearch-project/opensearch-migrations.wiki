@@ -1,4 +1,4 @@
-### Validate metadata has been migrated onto the target cluster
+## Validate metadata has been migrated onto the target cluster
 
 ### Limitations
 
