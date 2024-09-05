@@ -28,20 +28,24 @@
    - F. [Reindex-from-Snapshot Verification](https://github.com/opensearch-project/opensearch-migrations/wiki/Backfill-Reindex%E2%80%90from%E2%80%90Snapshot-Verification)
    - G. [System Reset Before Migration](https://github.com/opensearch-project/opensearch-migrations/wiki/System-Reset-Before-Migration)
 
-#### 3. Backfill
+#### 3. Metadata
+   - A. [Metadata Migration](https://github.com/opensearch-project/opensearch-migrations/wiki/Metadata-Migration)
+   - B. [Metadata Validation](https://github.com/opensearch-project/opensearch-migrations/wiki/Metadata-Validation)
+
+#### 4. Backfill
    - A. [Capture Proxy Data Replication](https://github.com/opensearch-project/opensearch-migrations/wiki/Capture-Proxy-Data-Replication) 
    - B. [Snapshot Creation](https://github.com/opensearch-project/opensearch-migrations/wiki/Snapshot-Creation)
    - C. [Backfill Execution](https://github.com/opensearch-project/opensearch-migrations/wiki/Migrate-Existing-Data-from-Source-Cluster)  
    - D. [Backfill Result Validation](https://github.com/opensearch-project/opensearch-migrations/wiki/Backfill-Result-Validation) 
 
-#### 4. Replay Activation and Validation
+#### 5. Replay Activation and Validation
    - A. [Synchronized Cluster Validation](https://github.com/opensearch-project/opensearch-migrations/wiki/Synchronized-Cluster-Validation)  
    - B. [In-flight Validation](https://github.com/opensearch-project/opensearch-migrations/wiki/In%E2%80%90flight-Validation)
 
-#### 5. Client Traffic Switchover
+#### 6. Client Traffic Switchover
    - A. [Switching Traffic from Source to Target](https://github.com/opensearch-project/opensearch-migrations/wiki/Switching-Traffic-from-Source-to-Target)
 
-#### 6. Post-Migration Cleanup
+#### 7. Post-Migration Cleanup
    - B. [Migration Infrastructure Teardown](https://github.com/opensearch-project/opensearch-migrations/wiki/Migration-Infrastructure-Teardown)
 
 
