@@ -1,10 +1,10 @@
 ## Migrating metadata from an existing cluster
 
-## Caveats and Limitations
+### Caveats and Limitations
 
-## Pre-Requisites
+### Pre-Requisites
 
-## Perform a Metadata Migration
+### Perform a Metadata Migration
 
 
 
