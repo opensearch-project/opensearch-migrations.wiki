@@ -5,7 +5,7 @@
 
 ### Replayer Configurations
 
-[Replayer settings](../Configuration-Options) are configured with the deployment of the Migration Assistant.  
+[Replayer settings](Configuration-Options) are configured with the deployment of the Migration Assistant.  
 
 Make sure to set the authentication mode for the replayer so that it works with the target cluster.  See the Limitations below for how this setting will be interpreted for various forms of traffic.
 
