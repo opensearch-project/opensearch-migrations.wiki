@@ -18,6 +18,7 @@ Upstream client traffic will need to be routed to this capture proxy in order la
 
 ### Related Links
 [ALB](https://github.com/opensearch-project/opensearch-migrations/blob/a6d2f66e3e1830e2ced1b646a6db7adca95a176c/docs/ClientTrafficSwinging.md)
+TODO: ^ Update link once PR is merged
 
 ### How to Contribute
 
