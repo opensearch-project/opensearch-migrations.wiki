@@ -19,4 +19,4 @@ Where CONTEXT_FILE_PATH is the absolute file path containing the CDK context to 
 
 
 ### Troubleshooting
-There is a known issue with the MSKUtility stack custom resource sometimes failing to get removed, and taking a long time to remove on retry. The current workaround, while this teardown is being improved, is to retry delete of this stack on failure.
+There is a known issue with the MSKUtility stack custom resource intermittently fails to delete. The current workaround, while this teardown is being improved, is to retry delete of this stack on failure.
