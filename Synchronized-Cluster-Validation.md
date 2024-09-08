@@ -49,6 +49,42 @@ If the speed is increased to 10x, the server will still be able to respond to PU
 
 If the responses begin to take longer for GETs, retries are required, or if the speedup factor is increased, so that the previous requests aren't completed by the time that the next request should have been scheduled, the Replayer is forced to wait for the previous request _on that connection_ to finish before sending the next request.  In those cases for this example, the global relative ordering will be different between the target and the server since relative times are maintained on a per-connection basis.  Furthermore, the target won't be able to 'keep-up' with the requested rate.
 
+### Transformations
+
+The exact structure of requests may need to change between versions.  Customers will need to determine how clients will handle those differences, especially as clients are automatically or manually switching their traffic to the target server.  For example, indices could support documents with multiple type mappings in previous versions of Elasticsearch.  In modern versions of OpenSearch, this is no longer true.  Customers may need to map those documents to multiple indices, excising the contents under the prior type mapping element.  While planning for the client change is outside of the scope of the Migration Assistant, the replayer supports rewriting requests so that the data can stay in sync between the source and target and so that the performance and behavior of the new requests can be monitored.
+
+The replayer rewrites host headers and auth headers automatically (as per configurations).  For more extensive transformation needs, users can pass extra arguments to the Replayer to configure custom transformations.  Extra command line options can be passed via the CDK context at deployment time via [trafficReplayerExtraArgs](https://github.com/opensearch-project/opensearch-migrations/wiki/Configuration-Options).  Specifically, through the `--transformer-config` option (as described [here](https://github.com/opensearch-project/opensearch-migrations/blob/c3d25958a44ec2e7505892b4ea30e5fbfad4c71b/TrafficCapture/trafficReplayer/README.md#transformations)), users can configure a sequence of JMESPath and Jolt transformations.  Notice that these transformations apply to every request, so care must be taken to write generic transforms applicable for all types of requests.
+
+Let's assume that there's a source request that has an "oldType" element that should be removed as shown.
+
+```
+{
+  "method": "PUT",
+  "URI": "/oldStyleIndex",
+  "headers": {
+    "host": "127.0.0.1"
+  },
+  "payload": {
+    "inlinedJsonBody": {
+      "mappings": {
+        "oldType": {
+          "properties": {
+            "field1": {
+              "type": "text"
+            },
+            "field2": {
+              "type": "keyword"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+The following script can be passed as a configuration option to remove the "oldType"
+
 ### Limitations
 
 
