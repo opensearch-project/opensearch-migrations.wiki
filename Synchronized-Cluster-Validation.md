@@ -51,23 +51,24 @@ If the responses begin to take longer for GETs, retries are required, or if the 
 
 ### Transformations
 
-The exact structure of requests may need to change between versions.  Customers will need to determine how clients will handle those differences, especially as clients are automatically or manually switching their traffic to the target server.  For example, indices could support documents with multiple type mappings in previous versions of Elasticsearch.  In modern versions of OpenSearch, this is no longer true.  Customers may need to map those documents to multiple indices, excising the contents under the prior type mapping element.  While planning for the client change is outside of the scope of the Migration Assistant, the replayer supports rewriting requests so that the data can stay in sync between the source and target and so that the performance and behavior of the new requests can be monitored.
+The exact structure of requests may need to change between versions.  Customers will need to determine how clients will handle those differences, especially as clients are switched over to make requests to the target server.  For example, in previous versions of Elasticsearch, indices could support documents with multiple type mappings.  In newer versions of OpenSearch, this is no longer true.  Customers may need to map those documents to multiple indices, excising the contents under the prior type mapping element.  While planning for the client change is outside of the scope of the Migration Assistant, the Replayer supports rewriting requests so that the data can stay in sync between the source and target clusters.  Running transformed results also let's the user understand the performance of the new cluster for the requests that it will need to handle.
 
-The replayer rewrites host headers and auth headers automatically (as per configurations).  For more extensive transformation needs, users can pass extra arguments to the Replayer to configure custom transformations.  Extra command line options can be passed via the CDK context at deployment time via [trafficReplayerExtraArgs](https://github.com/opensearch-project/opensearch-migrations/wiki/Configuration-Options).  Specifically, through the `--transformer-config` option (as described [here](https://github.com/opensearch-project/opensearch-migrations/blob/c3d25958a44ec2e7505892b4ea30e5fbfad4c71b/TrafficCapture/trafficReplayer/README.md#transformations)), users can configure a sequence of JMESPath and Jolt transformations.  Notice that these transformations apply to every request, so care must be taken to write generic transforms applicable for all types of requests.
+The Replayer rewrites host headers and auth headers automatically (as per configurations).  For more extensive transformation needs, users can pass extra arguments to the Replayer to configure custom transformations.  Extra command line options can be passed via the CDK context at deployment time via [trafficReplayerExtraArgs](https://github.com/opensearch-project/opensearch-migrations/wiki/Configuration-Options).  Specifically, through the `--transformer-config` options (as described [here](https://github.com/opensearch-project/opensearch-migrations/blob/c3d25958a44ec2e7505892b4ea30e5fbfad4c71b/TrafficCapture/trafficReplayer/README.md#transformations)), users can configure a sequence of JMESPath and Jolt transformations.  Notice that these transformations apply to every request, so care must be taken to write generic transforms applicable for all types of requests.
 
-Let's assume that there's a source request that has an "oldType" element that should be removed as shown.
+Let's assume that there's a source request that has a "tagToExcise" element that should be removed, with its children taking its place.  Let's also assume that we want to rewrite the URI so that "extraThingToRemove" is removed from the path.  An example source HTTP request, as it is sent to any configured transformer is as follows (notice that the request's headers, verb, etc are included at the top-level of the json).
 
 ```
 {
   "method": "PUT",
-  "URI": "/oldStyleIndex",
+  "protocol": "HTTP/1.0",
+  "URI": "/oldStyleIndex/extraThingToRemove/moreStuff",
   "headers": {
     "host": "127.0.0.1"
   },
   "payload": {
     "inlinedJsonBody": {
-      "mappings": {
-        "oldType": {
+      "top": {
+        "tagToExcise": {
           "properties": {
             "field1": {
               "type": "text"
@@ -83,7 +84,59 @@ Let's assume that there's a source request that has an "oldType" element that sh
 }
 ```
 
-The following script can be passed as a configuration option to remove the "oldType"
+The following Jolt script can be passed as a configuration option to rewrite the URI and to remove the tag.
+```
+[{ "JsonJoltTransformerProvider":
+[
+  {
+    "script": {
+      "operation": "shift",
+      "spec": {
+        "payload": {
+          "inlinedJsonBody": {
+            "top": {
+              "tagToExcise": {
+                "*": "payload.inlinedJsonBody.top.&" 
+              },
+              "*": "payload.inlinedJsonBody.top.&"
+            },
+            "*": "payload.inlinedJsonBody.&"
+          },
+          "*": "payload.&"
+        },
+        "*": "&"
+      }
+    }
+  }, 
+ {
+   "script": {
+     "operation": "modify-overwrite-beta",
+     "spec": {
+       "URI": "=split('/extraThingToRemove',@(1,&))"
+     }
+  }
+ },
+ {
+   "script": {
+     "operation": "modify-overwrite-beta",
+     "spec": {
+       "URI": "=join('',@(1,&))"
+     }
+  }
+ }
+]
+}]
+```
+
+The resulting message will go to the target server as follows.
+```
+PUT /oldStyleIndex/moreStuff HTTP/1.0
+host: testhostname
+
+{"top":{"properties":{"field1":{"type":"text"},"field2":{"type":"keyword"}}}}
+```
+
+Because Jolt, JMESPath, or any other kind of script configuration can be non-trivial expressions, users can Base64 encode the script configuration and pass the encoded string via `--transformer-config-base64`.
 
 ### Limitations
 
