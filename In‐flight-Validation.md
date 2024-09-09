@@ -37,6 +37,8 @@ Other statistics that can be tracked include
 * (*)Duration shows the duration that each step has taken.  Like all CloudWatch/OpenTelemetry metrics, these will be quantized as histograms.
 * (*)ExceptionCount will show the number of exceptions that have occurred for each phase of processing.
 
+The OpenSearch and Kafka resources managed by AWS also emit metrics to CloudWatch.  These can also be used to understand the performance and and as an input for tuning.
+
 Generally, the configuration that pushes logs to CloudWatch may have around a 5 minute visibility lag.  CloudWatch also expires higher-resolution (smaller sampling periods) data earlier than lower-resolution data.  See [CloudWatch's Metrics retention policies](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html) for more details.
 
 ### Limitations
