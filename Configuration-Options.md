@@ -13,7 +13,19 @@ Regardless of the type of migration, options for the source and target that are 
 | targetClusterEndpoint            | `"https://vpc-demo-opensearch-cluster-cv6hggdb66ybpk4kxssqt6zdhu.us-west-2.es.amazonaws.com:443"` |  The target cluster endpoint which will be used to replay captured traffic against. Required if using an existing target cluster for the migration, instead of creating one. This endpoint must be in the same VPC as the Migration services to allow for proper linking |
 
 ### Metadata Migration Options
-There are no current options for configuring Metadata migrations, which are performed from the Migration Console. This migration requires an existing snapshot, which can be created when accessing the Migration Console. 
+Sample Metadata CDK Options
+```
+{
+  "metadata-migration": {
+    "stage": "dev",
+    "sourceClusterEndpoint": <SOURCE_CLUSTER_ENDPOINT>,
+    "targetClusterEndpoint": <TARGET_CLUSTER_ENDPOINT>,
+    "reindexFromSnapshotServiceEnabled": true,
+    "artifactBucketRemovalPolicy": "DESTROY"
+  }
+}
+```
+There are no CDK options, currently, for configuring Metadata migrations, which are performed from the Migration Console. This migration requires an existing snapshot, which can be created when accessing the Migration Console. 
 
 ### Document Migration Options
 | Name                              | Example                                                              | Description                                                                                                                              |
@@ -31,8 +43,8 @@ To find all available arguments that can be provided to `reindexFromSnapshotExtr
 
 To find all available arguments that can be provided to `trafficReplayerExtraArgs` see the `@Parameter` fields [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficReplayer/src/main/java/org/opensearch/migrations/replay/TrafficReplayer.java). At a minimum no extra arguments may be needed, but currently cases such as using SIGV4 auth for the target cluster require additional arguments e.g. `--sigv4-auth-header-service-region es,us-east-1`.
 
+TODO: Remove requirement that Metadata migration requires the RFS service be enabled
 TODO: Make Replayer args clearer in a README file
-
 TODO: Present a clear path for what options need to be provided for different auth patterns (no auth, basic auth, sigv4) that are used for source/target cluster
 
 
