@@ -13,7 +13,7 @@ Regardless of the type of migration, options for the source and target that are 
 | targetClusterEndpoint            | `"https://vpc-demo-opensearch-cluster-cv6hggdb66ybpk4kxssqt6zdhu.us-west-2.es.amazonaws.com:443"` |  The target cluster endpoint which will be used to replay captured traffic against. Required if using an existing target cluster for the migration, instead of creating one. This endpoint must be in the same VPC as the Migration services to allow for proper linking |
 
 ### Metadata Migration Options
-Sample Metadata CDK Options
+Sample Metadata Migration CDK Options
 ```
 {
   "metadata-migration": {
@@ -28,6 +28,19 @@ Sample Metadata CDK Options
 There are no CDK options, currently, for configuring Metadata migrations, which are performed from the Migration Console. This migration requires an existing snapshot, which can be created when accessing the Migration Console. 
 
 ### Document Migration Options
+Sample Document Migration CDK Options
+```
+{
+  "document-migration": {
+    "stage": "dev",
+    "sourceClusterEndpoint": <SOURCE_CLUSTER_ENDPOINT>,
+    "targetClusterEndpoint": <TARGET_CLUSTER_ENDPOINT>,
+    "reindexFromSnapshotServiceEnabled": true,
+    "reindexFromSnapshotExtraArgs": "",
+    "artifactBucketRemovalPolicy": "DESTROY"
+  }
+}
+```
 | Name                              | Example                                                              | Description                                                                                                                              |
 |-----------------------------------|----------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|
 | reindexFromSnapshotServiceEnabled | true                                                                 | Create resources for deploying and configuring the RFS ECS service                                                                       |
