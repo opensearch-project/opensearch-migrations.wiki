@@ -17,7 +17,7 @@ Regardless of the type of migration, options for the source cluster endpoint, ta
 |-----------------------------------|----------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|
 | sourceClusterEndpoint             | `"https://source-cluster.elb.us-east-1.endpoint.com"`                | The endpoint for the source cluster from which RFS will take a snapshot    
 | targetClusterEndpoint            | `"https://vpc-demo-opensearch-cluster-cv6hggdb66ybpk4kxssqt6zdhu.us-west-2.es.amazonaws.com:443"` |  The target cluster endpoint which will be used to replay captured traffic against. Required if using an existing target cluster for the migration, instead of creating one. This endpoint must be in the same VPC as the Migration services to allow for proper linking |
-| vpcId            | `"vpc-123456789abcdefgh"` |  Specify an existing VPC to place the Migration resources inside of   |
+| vpcId            | `"vpc-123456789abcdefgh"` |  Specify an existing VPC to place the Migration resources inside of. The VPC provided must have at least 2 private subnets which span at least 2 Availability Zones   |
 
 ### Metadata Migration Options
 Sample Metadata Migration CDK Options
