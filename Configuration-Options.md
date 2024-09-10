@@ -25,7 +25,7 @@ Sample Metadata Migration CDK Options
   }
 }
 ```
-There are no CDK options, currently, for configuring Metadata migrations, which are performed from the Migration Console. This migration requires an existing snapshot, which can be created when accessing the Migration Console. 
+There are no CDK options, currently, for configuring Metadata migrations specifically, which are performed from the Migration Console. This migration requires an existing snapshot, which can be created when accessing the Migration Console. 
 
 ### Document Migration Options
 Sample Document Migration CDK Options
@@ -41,23 +41,40 @@ Sample Document Migration CDK Options
   }
 }
 ```
+The specific CDK options for document migrations are below. To find all available arguments that can be provided to `reindexFromSnapshotExtraArgs` see [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/DocumentsFromSnapshotMigration/README.md#arguments). At a minimum no extra arguments may be needed.
+
 | Name                              | Example                                                              | Description                                                                                                                              |
 |-----------------------------------|----------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|
 | reindexFromSnapshotServiceEnabled | true                                                                 | Create resources for deploying and configuring the RFS ECS service                                                                       |
 | reindexFromSnapshotExtraArgs      | "--target-aws-region us-east-1 --target-aws-service-signing-name es" | Extra arguments to provide to the Document Migration command with space separation. See RFS Extra Arguments below for available options. Boolean negation is used, so --no-insecure can be passed to remove the --insecure flag if present. |                                                              |
 
-To find all available arguments that can be provided to `reindexFromSnapshotExtraArgs` see [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/DocumentsFromSnapshotMigration/README.md#arguments). At a minimum no extra arguments may be needed
 
-### Live Traffic Replication Options <TODO>
+### Live Traffic Replication Options
+Sample Live Traffic Migration CDK Options
+```
+{
+  "live-traffic-migration": {
+    "stage": "dev",
+    "sourceClusterEndpoint": <SOURCE_CLUSTER_ENDPOINT>,
+    "targetClusterEndpoint": <TARGET_CLUSTER_ENDPOINT>,
+    "trafficReplayerServiceEnabled": true,
+    "trafficReplayerExtraArgs": "",
+    "artifactBucketRemovalPolicy": "DESTROY"
+  }
+}
+```
+To find all available arguments that can be provided to `trafficReplayerExtraArgs` see the `@Parameter` fields [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficReplayer/src/main/java/org/opensearch/migrations/replay/TrafficReplayer.java). At a minimum no extra arguments may be needed.
 | Name                                 | Example                                                                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 |--------------------------------------|----------------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | trafficReplayerServiceEnabled        | true                                                                                   | Enable deploying the given service, via a new CloudFormation stack                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | trafficReplayerExtraArgs             | "--sigv4-auth-header-service-region es,us-east-1 --speedup-factor 5"                   | Extra arguments to provide to the Replayer command. This includes auth header options and other parameters supported by the [Traffic Replayer](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficReplayer/src/main/java/org/opensearch/migrations/replay/TrafficReplayer.java).                                                                                                                                                                                                                                                                                                                                                                       |
 
-To find all available arguments that can be provided to `trafficReplayerExtraArgs` see the `@Parameter` fields [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficReplayer/src/main/java/org/opensearch/migrations/replay/TrafficReplayer.java). At a minimum no extra arguments may be needed, but currently cases such as using SIGV4 auth for the target cluster require additional arguments e.g. `--sigv4-auth-header-service-region es,us-east-1`.
 
+### TODOs
 TODO: Remove requirement that Metadata migration requires the RFS service be enabled
+
 TODO: Make Replayer args clearer in a README file
+
 TODO: Present a clear path for what options need to be provided for different auth patterns (no auth, basic auth, sigv4) that are used for source/target cluster
 
 
