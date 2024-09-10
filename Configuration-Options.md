@@ -5,12 +5,13 @@ This page lays out configuration options for three key migrations:
 
 Notice that each of these migrations may be dependent upon either a snapshot or capture proxy. Also note that other than the snapshot/proxy prerequisite, each of these three migrations are independent of each other. For a complete list of options, please refer to opensearch-migrations [options.md](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/cdk/opensearch-service-migration/options.md)
 
-Regardless of the type of migration, options for the source and target that are shown below should be configured for the Migration tools to perform the necessary migration 
+Regardless of the type of migration, options for the source cluster endpoint, target cluster endpoint, and existing VPC that are shown below should be configured for the Migration tools to best perform the necessary migration. **NOTE**: The Migration tooling expects the source cluster, target cluster, and migration resources to all exist in the same VPC. If this is not the case, manual networking setup outside of this documentation is likely required.
 
 | Name                              | Example                                                              | Description                                                                                                                              |
 |-----------------------------------|----------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|
 | sourceClusterEndpoint             | `"https://source-cluster.elb.us-east-1.endpoint.com"`                | The endpoint for the source cluster from which RFS will take a snapshot    
 | targetClusterEndpoint            | `"https://vpc-demo-opensearch-cluster-cv6hggdb66ybpk4kxssqt6zdhu.us-west-2.es.amazonaws.com:443"` |  The target cluster endpoint which will be used to replay captured traffic against. Required if using an existing target cluster for the migration, instead of creating one. This endpoint must be in the same VPC as the Migration services to allow for proper linking |
+| vpcId            | `"vpc-123456789abcdefgh"` |  Specify an existing VPC to place the Migration resources inside of   |
 
 ### Metadata Migration Options
 Sample Metadata Migration CDK Options
@@ -18,6 +19,7 @@ Sample Metadata Migration CDK Options
 {
   "metadata-migration": {
     "stage": "dev",
+    "vpcId": <VPC_ID>,
     "sourceClusterEndpoint": <SOURCE_CLUSTER_ENDPOINT>,
     "targetClusterEndpoint": <TARGET_CLUSTER_ENDPOINT>,
     "reindexFromSnapshotServiceEnabled": true,
@@ -33,6 +35,7 @@ Sample Backfill Migration CDK Options
 {
   "backfill-migration": {
     "stage": "dev",
+    "vpcId": <VPC_ID>,
     "sourceClusterEndpoint": <SOURCE_CLUSTER_ENDPOINT>,
     "targetClusterEndpoint": <TARGET_CLUSTER_ENDPOINT>,
     "reindexFromSnapshotServiceEnabled": true,
@@ -55,6 +58,7 @@ Sample Live Capture Migration CDK Options
 {
   "live-capture-migration": {
     "stage": "dev",
+    "vpcId": <VPC_ID>,
     "sourceClusterEndpoint": <SOURCE_CLUSTER_ENDPOINT>,
     "targetClusterEndpoint": <TARGET_CLUSTER_ENDPOINT>,
     "captureProxyServiceEnabled": true,
