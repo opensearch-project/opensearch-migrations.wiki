@@ -5,7 +5,13 @@ This page lays out configuration options for three key migrations:
 
 Notice that each of these migrations may be dependent upon either a snapshot or capture proxy. Also note that other than the snapshot/proxy prerequisite, each of these three migrations are independent of each other. For a complete list of options, please refer to opensearch-migrations [options.md](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/cdk/opensearch-service-migration/options.md)
 
-Regardless of the type of migration, options for the source cluster endpoint, target cluster endpoint, and existing VPC that are shown below should be configured for the Migration tools to best perform the necessary migration. **NOTE**: The Migration tooling expects the source cluster, target cluster, and migration resources to all exist in the same VPC. If this is not the case, manual networking setup outside of this documentation is likely required.
+Regardless of the type of migration, options for the source cluster endpoint, target cluster endpoint, and existing VPC that are shown below should be configured for the Migration tools to best perform the necessary migration. 
+
+> [!IMPORTANT]
+> The Migration tooling expects the source cluster, target cluster, and migration resources to all exist in the same VPC. If this is not the case, manual networking setup outside of this documentation is likely required.
+
+> [!TIP]
+> The CDK context blocks below are shown as a separate context block per migration for simplicity. A user should combine these options if performing multiple migration types as the actual execution of each migration is still controlled by the user from the Migration Console.
 
 | Name                              | Example                                                              | Description                                                                                                                              |
 |-----------------------------------|----------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|
