@@ -1,7 +1,7 @@
 This page lays out configuration options for three key migrations: 
-1. Metadata migration
-2. Document migration
-3. Live Traffic replication
+1. Metadata Migration
+2. Backfill Migration with Reindex-from-Snapshot(RFS)
+3. Live Capture Migration with Capture and Replay(C&R)
 
 Notice that each of these migrations may be dependent upon either a snapshot or capture proxy. Also note that other than the snapshot/proxy prerequisite, each of these three migrations are independent of each other. For a complete list of options, please refer to opensearch-migrations [options.md](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/cdk/opensearch-service-migration/options.md)
 
@@ -27,11 +27,11 @@ Sample Metadata Migration CDK Options
 ```
 There are no CDK options, currently, for configuring Metadata migrations specifically, which are performed from the Migration Console. This migration requires an existing snapshot, which can be created when accessing the Migration Console. 
 
-### Document Migration Options
-Sample Document Migration CDK Options
+### Backfill Migration with Reindex-from-Snapshot Options
+Sample Backfill Migration CDK Options
 ```
 {
-  "document-migration": {
+  "backfill-migration": {
     "stage": "dev",
     "sourceClusterEndpoint": <SOURCE_CLUSTER_ENDPOINT>,
     "targetClusterEndpoint": <TARGET_CLUSTER_ENDPOINT>,
@@ -41,7 +41,7 @@ Sample Document Migration CDK Options
   }
 }
 ```
-Performing a Reindex-from-Snapshot document migration requires that a snapshot be existing. The specific CDK options for document migrations are below. To find all available arguments that can be provided to `reindexFromSnapshotExtraArgs` see [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/DocumentsFromSnapshotMigration/README.md#arguments). At a minimum no extra arguments may be needed.
+Performing a Reindex-from-Snapshot backfill migration requires that a snapshot be existing. The specific CDK options for backfill migrations are below. To find all available arguments that can be provided to `reindexFromSnapshotExtraArgs` see [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/DocumentsFromSnapshotMigration/README.md#arguments). At a minimum no extra arguments may be needed.
 
 | Name                              | Example                                                              | Description                                                                                                                              |
 |-----------------------------------|----------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|
@@ -49,11 +49,11 @@ Performing a Reindex-from-Snapshot document migration requires that a snapshot b
 | reindexFromSnapshotExtraArgs      | "--target-aws-region us-east-1 --target-aws-service-signing-name es" | Extra arguments to provide to the Document Migration command with space separation. See RFS Extra Arguments below for available options. Boolean negation is used, so --no-insecure can be passed to remove the --insecure flag if present. |                                                              |
 
 
-### Live Traffic Replication Options
-Sample Live Traffic Migration CDK Options
+### Live Capture Migration with Capture and Replay Options
+Sample Live Capture Migration CDK Options
 ```
 {
-  "live-traffic-migration": {
+  "live-capture-migration": {
     "stage": "dev",
     "sourceClusterEndpoint": <SOURCE_CLUSTER_ENDPOINT>,
     "targetClusterEndpoint": <TARGET_CLUSTER_ENDPOINT>,
@@ -65,7 +65,7 @@ Sample Live Traffic Migration CDK Options
   }
 }
 ```
-Performing a live traffic migration requires that a Capture Proxy be configured to capture incoming traffic and send that traffic to be replayed on the target cluster via the Traffic Replayer service. To find all available arguments that can be provided to `captureProxyExtraArgs` see the `@Parameter` fields [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficCaptureProxyServer/src/main/java/org/opensearch/migrations/trafficcapture/proxyserver/CaptureProxy.java), and for `trafficReplayerExtraArgs` see the `@Parameter` fields [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficReplayer/src/main/java/org/opensearch/migrations/replay/TrafficReplayer.java). At a minimum no extra arguments may be needed.
+Performing a live capture migration requires that a Capture Proxy be configured to capture incoming traffic and send that traffic to be replayed on the target cluster via the Traffic Replayer service. To find all available arguments that can be provided to `captureProxyExtraArgs` see the `@Parameter` fields [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficCaptureProxyServer/src/main/java/org/opensearch/migrations/trafficcapture/proxyserver/CaptureProxy.java), and for `trafficReplayerExtraArgs` see the `@Parameter` fields [here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficReplayer/src/main/java/org/opensearch/migrations/replay/TrafficReplayer.java). At a minimum no extra arguments may be needed.
 | Name                                 | Example                                                                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 |--------------------------------------|----------------------------------------------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | captureProxyServiceEnabled        | true                                                                                   | Enable deploying the given service, via a new CloudFormation stack                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
