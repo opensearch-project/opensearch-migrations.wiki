@@ -1,6 +1,6 @@
 ### Assumptions
 - Traffic Capture Proxy deployed in ECS (not within cluster nodes)
-- Migration Console deployed
+- Migration Console and Traffic Replayer have been deployed
 
 ### Replication setup and validation
 1. Navigate to Migration ECS Cluster in AWS Console
@@ -13,6 +13,12 @@
 1. Execute `console kafka describe-topic-records`
 1. Wait 30 seconds for another elb health check to be recorded 
 1. Execute `console kafka describe-topic-records` again, Verify RECORDS increased between runs
+1. Execute `console replay start` to start the replayer
+1. Run `tail -f /shared-logs-output/traffic-replayer-default/*/tuples/tuples.log  | jq '.targetResponses[]."Status-Code"'` to confirm that the Kafka requests were sent to the the target and that it responded as expected.
+  * if responses don't appear
+    * check that the migration-console can access the target cluster by running `./catIndices.sh`, which should show indices on the source and target.
+    * confirm that messages are still being recorded to Kafka.
+    * check for errors in the replayer logs ("/migration/STAGE/default/traffic-replayer-default") via CloudWatch
 1. (Reset) Update Traffic Capture Proxy service desired count back to original value in ECS
 
 ### Limitations
