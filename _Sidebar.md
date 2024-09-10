@@ -6,6 +6,7 @@
 
 * [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) (External Link)
 * [Configuration Options](https://github.com/opensearch-project/opensearch-migrations/wiki/Configuration-Options)
+* [IAM and Security Groups for existing clusters](https://github.com/opensearch-project/opensearch-migrations/wiki/IAM-and-Security-Groups-for-Existing-Clusters)
 
 ### Accessing Migration Console
 
