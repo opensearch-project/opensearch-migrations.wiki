@@ -14,11 +14,12 @@ You can gain more context on the problem it solves by looking at [this RFC](http
 ## Caveats and Limitations
 
 RFS is under active development as its capabilities are expanded.  With that in mind, here are some current known limitations:
-* **Source Version:** RFS can use Elasticsearch 7.10 and 7.17 as its source cluster
-* **Target Version:** RFS can use OpenSearch 2.14+ as its target cluster
-* **Auth:** RFS support no-auth or basic auth for the source, and no-auth, basic auth, or sigv4 for the target
-* **Deleted and Updated Documents:** There are some quirks around how documents that have been deleted/updated are stored in Elasticsearch snapshots that we have plans to address but have not yet completed.  Until we address those quirks, the potential impact would be that, for those updated/deleted documents, they may be present on the migrated cluster in the way you don’t expect.
-* Documents that have soft deletes will not be replicated on target cluster
+* **Source Version:** RFS supports a subset of the available Elasticsearch and OpenSearch clusters.
+* **Target Version:** RFS supports a subset of the available OpenSearch versions.
+* **Authentication:** RFS supports several authentication options for the cluster cluster including no-auth, basic auth, and sigv4.
+
+_See the [[Where to begin]] page which covers more specific details._
+
 
 ## Pre-Requisites
 
