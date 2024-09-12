@@ -1,4 +1,5 @@
-Lays out scenarios for using the Migration tools with existing clusters, and configuration changes that may be needed to allow proper communication between them.
+This page outlines scenarios for using the Migration tools with existing clusters, including any necessary configuration changes to ensure proper communication between them.
+
 
 ### Importing an OpenSearch Service or OpenSearch Serverless Target Cluster
 #### OpenSearch Service
