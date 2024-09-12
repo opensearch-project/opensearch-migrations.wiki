@@ -43,7 +43,7 @@ This architecture is based on the use of AWS cloud infrastructure, but most tool
 
 The design deployed in AWS is as follows: 
 
-<img width="926" alt="image" src="https://github.com/user-attachments/assets/49f748fc-f513-462a-ad01-f8735c87abe2">
+<img width="943" alt="image" src="https://github.com/user-attachments/assets/4f4d2db4-2e56-44c5-9881-32bb708239f7">
 
 
 1. Traffic is directed to the existing cluster.
