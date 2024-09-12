@@ -15,7 +15,7 @@ console metadata evaluate
 
 <details>
 <summary>
-Example evaluate command output
+<b>Example evaluate command output<b>
 </summary>
 
 ```
@@ -57,7 +57,7 @@ console metadata migrate
 
 <details>
 <summary>
-Example migrate command output
+<b>Example migrate command output</b>
 </summary>
 
 ```
@@ -93,6 +93,21 @@ Results:
 ### Metadata verification process
 
 Before moving on to additional migration steps, it is recommended to confirm details of your cluster.  Depending on your configuration, this could be checking the sharding strategy or making sure index mappings are correctly defined by ingesting a test document.
+
+### Troubleshoot issues
+
+#### Access Detailed Logs
+Metadata migration creates a detailed log file that includes low level tracing information for troubleshooting. For each execution of the program a log file is created inside a shared volume on the migration console named `shared-logs-output` the following command will list all log files, one for each run of the command.
+
+```shell
+ls -al /shared-logs-output/migration-console-default/*/metadata/
+```
+
+To inspect the file within the console `cat`, `tail` and `grep` commands line tools.  By looking for warnings, errors and exceptions in this log file can help understand the source of failures, or at the very least be useful for creating issues in this project.
+
+```shell
+tail /shared-logs-output/migration-console-default/*/metadata/*.log
+```
 
 ## How the tool works
 
