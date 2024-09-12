@@ -1,7 +1,7 @@
 
 The goal of the Migration Assistant is to make it straightforward to migrate from one location or version of Elasticsearch/OpenSearch to another, but to complete a migration, there are sometimes incompatibilities between the clients that need to be resolved before the clients begin communicating directly with the target cluster.
 
-It's helpful to be aware of the necessary changes before embarking upon the migration. The previous page on [breaking changes between versions](https://github.com/opensearch-project/opensearch-migrations/wiki/Understanding-breaking-changes) is a helpful set of considerations.
+It's helpful to be aware of the necessary changes before embarking upon the migration. The previous page on [[breaking changes between versions|Understanding-breaking-changes]] is a helpful set of considerations.
 
 Any time you apply a transformation to your data (changing index names, field names, field mappings, splitting indices with type mappings, etc.), this change may need to be reflected in your clients. For instance, if they generally 
 

@@ -1,1 +1,1 @@
-We've changed the layout of our wiki! Find our user guide here: https://github.com/opensearch-project/opensearch-migrations/wiki
+We've changed the layout of our wiki, [[our new user guide|Home]]
