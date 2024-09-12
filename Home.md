@@ -46,12 +46,12 @@ The design deployed in AWS is as follows:
 <img width="943" alt="image" src="https://github.com/user-attachments/assets/4f4d2db4-2e56-44c5-9881-32bb708239f7">
 
 
-1. Traffic is directed to the existing cluster.
-2. Traffic is redirected to an ALb with Traffic Capture Proxies replicating live traffic to be stored on the source cluster and in Amazon Managed Streaming for Apache Kafka (MSK) for playback.
-3. With continuous traffic capture in place, a backfill is initiated with a reindex-from-snapshot.
-4. Once a backfill has been completed, traffic captured is replayed by the user using a Traffic Replayer.
-5. The user evaluates the outcomes from routing traffic to both the original and the new cluster.
-6. After confirming the target cluster’s functionality meets expectations, the user dismantles all related stacks, retaining only the new cluster’s setup. Additionally, the user may retire and discard the old cluster’s legacy infrastructure.
+1. Client traffic is directed to the existing cluster.
+2. An ALB with Capture Proxies relaying traffic to source while replicating to Amazon MSK.
+3. With continuous traffic capture in place, a Reindex-from-Snapshot (RFS) is initiated by the user via Migration Console.
+4. Once Reindex-from-Snapshot is complete, traffic captured is replayed from MSK by Traffic Replayer.
+5. Performance and behavior of traffic sent to source and target clusters are compared by reviewing logs and metrics.
+6. After confirming the target cluster’s functionality meets expectations the use redirects clients to new target.
 
 
 Owner: @sumobrian
