@@ -13,7 +13,7 @@
 
 ## Step 1 - Installing Bootstrap EC2 Instance (~10 mins)
 1. Log into the target AWS account where you want to deploy the Migration Assistant.
-2. From the browswer where you are logged into your target AWS account right-click [here](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service.template&redirectId=SolutionWeb) to load the CloudFormation (Cfn) template from a new browser tab.
+2. From the browser where you are logged into your target AWS account right-click [here](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service.template&redirectId=SolutionWeb) to load the CloudFormation (Cfn) template from a new browser tab.
 3. Follow the CloudFormation stack wizard:
    * **Stack Name:** `MigrationBootstrap`
    * **Stage Name:** `dev`
@@ -129,7 +129,7 @@ cdk deploy "*" --c contextId=migration-assistant --require-approval never --conc
 ## Accessing the Migration Console
 Run the following command to access the migration console:
 ```bash
-./accessContainer.sh migration-console dev us-east-1
+./accessContainer.sh migration-console dev <region>
 ```
 >[!NOTE]
 >`accessContainer.sh` is located in `/opensearch-migrations/deployment/cdk/opensearch-service-migration/` on the bootstrap instance.
