@@ -136,6 +136,7 @@ Run the following command to access the migration console:
 ```
 [!NOTE]
 `accessContainer.sh is located in `/opensearch-migrations/deployment/cdk/opensearch-service-migration/` on the bootstrap instance.
+
 ---
 
 ## Checking Connection to Target Cluster
