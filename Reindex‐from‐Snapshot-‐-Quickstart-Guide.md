@@ -7,7 +7,7 @@
   * The `_source` flag is enabled on all indices to be migrated.
   * The snapshot includes the global cluster state (`include_global_state` is `true`).
   * Shard sizes up to approximately 80GB are supported. Larger shards will not be able to migrate. If this is a blocker, please consult the migrations team.
-* Migration Assistant is installed in the same region and has access to both the source snapshot and target cluster.
+* Migration Assistant will be installed in the same region and have access to both the source snapshot and target cluster.
 
 ---
 
@@ -77,7 +77,7 @@ aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-
     "fineGrainedManagerUserName": "<TARGET CLUSTER USERNAME>",
     "fineGrainedManagerUserSecretManagerKeyARN": "<TARGET CLUSTER PASSWORD SECRET>",
     "sourceClusterEndpoint": "<SOURCE CLUSTER ENDPOINT>",
-    "reindexFromSnapshotExtraArgs": "<RFS PARAMETERS>",
+    "reindexFromSnapshotExtraArgs": "<RFS PARAMETERS (see below)>",
     "stage": "dev",
     "otelCollectorEnabled": true,
     "migrationConsoleServiceEnabled": true,
@@ -97,22 +97,19 @@ cdk deploy "*" --c contextId=migration-assistant --require-approval never --conc
 ```
 5. Verify that all CloudFormation stacks were installed successfully.
 
----
-
-## Snapshot Parameters
-* If creating a snapshot using migration tooling, these parameters are auto-configured:
+#### ReindexFromSnapshot Parameters
+* If you're creating a snapshot using migration tooling, these parameters are auto-configured. If you're using an existing snapshot, modify `reindexFromSnapshotExtraArgs` with the following values:
 ```bash
 --s3-repo-uri s3://<bucket-name>/<repo> --s3-region <region> --snapshot-name <name>
+```
+* Consider adding the following to the same `reindexFromSnapshotExtraArgs` or tuning these parameters for good bulk request ingest performance on the target cluster:
+```bash
+--documents-size-per-bulk-request 5000 --max-connections 5 
 ```
 
 ---
 
-## ReindexFromSnapshot Parameters
-* Set `<BULK_REQUEST_SIZE>` to `5000` and `<MAX_CONNECTIONS>` to `5`.
-
----
-
-## Deploying the Migration Assistant for Main Migration
+## Deploying the Migration Assistant
 1. Bootstrap the account:
 ```bash
 cdk bootstrap --c contextId=migration-assistant --require-approval never --concurrency 5
@@ -139,25 +136,15 @@ Run the following command to access the migration console:
 
 ---
 
-## Checking Connection to Target Cluster
-To verify the connection to the target cluster, run:
+## Checking Connection to Source & Target Clusters
+To verify the connection to the clusters, run:
 ```bash
 console clusters connection-check
 ```
 
 ### Expected Output:
-* **Source Cluster:** Connection failure (if not configured)
+* **Source Cluster:** Successfully connected!
 * **Target Cluster:** Successfully connected!
-
----
-
-## Snapshot Settings
-Modify the `/etc/migration_services.yaml` file to specify the snapshot:
-```yaml
-snapshot:
-  uri: <S3 URI>
-  repo: <repo-name>
-```
 
 ---
 
