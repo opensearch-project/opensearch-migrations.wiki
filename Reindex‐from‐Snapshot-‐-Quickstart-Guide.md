@@ -163,7 +163,8 @@ or, for more detail,
 console snapshot status --deep-check
 ```
 
-Wait for it to complete before moving to the next step.
+Wait for it the snapshot to complete before moving to the next step.
+
 ---
 
 ## Metadata Migration
