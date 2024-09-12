@@ -213,7 +213,7 @@ Logs and metrics are available in CloudWatch in the OpenSearchMigrations log gro
 
 ---
 
-## Finding Failed Documents
+## Verify all documents were migrated 
 Use the following query in CloudWatch Logs Insights to identify failed documents:
 ```bash
 fields @message
