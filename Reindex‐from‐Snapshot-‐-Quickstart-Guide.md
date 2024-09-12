@@ -148,6 +148,24 @@ console clusters connection-check
 
 ---
 
+## Snapshot Creation
+Run the following to initiate creating a snapshot from the source cluster
+```
+console snapshot create
+```
+
+To check on the progress,
+```
+console snapshot status
+```
+or, for more detail,
+```
+console snapshot status --deep-check
+```
+
+Wait for it to complete before moving to the next step.
+---
+
 ## Metadata Migration
 Run the following command to migrate metadata:
 ```bash
