@@ -70,7 +70,7 @@ aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-
 
 ```json
 {
-  "cisco": {
+  "migration-assistant": {
     "vpcId": "<TARGET CLUSTER VPC ID>",
     "vpcSecurityGroupIds": ["<TARGET CLUSTER SECURITY GROUPS>"],
     "targetClusterEndpoint": "<TARGET CLUSTER ENDPOINT>",
@@ -89,11 +89,11 @@ aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-
 
 3. Bootstrap the account with the following command:
 ```bash
-cdk bootstrap --c contextId=cisco --require-approval never --concurrency 5
+cdk bootstrap --c contextId=migration-assistant --require-approval never --concurrency 5
 ```
 4. Deploy the stacks:
 ```bash
-cdk deploy "*" --c contextId=cisco --require-approval never --concurrency 3
+cdk deploy "*" --c contextId=migration-assistant --require-approval never --concurrency 3
 ```
 5. Verify that all CloudFormation stacks were installed successfully.
 
@@ -115,11 +115,11 @@ cdk deploy "*" --c contextId=cisco --require-approval never --concurrency 3
 ## Deploying the Migration Assistant for Main Migration
 1. Bootstrap the account:
 ```bash
-cdk bootstrap --c contextId=cisco --require-approval never --concurrency 5
+cdk bootstrap --c contextId=migration-assistant --require-approval never --concurrency 5
 ```
 2. Deploy the stacks when `cdk.context.json` is fully configured:
 ```bash
-cdk deploy "*" --c contextId=cisco --require-approval never --concurrency 3
+cdk deploy "*" --c contextId=migration-assistant --require-approval never --concurrency 3
 ```
 
 ### Stacks Deployed:
