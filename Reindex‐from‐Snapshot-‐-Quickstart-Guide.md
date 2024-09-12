@@ -73,10 +73,18 @@ aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-
   "migration-assistant": {
     "vpcId": "<TARGET CLUSTER VPC ID>",
     "vpcSecurityGroupIds": ["<TARGET CLUSTER SECURITY GROUPS>"],
-    "targetClusterEndpoint": "<TARGET CLUSTER ENDPOINT>",
-    "fineGrainedManagerUserName": "<TARGET CLUSTER USERNAME>",
-    "fineGrainedManagerUserSecretManagerKeyARN": "<TARGET CLUSTER PASSWORD SECRET>",
-    "sourceClusterEndpoint": "<SOURCE CLUSTER ENDPOINT>",
+    "targetCluster": {
+        "endpoint": "<TARGET CLUSTER ENDPOINT>",
+        "auth": {
+            "type": "basic",
+            "username": "<TARGET CLUSTER USERNAME>",
+            "passwordFromSecretArn": "<TARGET CLUSTER PASSWORD SECRET>"
+        }
+    },
+    "sourceCluster": {
+        "endpoint": "<SOURCE CLUSTER ENDPOINT>",
+        "auth": {"type": "none"}
+    },
     "reindexFromSnapshotExtraArgs": "<RFS PARAMETERS (see below)>",
     "stage": "dev",
     "otelCollectorEnabled": true,
