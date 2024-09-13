@@ -20,77 +20,6 @@ RFS is under active development as its capabilities are expanded.  With that in 
 
 _See the [[Where to begin]] page which covers more specific details._
 
-
-## Pre-Requisites
-
-Before using RFS to move your data and configuration, please consider the following points and ensure your setup is configured as expected.
-
-### Install the Elasticsearch S3 Repository Plugin
-
-In order for RFS to read and parse the snapshot data, the snapshot needs to be present in a location it has access to.  We use AWS S3 as that location, and the Migration Assistant creates an S3 Bucket for this purpose.  As a result, it is necessary to install the Elasticsearch S3 Repository Plugin on your source nodes [as described here](https://www.elastic.co/guide/en/elasticsearch/plugins/7.10/repository-s3.html).
-
-Additionally, you need to ensure that the plugin has been configured with AWS Credentials that grant it the ability to read/write to AWS S3.  If your Elasticsearch cluster is running on EC2 or ECS instances with an execution IAM Role, that means you'll want to include the S3 Permissions in that.  Alternatively, you can store them in the Elasticsearch Key Store [as described here](https://www.elastic.co/guide/en/elasticsearch/plugins/7.10/repository-s3-client.html).
-
-**NOTE:** Please ensure that the IAM Role your Source Cluster has access to is capable of reading/writing to all S3 Buckets in the AWS Account you've deployed the RFS into.  One of the AWS Resources created during the deployment is an S3 Bucket which RFS will use to store your snapshot; your Source Cluster must be able to access this bucket.  It is a current limitation of the deployment process that we don't have a good way of surfacing the ARN for this S3 Bucket to enable a more targeted Role Policy.
-
-#### Verifying S3 Repository Plugin configuration
-
-You can verify that you've configured the S3 Repository Plugin correctly by taking a test snapshot.
-
-First, you'll want to make a new S3 Bucket for the snapshot to be written into.  This is easy with the AWS CLI:
-
-```
-aws s3api create-bucket --bucket <your-bucket-name> --region <your-aws-region>
-```
-
-You can then register a new S3 Snapshot Repository on your Source Cluster like so:
-
-```
-curl -X PUT "http://<your-source-cluster>:9200/_snapshot/test_s3_repository" -H "Content-Type: application/json" -d '{
-  "type": "s3",
-  "settings": {
-    "bucket": "<your-bucket-name>",
-    "region": "<your-aws-region>"
-  }
-}'
-```
-
-You should get a response lile `{"acknowledged":true}`.  If the registration command fails with an error message like `Access Denied (Service: Amazon S3; Status Code: 403; Error Code: AccessDenied)`, it means your source cluster's IAM Role does not provide the necessary permissions to access the test Bucket.
-
-You can then take a snapshot into your S3 Bucket.  To save time and expense, you can skip all the data in your Source Cluster and just snapshot the Cluster's metadata like so:
-
-```
-curl -X PUT "http://<your-source-cluster>:9200/_snapshot/test_s3_repository/test_snapshot_1" -H "Content-Type: application/json" -d '{
-  "indices": "",
-  "ignore_unavailable": true,
-  "include_global_state": true
-}'
-```
-
-You should get a response like `{"accepted":true}`.  Go into the AWS Console and check to see if your bucket now contains the snapshot.  It will look something like:
-
-![Screenshot 2024-08-06 at 3 25 25 PM](https://github.com/user-attachments/assets/200818a5-e259-4837-aa2a-44c0bd7b099c)
-
-#### Cleaning up from verification
-
-To clean up the resources created while verifying your plugin is correctly configured, start by deleting the snapshot that was created:
-
-```shell
-curl -X DELETE "http://<your-source-cluster>:9200/_snapshot/test_s3_repository/test_snapshot_1?pretty"
-```
-
-Then, delete the snapshot repository:
-
-```shell
-curl -X DELETE "http://<your-source-cluster>:9200/_snapshot/test_s3_repository?pretty"
-```
-
-Finally, delete the created S3 Bucket and its contents:
-```shell
-aws s3 rm s3://<your-bucket-name> --recursive
-aws s3api delete-bucket --bucket <your-bucket-name> --region <your-aws-region>
-```
-
 ## How to use RFS
 
 All the following operations should be performed on the Migration Console using the Console CLI.  You can learn more about the individual commands and additional options they have with the `--help` flag.  You can also look at [the documentation for the Console CLI here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/dockerSolution/src/main/docker/migrationConsole/lib/console_link/README.md) for additional details about the operations.
@@ -101,52 +30,6 @@ You can see the indices that are currently on the source and target cluster by r
 
 ```shell
 console clusters cat-indices
-```
-
-### (Conditional) Create a Source Snapshot
-
-You need to create a Snapshot of your Source Cluster using the Console CLI if you have not already done so.  You can quickly check to see if you have one using the command:
-
-```
-console snapshot status
-```
-
-It will report `SUCCESS` if a snapshot already exists.  If not, you can create the initial Snapshot on the Source Cluster like so:
-
-```shell
-console snapshot create
-```
-
-Depending on the size of the data on the source cluster and the bandwidth you've configured the cluster to provide for snapshots, this can take a while.  You can tweak the maximum rate at which the source cluster's nodes will create the snapshot using the `--max-snapshot-rate-mb-per-node` option.  The tradeoff here is that increasing the speed at which the snapshot is created also increases the amount of resources the nodes are devoting to that creation instead of serving normal traffic.  If you don't specify a number for this, it will use the default for whatever version of source cluster you're using.  See [the docs for ES 7.10 here](https://www.elastic.co/guide/en/elasticsearch/reference/7.10/put-snapshot-repo-api.html#put-snapshot-repo-api-request-body) for more context.
-
-You can get a point-in-time update on the snapshot status like so:
-
-```shell
-console snapshot status --deep-check
-```
-
-Alternatively, you can watch the status actively like so:
-
-```shell
-watch -n 1 console snapshot status --deep-check
-```
-
-When your snapshot is completed, you'll see something like:
-
-```shell
-console snapshot status --deep-check
-
-SUCCESS
-Snapshot is SUCCESS.
-Percent completed: 100.00%
-Data GiB done: 29.211/29.211
-Total shards: 40
-Successful shards: 40
-Failed shards: 0
-Start time: 2024-07-22 18:21:42
-Duration: 0h 13m 4s
-Anticipated duration remaining: 0h 0m 0s
-Throughput: 38.13 MiB/sec
 ```
 
 ### (Conditional) Metadata Migration
