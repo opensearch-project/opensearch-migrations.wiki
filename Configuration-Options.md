@@ -3,10 +3,9 @@ This page outlines the configuration options for three key migrations:
 2. **Backfill Migration with Reindex-from-Snapshot (RFS)**
 3. **Live Capture Migration with Capture and Replay (C&R)**
 
-Each of these migrations may depend on either a snapshot or a capture proxy. 
+Each of these migrations may depend on either a snapshot or a capture proxy. he CDK context blocks below are shown as separate context blocks for each migration type for simplicity. If performing multiple migration types, combine these options, as the actual execution of each migration is controlled from the Migration Console.
 
 > [!TIP]
-> The CDK context blocks below are shown as separate context blocks for each migration type for simplicity. If performing multiple migration types, combine these options, as the actual execution of each migration is controlled from the Migration Console.
 For a complete list of configuration options, please refer to the [opensearch-migrations options.md](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/cdk/opensearch-service-migration/options.md) but please open an issue for consultation if changing an option that is not listed on this page.
 
 Options for the source cluster endpoint, target cluster endpoint, and existing VPC should be configured for the Migration tools to function effectively.
