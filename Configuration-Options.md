@@ -20,8 +20,18 @@ Options for the source cluster endpoint, target cluster endpoint, and existing V
   "metadata-migration": {
     "stage": "dev",
     "vpcId": <VPC_ID>,
-    "sourceClusterEndpoint": <SOURCE_CLUSTER_ENDPOINT>,
-    "targetClusterEndpoint": <TARGET_CLUSTER_ENDPOINT>,
+    "sourceCluster": {
+        "endpoint": <SOURCE_CLUSTER_ENDPOINT>,
+        "auth": {"type": "none"}
+    },
+    "targetCluster": {
+        "endpoint": <TARGET_CLUSTER_ENDPOINT>,
+        "auth": {
+            "type": "basic",
+            "username": <TARGET_CLUSTER_USERNAME>,
+            "passwordFromSecretArn": <TARGET_CLUSTER_PASSWORD_SECRET>
+        }
+    },
     "reindexFromSnapshotServiceEnabled": true,
     "artifactBucketRemovalPolicy": "DESTROY"
   }
@@ -51,8 +61,18 @@ There are currently no CDK options specific to Metadata migrations, which are pe
   "backfill-migration": {
     "stage": "dev",
     "vpcId": <VPC_ID>,
-    "sourceClusterEndpoint": <SOURCE_CLUSTER_ENDPOINT>,
-    "targetClusterEndpoint": <TARGET_CLUSTER_ENDPOINT>,
+    "sourceCluster": {
+        "endpoint": <SOURCE_CLUSTER_ENDPOINT>,
+        "auth": {"type": "none"}
+    },
+    "targetCluster": {
+        "endpoint": <TARGET_CLUSTER_ENDPOINT>,
+        "auth": {
+            "type": "basic",
+            "username": <TARGET_CLUSTER_USERNAME>,
+            "passwordFromSecretArn": <TARGET_CLUSTER_PASSWORD_SECRET>
+        }
+    },
     "reindexFromSnapshotServiceEnabled": true,
     "reindexFromSnapshotExtraArgs": "",
     "artifactBucketRemovalPolicy": "DESTROY"
@@ -82,8 +102,18 @@ Performing a Reindex-from-Snapshot backfill migration requires an existing snaps
   "live-capture-migration": {
     "stage": "dev",
     "vpcId": <VPC_ID>,
-    "sourceClusterEndpoint": <SOURCE_CLUSTER_ENDPOINT>,
-    "targetClusterEndpoint": <TARGET_CLUSTER_ENDPOINT>,
+    "sourceCluster": {
+        "endpoint": <SOURCE_CLUSTER_ENDPOINT>,
+        "auth": {"type": "none"}
+    },
+    "targetCluster": {
+        "endpoint": <TARGET_CLUSTER_ENDPOINT>,
+        "auth": {
+            "type": "basic",
+            "username": <TARGET_CLUSTER_USERNAME>,
+            "passwordFromSecretArn": <TARGET_CLUSTER_PASSWORD_SECRET>
+        }
+    },
     "captureProxyServiceEnabled": true,
     "captureProxyExtraArgs": "",
     "trafficReplayerServiceEnabled": true,
