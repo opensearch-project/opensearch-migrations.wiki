@@ -19,4 +19,3 @@ Where CONTEXT_ID is the id of the context block to use, see below:
 
 
 ### Troubleshooting
-There is a known issue with the MSKUtility stack custom resource intermittently fails to delete. The current workaround, while this teardown is being improved, is to retry delete of this stack on failure.
