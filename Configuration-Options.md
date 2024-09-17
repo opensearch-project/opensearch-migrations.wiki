@@ -10,8 +10,6 @@ For a complete list of configuration options, please refer to the [opensearch-mi
 
 Options for the source cluster endpoint, target cluster endpoint, and existing VPC should be configured for the Migration tools to function effectively.
 
-> [!TIP]
-> The CDK context blocks below are shown as separate context blocks for each migration type for simplicity. If performing multiple migration types, combine these options, as the actual execution of each migration is controlled from the Migration Console.
 
 ### Metadata Migration Options
 
