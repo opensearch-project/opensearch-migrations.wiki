@@ -142,13 +142,3 @@ Performing a live capture migration requires that a Capture Proxy be configured 
 
 #### Network Configuration
 The migration tooling expects the source cluster, target cluster, and migration resources to exist in the same VPC. If this is not the case, manual networking setup outside of this documentation is likely required.
-
-<details>
-<summary><b>TODOs</b>
-</summary>
-TODO: Remove requirement that Metadata migration requires the RFS service be enabled
-
-TODO: Make Replayer args clearer in a README file
-
-TODO: Present a clear path for what options need to be provided for different auth patterns (no auth, basic auth, sigv4) that are used for source/target cluster
-</details>
