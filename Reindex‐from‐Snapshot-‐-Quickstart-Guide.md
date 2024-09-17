@@ -1,4 +1,4 @@
-
+This document outlines how to deploy Migration Assistant and execute an existing data migration using Reindex-from-Snapshot (RFS).
 
 ## Prerequisites and Assumptions
 * Source cluster must be deployed with the S3 plugin.
