@@ -1,25 +1,41 @@
-This page outlines scenarios for using the Migration tools with existing clusters, including any necessary configuration changes to ensure proper communication between them.
-
+This page outlines scenarios for using the migration tools with existing clusters, including any necessary configuration changes to ensure proper communication between them.
 
 ### Importing an OpenSearch Service or OpenSearch Serverless Target Cluster
+
 #### OpenSearch Service
-For a Domain, there are typically two items that need to be configured to allow proper functioning of this solution
-1. The Domain should have a security group that allows communication from the applicable Migration services (Traffic Replayer, Migration Console, Reindex-from-Snapshot). This CDK will automatically create an `osClusterAccessSG` security group, which has already been applied to the Migration services, that a user should then add to their existing Domain to allow this access.
-2. The access policy on the Domain should be an open access policy that allows all access or an access policy that at least allows the IAM task roles for the applicable Migration services (Traffic Replayer, Migration Console, Reindex-from-Snapshot)
+
+For an OpenSearch Domain, two main configurations are typically required to ensure proper functioning of the migration solution:
+
+1. **Security Group Configuration**:  
+   The Domain should have a security group that allows communication from the applicable Migration services (Traffic Replayer, Migration Console, Reindex-from-Snapshot). The CDK will automatically create an `osClusterAccessSG` security group, which is applied to the Migration services. The user should then add this security group to their existing Domain to allow access.
+
+2. **Access Policy Configuration**:  
+   The Domain’s access policy should either:
+   - Be an open access policy that allows all access, or
+   - Be configured to allow at least the IAM task roles for the applicable Migration services (Traffic Replayer, Migration Console, Reindex-from-Snapshot) to access the Domain.
 
 #### OpenSearch Serverless
-A Collection, will need to configure a Network and Data Access policy to allow proper functioning of this solution
-1. The Collection should have a network policy that has a `VPC` access type by creating a VPC endpoint on the VPC used for this solution. This VPC endpoint should be configured for the private subnets of the VPC and attach the `osClusterAccessSG` security group.
-2. The data access policy needed should grant permission to perform all [index operations](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-data-access.html#serverless-data-supported-permissions) (`aoss:*`) for all indexes in the given collection, and use the task roles of the applicable Migration services (Traffic Replayer, Migration Console, Reindex-from-Snapshot) as the principals for this data access policy.
 
+For an OpenSearch Serverless Collection, you will need to configure both Network and Data Access policies:
 
-### Capture Proxy directly on Coordinator nodes of Source Cluster
-Although this CDK does not set up the Capture Proxy on source cluster nodes (except in the case of the demo solution), the Capture Proxy instances do need to communicate with resources deployed by this CDK (e.g. Kafka) which this section covers
+1. **Network Policy Configuration**:  
+   The Collection should have a network policy that uses the `VPC` access type. This requires creating a VPC endpoint on the VPC used for the solution. The VPC endpoint should be configured for the private subnets of the VPC and should attach the `osClusterAccessSG` security group.
 
-Before [setting up Capture Proxy instances](https://github.com/opensearch-project/opensearch-migrations/tree/main/TrafficCapture/trafficCaptureProxyServer#installing-capture-proxy-on-coordinator-nodes) on the source cluster, the IAM policies and Security Groups for the nodes should allow access to the Migration tooling:
-1. The coordinator nodes should add the `trafficStreamSourceSG` security group to allow sending captured traffic to Kafka
-2. The IAM role used by the coordinator nodes should have permissions to publish captured traffic to Kafka. A template policy to use, can be seen below
-   * This can be added through the AWS Console (IAM Role -> Add permissions -> Create inline policy -> JSON view)
+2. **Data Access Policy Configuration**:  
+   The data access policy should grant permission to perform all [index operations](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-data-access.html#serverless-data-supported-permissions) (`aoss:*`) for all indexes in the Collection. The IAM task roles of the applicable Migration services (Traffic Replayer, Migration Console, Reindex-from-Snapshot) should be used as the principals for this data access policy.
+
+### Capture Proxy on Coordinator Nodes of Source Cluster
+
+Although the CDK does not automatically set up the Capture Proxy on source cluster nodes (except in the demo solution), the Capture Proxy instances must communicate with the resources deployed by the CDK (e.g., Kafka). This section outlines the necessary steps.
+
+Before [setting up Capture Proxy instances](https://github.com/opensearch-project/opensearch-migrations/tree/main/TrafficCapture/trafficCaptureProxyServer#installing-capture-proxy-on-coordinator-nodes) on the source cluster, ensure the following configurations are in place:
+
+1. **Security Group Configuration**:  
+   The coordinator nodes should add the `trafficStreamSourceSG` security group to allow sending captured traffic to Kafka.
+
+2. **IAM Policy Configuration**:  
+   The IAM role used by the coordinator nodes should have permissions to publish captured traffic to Kafka. You can add the following template policy through the AWS Console (IAM Role → Add permissions → Create inline policy → JSON view):
+
 ```json
 {
     "Version": "2012-10-17",
@@ -41,3 +57,7 @@ Before [setting up Capture Proxy instances](https://github.com/opensearch-projec
     ]
 }
 ```
+
+### Related Links
+
+[OpenSearch Traffic Capture Setup](https://github.com/opensearch-project/opensearch-migrations/tree/main/TrafficCapture/trafficCaptureProxyServer#installing-capture-proxy-on-coordinator-nodes)

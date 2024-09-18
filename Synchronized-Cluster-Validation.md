@@ -1,91 +1,107 @@
-### Assumptions
-* The Migration Assistant has been deployed with support for replaying captured traffic (see [trafficReplayerServiceEnabled](../Configuration-Options)).
-* The Capture Proxy is capturing traffic, writing it to the Kafka cluster.
-* The Target Cluster is running and accepting requests
+This guide covers how to use the Replayer to replay captured traffic from a source cluster to a target cluster during the migration process. The Replayer allows users to verify that the target cluster can handle requests in the same way as the source cluster and catch up to real-time traffic for a smooth migration.
 
-### Replayer Configurations
+## Assumptions
 
-[Replayer settings](Configuration-Options) are configured with the deployment of the Migration Assistant.  
+* The Migration Assistant has been deployed with support for replaying captured traffic. See [trafficReplayerServiceEnabled](../Configuration-Options) for more details.
+* The Capture Proxy is capturing traffic and writing it to the Kafka cluster.
+* The Target Cluster is running and accepting requests.
 
-Make sure to set the authentication mode for the replayer so that it works with the target cluster.  See the Limitations below for how this setting will be interpreted for various forms of traffic.
+## Replayer Configurations
 
-Also of note is the --speedup-factor that is passed via trafficReplayerExtraArgs.  The speedup factor will cause the replayer to speed up wait times between requests.  For example, if requests are sent to the source cluster once a minute and a speedup factor of 2 is used, the replayer will send a request, then the next request 30 seconds after the previous request rather than 60 seconds.  A scale factor of 0.5 would cause the same stream of source requests to be spaced 2 minutes apart.  This value can be used to stress test a cluster and to 'catch up' to real time traffic to prepare for source-target client switchover.
+[Replayer settings](Configuration-Options) are configured during the deployment of the Migration Assistant. Make sure to set the authentication mode for the Replayer so it can properly communicate with the target cluster. Refer to the **Limitations** section below for details on how different traffic types are handled.
 
-### When to run the Replayer
+### Speedup Factor
 
-Upon the initial deployment of the solution, the replayer task isn't running.  After all metadata and documents have been migrated, the user can start the Replayer.  The Replayer should only be started after those other migration processes have finished to guarantee that the most recent changes to the source cluster will also be the latest changes to the target cluster.  Consider the case where a document may have been deleted _after_ a snapshot was made.  If the Replayer has started before the Document Migration has finished, the replayed deletion request may run before the document has been added to the target.  Running the Replayer after everything else guarantees that once the replayed traffic passes the point that any snapshots were performed, the target cluster should be consistent with the source cluster at the time that traffic was captured.
+The `--speedup-factor` option, passed via `trafficReplayerExtraArgs`, adjusts the wait times between requests. For example:
+- A speedup factor of `2` sends requests at twice the original speed (e.g., a request originally sent every minute will now be sent every 30 seconds).
+- A speedup factor of `0.5` will space requests further apart (e.g., requests every 2 minutes instead of every minute).
 
-### Using the Replayer
+This setting can be used to stress test the target cluster or to catch up to real-time traffic, ensuring the target cluster is ready for production client switchover.
 
-Running/Stopping the replayer is controlled via the `console replay` command.  `console replay start` will start the replayer with the options that were specified at deployment time.  To check if it is running or not, run `console replay status`.  Notice that responses will include the terms "Running", "Pending", and "Desired".  The Running value indicates how many container instances are actively running.  Pending indicates the number of instances that ECS is provisioning.  Pending nodes should transition to Running instances.  Desired will indicate the number of instances that should be running once all hardware has been provisioned and tasks begin.
+## When to Run the Replayer
 
-Notice that the Replayer pulls traffic from Kafka and advances its commit cursor after messages have been committed to the target cluster, making the Replayer resilient to instance failures, providing an "at least once" delivery guarantee.  This guarantee is that requests will be replayed, not that their final result will be successful.  Users will need to observe metrics, tuple output, or use external validation to confirm that the contents of the target cluster are as expected.
+After deploying the Migration Assistant, the Replayer is not running by default. It should be started only after all metadata and documents have been migrated to ensure that recent changes to the source cluster are properly reflected in the target cluster.
 
-Example interactions to manage the Replay are as follows.
-```
+For example, if a document was deleted after a snapshot was taken, starting the Replayer before the document migration is complete may cause the deletion request to execute before the document is even added to the target. Running the Replayer after all other migration processes ensures that the target cluster will be consistent with the source cluster.
+
+## Using the Replayer
+
+To manage the Replayer, use the `console replay` command:
+
+- **Start the Replayer**: 
+  ```bash
+  console replay start
+  ```
+  This starts the Replayer with the options specified at deployment.
+
+- **Check Replayer Status**:
+  ```bash
+  console replay status
+  ```
+  This command shows whether the Replayer is running, pending, or desired. "Running" shows how many container instances are actively running, "Pending" indicates how many are being provisioned, and "Desired" shows the total number of instances that should be running.
+
+- **Stop the Replayer**:
+  ```bash
+  console replay stop
+  ```
+
+<details>
+<summary>
+<b>Example Interactions</b>
+</summary>
+
+Check the status of the Replayer:
+```bash
 root@ip-10-0-2-66:~# console replay status
 (<ReplayStatus.STOPPED: 4>, 'Running=0\nPending=0\nDesired=0')
 ```
-```
+
+Start the Replayer:
+```bash
 root@ip-10-0-2-66:~# console replay start
 Replayer started successfully.
 Service migration-dev-traffic-replayer-default set to 1 desired count. Currently 0 running and 0 pending.
 ```
-```
+
+Stop the Replayer:
+```bash
 root@ip-10-0-2-66:~# console replay stop
 Replayer stopped successfully.
 Service migration-dev-traffic-replayer-default set to 0 desired count. Currently 0 running and 0 pending.
 ```
+</details>
 
-### Time Scaling
+### Delivery Guarantees
 
-The Replayer replays requests in the same order that requests were received on each distinct connection to the source.  For example, assume that there are two connections to a server whose requests are using keepalive.  One connection is a sequence of PUT requests sent every minute.  The other connection has GET requests sent every second.
+The Replayer pulls traffic from Kafka and advances its commit cursor after requests have been sent to the target cluster. This provides an "at least once" delivery guarantee—requests will be replayed, but success is not guaranteed. You will need to monitor metrics, tuple outputs, or external validation to ensure the target cluster is performing as expected.
 
-In any case, the Replayer will send the PUT and GET requests on separate connections to the target cluster.  If a connection breaks, the Replayer will reestablish a connection but it will never have two requests from the same source connection in-flight simultaneously.  Ordering within a request is also guaranteed.  However, relative timing between the connections isn't guaranteed.
+## Time Scaling
 
-Assume that for the stated scenario, that the source cluster responds to all requests (GETs and POSTs) within 100ms.  Assume that the target cluster will respond in the same amount of time.  With a speedup factor of 1 (no change in rates from the source), the target will experience the same rates and same quiescent periods between each request as the source experienced.  With a speedup factor of 2, the both the POSTs and GETs will run at 2x the speed.  This is because the time for the target to respond is still less than the accelerated interval time of 500ms for GETs and 30s for PUTs is still less than the 100ms that the target will need to respond to the requests.
+The Replayer sends requests in the same order they were received on each connection to the source. However, relative timing between different connections is not guaranteed. For example:
 
-If the speed is increased to 10x, the server will still be able to respond to PUTs fast enough that subsequent requests can be sent out on the accelerated schedule.  As long as the GET requests take 100ms to respond, the Replayer will be able to keep the same target pace for the GET traffic.  10x is the largest speedup value for this scenario where the GET and PUT requests on these two persistent connections can keep the same relative time and sequencing.  
+- **Scenario**: Two connections exist—one sends a PUT request every minute, and the other sends a GET request every second.
+- **Behavior**: The Replayer will maintain the sequence within each connection, but the relative timing between the connections (PUTs and GETs) is not preserved.
 
-If the responses begin to take longer for GETs, retries are required, or if the speedup factor is increased, so that the previous requests aren't completed by the time that the next request should have been scheduled, the Replayer is forced to wait for the previous request _on that connection_ to finish before sending the next request.  In those cases for this example, the global relative ordering will be different between the target and the server since relative times are maintained on a per-connection basis.  Furthermore, the target won't be able to 'keep-up' with the requested rate.
+### Speedup Factor Example
 
-### Transformations
+Assume a source cluster responds to requests (GETs and PUTs) within 100ms:
+- With a **speedup factor of 1**, the target will experience the same request rates and idle periods as the source.
+- With a **speedup factor of 2**, requests will be sent twice as fast, with GETs sent every 500ms and PUTs every 30 seconds.
+- At a **speedup factor of 10**, requests will be sent 10x faster, and as long as the target responds quickly, the Replayer can keep pace.
 
-The exact structure of requests may need to change between versions.  Customers will need to determine how clients will handle those differences, especially as clients are switched over to make requests to the target server.  For example, in previous versions of Elasticsearch, indices could support documents with multiple type mappings.  In newer versions of OpenSearch, this is no longer true.  Customers may need to map those documents to multiple indices, excising the contents under the prior type mapping element.  While planning for the client change is outside of the scope of the Migration Assistant, the Replayer supports rewriting requests so that the data can stay in sync between the source and target clusters.  Running transformed results also let's the user understand the performance of the new cluster for the requests that it will need to handle.
+If the target cannot respond fast enough, the Replayer will wait for the previous request to complete before sending the next one. This may cause delays and affect global relative ordering.
 
-The Replayer rewrites host headers and auth headers automatically (as per configurations).  For more extensive transformation needs, users can pass extra arguments to the Replayer to configure custom transformations.  Extra command line options can be passed via the CDK context at deployment time via [[trafficReplayerExtraArgs|Configuration-Options]].  Specifically, through the `--transformer-config` options (as described [here](https://github.com/opensearch-project/opensearch-migrations/blob/c3d25958a44ec2e7505892b4ea30e5fbfad4c71b/TrafficCapture/trafficReplayer/README.md#transformations)), users can configure a sequence of JMESPath and Jolt transformations.  Notice that these transformations apply to every request, so care must be taken to write generic transforms applicable for all types of requests.
+## Transformations
 
-Let's assume that there's a source request that has a "tagToExcise" element that should be removed, with its children taking its place.  Let's also assume that we want to rewrite the URI so that "extraThingToRemove" is removed from the path.  An example source HTTP request, as it is sent to any configured transformer is as follows (notice that the request's headers, verb, etc are included at the top-level of the json).
+During migrations, some requests may need to be transformed between versions. For example, Elasticsearch supported multiple type mappings in indices, but this is no longer the case in OpenSearch. Clients may need to adjust accordingly by splitting documents into multiple indices or transforming request data.
 
-```
-{
-  "method": "PUT",
-  "protocol": "HTTP/1.0",
-  "URI": "/oldStyleIndex/extraThingToRemove/moreStuff",
-  "headers": {
-    "host": "127.0.0.1"
-  },
-  "payload": {
-    "inlinedJsonBody": {
-      "top": {
-        "tagToExcise": {
-          "properties": {
-            "field1": {
-              "type": "text"
-            },
-            "field2": {
-              "type": "keyword"
-            }
-          }
-        }
-      }
-    }
-  }
-}
-```
+The Replayer automatically rewrites host and authentication headers, but for more complex transformations, custom transformation rules can be passed via the `--transformer-config` option (as described in the [Traffic Replayer README](https://github.com/opensearch-project/opensearch-migrations/blob/c3d25958a44ec2e7505892b4ea30e5fbfad4c71b/TrafficCapture/trafficReplayer/README.md#transformations)). 
 
-The following Jolt script can be passed as a configuration option to rewrite the URI and to remove the tag.
-```
+### Example Transformation
+
+Suppose a source request includes a "tagToExcise" element that needs to be removed and its children promoted, and the URI path includes "extraThingToRemove" which should also be removed. The following Jolt script handles this transformation:
+
+```json
 [{ "JsonJoltTransformerProvider":
 [
   {
@@ -128,24 +144,21 @@ The following Jolt script can be passed as a configuration option to rewrite the
 }]
 ```
 
-The resulting message will go to the target server as follows.
-```
+The resulting request to the target will look like this:
+
+```http
 PUT /oldStyleIndex/moreStuff HTTP/1.0
 host: testhostname
 
 {"top":{"properties":{"field1":{"type":"text"},"field2":{"type":"keyword"}}}}
 ```
 
-Because Jolt, JMESPath, or any other kind of script configuration can be non-trivial expressions, users can Base64 encode the script configuration and pass the encoded string via `--transformer-config-base64`.
+You can pass Base64-encoded transformation scripts via `--transformer-config-base64` for convenience.
 
-### Limitations
+## Troubleshooting
 
+### Client changes
+See [[Required Client Changes|Required-Client-Changes]] for more information on how clients will need to be updated.
 
-
-### Troubleshooting
-
-### Related Links
-
-### How to Contribute
-
-owner: gregschohn
+### Request Delivery
+The Replayer provides an "at least once" delivery guarantee but does not ensure request success when a replayed request arrives at the target cluster.

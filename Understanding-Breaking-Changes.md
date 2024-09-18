@@ -9,7 +9,3 @@ For migrations paths between Elasticsearch 6.8 and OpenSearch 2.x users should b
 * [OpenSearch Breaking Changes](https://opensearch.org/docs/latest/breaking-changes/)
 
 The next step is to set up a proper test bed to verify that your applications will work as expected on the target version.
-
-owner: @peternied
-
- 

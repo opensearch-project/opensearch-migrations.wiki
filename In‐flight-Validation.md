@@ -1,52 +1,149 @@
-The Replayer is a long-running process that makes requests to a target cluster so that it can both stay in sync with the source cluster and so that a user can compare the performance between the two clusters.  There are currently two main ways to determine how the target requests are being handled: through logs and through metrics.
+The Replayer is a long-running process that makes requests to a target cluster to maintain synchronization with the source cluster and enable users to compare the performance between the two clusters. There are two primary ways to assess how the target requests are being handled: through logs and metrics.
 
-### Result Logs 
+## Result Logs
 
-HTTP Transactions from the source capture and those resent to the target cluster are combined into logfiles that are written to `/shared-logs-output/traffic-replayer-default/*/tuples/tuples.log`.  The /shared-logs-output is shared across containers, including the migration-console.  Users can access these files from the migration console with the same path, which will also include previous runs gzipped.  The file is a newline-delimited JSON file.  Each JSON record is a dictionary (or 'tuple') of the source/target request/response along with other details of the transactions, like the observed response times.  *
+HTTP transactions from the source capture and those resent to the target cluster are logged in files located at `/shared-logs-output/traffic-replayer-default/*/tuples/tuples.log`. The `/shared-logs-output` directory is shared across containers, including the migration console. Users can access these files from the migration console using the same path. Previous runs are also available in gzipped form. 
 
-*Notice that these logs will contain the contents of all requests, including Authorization headers and the contents of all HTTP messages**.  Make sure that access to the migration environment is restricted.  These logs serve as a source of truth to determine exactly what happened for both the source and target clusters.  Note that the response times for the source are the time between the proxy sending the end of a request and getting the response.  While the replayer records the response times for the target in exactly the same manner, the relative locations between the capture proxy and the replayer and target may not be identical - and neither takes into account where the calling client was coming from.  These can still be useful metrics when taking additional factors into consideration.
+Each log entry is a newline-delimited JSON object, which contains details of the source and target requests/responses along with other transaction details, such as response times. 
 
-Here is an example line for a `/_cat/indices?v` request made to both the source and target.
+> **Note:** These logs contain the contents of all requests, including Authorization headers and the contents of all HTTP messages. Ensure that access to the migration environment is restricted as these logs serve as a source of truth for determining what happened on both the source and target clusters. Response times for the source refer to the time between the proxy sending the end of a request and receiving the response. While response times for the target are recorded in the same manner, keep in mind that the locations of the capture proxy, replayer, and target may differ, and these logs do not account for the client's location.
 
+<details>
+<summary>
+<b>Example Log Entry</b>
+</summary>
+
+Below is an example log entry for a `/_cat/indices?v` request sent to both the source and target clusters:
+
+```json
+{
+    "sourceRequest": {
+        "Request-URI": "/_cat/indices?v",
+        "Method": "GET",
+        "HTTP-Version": "HTTP/1.1",
+        "Host": "capture-proxy:9200",
+        "Authorization": "Basic YWRtaW46YWRtaW4=",
+        "User-Agent": "curl/8.5.0",
+        "Accept": "*/*",
+        "body": ""
+    },
+    "sourceResponse": {
+        "HTTP-Version": {"keepAliveDefault": true},
+        "Status-Code": 200,
+        "Reason-Phrase": "OK",
+        "response_time_ms": 59,
+        "content-type": "text/plain; charset=UTF-8",
+        "content-length": "214",
+        "body": "aGVhbHRoIHN0YXR1cyBpbmRleCAgICAgICB..."
+    },
+    "targetRequest": {
+        "Request-URI": "/_cat/indices?v",
+        "Method": "GET",
+        "HTTP-Version": "HTTP/1.1",
+        "Host": "opensearchtarget",
+        "Authorization": "Basic YWRtaW46bXlTdHJvbmdQYXNzd29yZDEyMyE=",
+        "User-Agent": "curl/8.5.0",
+        "Accept": "*/*",
+        "body": ""
+    },
+    "targetResponses": [{
+        "HTTP-Version": {"keepAliveDefault": true},
+        "Status-Code": 200,
+        "Reason-Phrase": "OK",
+        "response_time_ms": 721,
+        "content-type": "text/plain; charset=UTF-8",
+        "content-length": "484",
+        "body": "aGVhbHRoIHN0YXR1cyBpbmRleCAgICAgICB..."
+    }],
+    "connectionId": "0242acfffe13000a-0000000a-00000005-1eb087a9beb83f3e-a32794b4.0",
+    "numRequests": 1,
+    "numErrors": 0
+}
 ```
-{"sourceRequest":{"Request-URI":"/_cat/indices?v","Method":"GET","HTTP-Version":"HTTP/1.1","Host":"capture-proxy:9200","Authorization":"Basic YWRtaW46YWRtaW4=","User-Agent":"curl/8.5.0","Accept":"*/*","body":""},"sourceResponse":{"HTTP-Version":{"keepAliveDefault":true},"Status-Code":200,"Reason-Phrase":"OK","response_time_ms":59,"content-type":"text/plain; charset=UTF-8","content-length":"214","body":"aGVhbHRoIHN0YXR1cyBpbmRleCAgICAgICB1dWlkICAgICAgICAgICAgICAgICAgIHByaSByZXAgZG9jcy5jb3VudCBkb2NzLmRlbGV0ZWQgc3RvcmUuc2l6ZSBwcmkuc3RvcmUuc2l6ZQpncmVlbiAgb3BlbiAgIHNlYXJjaGd1YXJkIHlKS1hQTUh0VFJPTklYU1pYQ193bVEgICAxICAgMCAgICAgICAgICA4ICAgICAgICAgICAgMCAgICAgNDQuN2tiICAgICAgICAgNDQuN2tiCg=="},"targetRequest":{"Request-URI":"/_cat/indices?v","Method":"GET","HTTP-Version":"HTTP/1.1","Host":"opensearchtarget","Authorization":"Basic YWRtaW46bXlTdHJvbmdQYXNzd29yZDEyMyE=","User-Agent":"curl/8.5.0","Accept":"*/*","body":""},"targetResponses":[{"HTTP-Version":{"keepAliveDefault":true},"Status-Code":200,"Reason-Phrase":"OK","response_time_ms":721,"content-type":"text/plain; charset=UTF-8","content-length":"484","body":"aGVhbHRoIHN0YXR1cyBpbmRleCAgICAgICAgICAgICAgICAgICAgIHV1aWQgICAgICAgICAgICAgICAgICAgcHJpIHJlcCBkb2NzLmNvdW50IGRvY3MuZGVsZXRlZCBzdG9yZS5zaXplIHByaS5zdG9yZS5zaXplCmdyZWVuICBvcGVuICAgLm9wZW5zZWFyY2gtb2JzZXJ2YWJpbGl0eSA4Vy1vWUhmYlN5U3JkeFFFX3NPbnpnICAgMSAgIDAgICAgICAgICAgMCAgICAgICAgICAgIDAgICAgICAgMjA4YiAgICAgICAgICAgMjA4YgpncmVlbiAgb3BlbiAgIC5wbHVnaW5zLW1sLWNvbmZpZyAgICAgICAgRjludnh2c2dSelNibG1mSnZ2aGptdyAgIDEgICAwICAgICAgICAgIDEgICAgICAgICAgICAwICAgICAgMy44a2IgICAgICAgICAgMy44a2IKZ3JlZW4gIG9wZW4gICAub3BlbmRpc3Ryb19zZWN1cml0eSAgICAgIDVmWHlhbkZuU2tDUUQ2bjFKUW1KTlEgICAxICAgMCAgICAgICAgIDEwICAgICAgICAgICAgMCAgICAgNzcuNWtiICAgICAgICAgNzcuNWtiCg=="}],"connectionId":"0242acfffe13000a-0000000a-00000005-1eb087a9beb83f3e-a32794b4.0","numRequests":1,"numErrors":0}
+</details>
+
+### Decoding Log Content
+
+The contents of HTTP message bodies are Base64 encoded to handle various types of traffic, including compressed data. To view the logs in a more human-readable format, use the `humanReadableLogs.py` script available in the migration console. Running the script as follows will produce a `readable-tuples.log` in the same directory:
+
+```shell
+./humanReadableLogs.py /shared-logs-output/traffic-replayer-default/d3a4b31e1af4/tuples/tuples.log
 ```
 
-Notice that the contents of the HTTP message bodies are Base64 encoded so that the file can represent any types of traffic.  For example, if the traffic was compressed, observed contents will be binary encoded.  To view bodies in a completely decoded form, the migration-console includes a script humanReadableLogs.py.  Running `./humanReadableLogs.py /shared-logs-output/traffic-replayer-default/d3a4b31e1af4/tuples/tuples.log` will output a `readable-tuples.log` in the same directory.  If the body of an HTTP message was JSON, then the body will be inlined rather than escaped.  The tuples line above is converted into the following line.
+<details>
+<summary>
+</b>Example log entry would look after running the script</b>
+</summary>
 
+```json
+{
+    "sourceRequest": {
+        "Request-URI": "/_cat/indices?v",
+        "Method": "GET",
+        "HTTP-Version": "HTTP/1.1",
+        "Host": "capture-proxy:9200",
+        "Authorization": "Basic YWRtaW46YWRtaW4=",
+        "User-Agent": "curl/8.5.0",
+        "Accept": "*/*",
+        "body": ""
+    },
+    "sourceResponse": {
+        "HTTP-Version": {"keepAliveDefault": true},
+        "Status-Code": 200,
+        "Reason-Phrase": "OK",
+        "response_time_ms": 59,
+        "content-type": "text/plain; charset=UTF-8",
+        "content-length": "214",
+        "body": "health status index       uuid         ..."
+    },
+    "targetRequest": {
+        "Request-URI": "/_cat/indices?v",
+        "Method": "GET",
+        "HTTP-Version": "HTTP/1.1",
+        "Host": "opensearchtarget",
+        "Authorization": "Basic YWRtaW46bXlTdHJvbmdQYXNzd29yZDEyMyE=",
+        "User-Agent": "curl/8.5.0",
+        "Accept": "*/*",
+        "body": ""
+    },
+    "targetResponses": [{
+        "HTTP-Version": {"keepAliveDefault": true},
+        "Status-Code": 200,
+        "Reason-Phrase": "OK",
+        "response_time_ms": 721,
+        "content-type": "text/plain; charset=UTF-8",
+        "content-length": "484",
+        "body": "health status index       uuid         ..."
+    }],
+    "connectionId": "0242acfffe13000a-0000000a-00000005-1eb087a9beb83f3e-a32794b4.0",
+    "numRequests": 1,
+    "numErrors": 0
+}
 ```
-{"sourceRequest": {"Request-URI": "/_cat/indices?v", "Method": "GET", "HTTP-Version": "HTTP/1.1", "Host": "capture-proxy:9200", "Authorization": "Basic YWRtaW46YWRtaW4=", "User-Agent": "curl/8.5.0", "Accept": "*/*", "body": ""}, "sourceResponse": {"HTTP-Version": {"keepAliveDefault": true}, "Status-Code": 200, "Reason-Phrase": "OK", "response_time_ms": 59, "content-type": "text/plain; charset=UTF-8", "content-length": "214", "body": "health status index       uuid                   pri rep docs.count docs.deleted store.size pri.store.size\ngreen  open   searchguard yJKXPMHtTRONIXSZXC_wmQ   1   0          8            0     44.7kb         44.7kb\n"}, "targetRequest": {"Request-URI": "/_cat/indices?v", "Method": "GET", "HTTP-Version": "HTTP/1.1", "Host": "opensearchtarget", "Authorization": "Basic YWRtaW46bXlTdHJvbmdQYXNzd29yZDEyMyE=", "User-Agent": "curl/8.5.0", "Accept": "*/*", "body": ""}, "targetResponses": [{"HTTP-Version": {"keepAliveDefault": true}, "Status-Code": 200, "Reason-Phrase": "OK", "response_time_ms": 721, "content-type": "text/plain; charset=UTF-8", "content-length": "484", "body": "health status index       uuid                   pri rep docs.count docs.deleted store.size pri.store.size\ngreen  open   searchguard yJKXPMHtTRONIXSZXC_wmQ   1   0          8            0     44.7kb         44.7kb\n"}], "connectionId": "0242acfffe13000a-0000000a-00000005-1eb087a9beb83f3e-a32794b4.0", "numRequests": 1, "numErrors": 0}
-```
+</details>
 
-### Metrics
+## Metrics
 
-A variety of OpenTelemetry metrics are emitted into CloudWatch and traces are sent through AWS X-Ray.  The Replayer emits dozens of types of metrics and traces.  Below are some useful metrics to show how a cluster is doing.
+The Replayer emits various OpenTelemetry metrics to CloudWatch, and traces are sent through AWS X-Ray. Here are some useful metrics that help evaluate cluster performance:
 
-<img width="442" alt="Screenshot 2024-09-06 at 11 06 49 PM" src="https://github.com/user-attachments/assets/679006fc-871d-4d30-942c-2dfd023355fa">
+### `sourceStatusCode`
 
-"sourceStatusCode" will have attributes (dimensions) for the HTTP verb (GET, POST, etc) and for the source and target status code families (200-299 are all recorded as 200).  Having different dimensions allows for a quick understanding of why status codes may not be matching (DELETE 200s are now 4xxs, GET 4xx errors are now 5xx errors, etc).  Notice that the extra dimensions are not automatically folded together with CloudWatch, but the greater granularity allows for more precision.
+This metric tracks the HTTP status codes for both the source and target clusters, with dimensions for the HTTP verb (e.g., GET, POST) and the status code families (e.g., 200-299). These dimensions help quickly identify discrepancies between the source and target, such as when DELETE 200s become 4xx or GET 4xx errors turn into 5xx errors.
 
-<img width="448" alt="Screenshot 2024-09-06 at 11 06 34 PM" src="https://github.com/user-attachments/assets/83538739-f36e-4382-85ce-d9da3594c758">
+### `lagBetweenSourceAndTargetRequests`
 
-lagBetweenSourceAndTargetRequests will show the delay for requests to hit the target cluster.  With a speedup-factor > 1 and a target cluster that can service requests quickly enough, this value should go downward as a replay progresses.  This value will show the "staleness" of the replayed data on the target cluster.
+This metric shows the delay between requests hitting the source and target clusters. With a speedup factor greater than 1 and a target cluster that can handle requests efficiently, this value should decrease as the replay progresses, indicating a reduction in replay lag.
 
-Other statistics that can be tracked include 
-* bytesWrittenToTarget and bytesReadFromTarget for the throughput to the cluster.  
-* numRetriedRequests shows the number of requests that were retried (due to a worse status-code result than what the source returned)
-* (*)Count shows the number of specific events that have completed.  For each of these events, there is also a trace that can be observed in X-Ray.
-* (*)Duration shows the duration that each step has taken.  Like all CloudWatch/OpenTelemetry metrics, these will be quantized as histograms.
-* (*)ExceptionCount will show the number of exceptions that have occurred for each phase of processing.
+### Additional Metrics
 
-The OpenSearch and Kafka resources managed by AWS also emit metrics to CloudWatch.  These can also be used to understand the performance and and as an input for tuning.
-
-Generally, the configuration that pushes logs to CloudWatch may have around a 5 minute visibility lag.  CloudWatch also expires higher-resolution (smaller sampling periods) data earlier than lower-resolution data.  See [CloudWatch's Metrics retention policies](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html) for more details.
-
-### Limitations
+- **Throughput**: `bytesWrittenToTarget` and `bytesReadFromTarget` indicate the throughput to and from the cluster.
+- **Retries**: `numRetriedRequests` tracks the number of requests retried due to status-code mismatches between the source and target.
+- **Event Counts**: Various `(*)Count` metrics track the number of specific events that have completed.
+- **Durations**: `(*)Duration` metrics measure the duration of each step in the process.
+- **Exceptions**: `(*)ExceptionCount` shows the number of exceptions encountered during each processing phase.
 
 ### Troubleshooting
 
-### Related Links
+#### CloudWatch Considerations
 
-### How to Contribute
-
-owner: @gregschohn
+Metrics pushed to CloudWatch may experience around a 5-minute visibility lag. CloudWatch also retains higher-resolution data for a shorter period than lower-resolution data. For more details, see [CloudWatch Metrics Retention Policies](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html).

@@ -1,32 +1,20 @@
-### Assumptions
-- Traffic Capture Proxy deployed in ECS (not within cluster nodes)
-- Target Proxy Service is deployed
+## Source Passthrough Mode Validation
 
-### Source Passthrough Mode Validation
-The Migrations ALB is deployed with a listener which is able to shift traffic between the source and target clusters through proxy services running. This should start in Source Passthrough mode
-1. Within AWS Console, navigate to EC2 > Load Balancers
-1. Navigate to MigrationAssistant ALB
-1. Examine Listener on port 9200, verify 100% of traffic is directed to Source Proxy
-1. Navigate to Migration ECS Cluster in AWS Console
-1. Navigate to Target Proxy Service
-1. Verify > 0 desired count and running
-   * if not, update service to increase to at least 1 and wait for startup
-1. Within "Load balancer health" on "Health and Metrics" tab, verify all targets are reporting healthy
-    * This means the ALB is able to connect to the target cluster through the target proxy
-1. (Reset) Update Target Proxy service desired count back to original value in ECS
+The Migrations ALB is deployed with a listener that shifts traffic between the source and target clusters through proxy services. The ALB should start in **Source Passthrough** mode.
 
-Note: Capture Proxy verification will occur in subsequent step
-
-### Limitations
-* Does not validate clients/upstream network infrastructure has access to Migrations ALB
-* If source/target cluster requires auth, will not be able to verify in ALB health check beyond receiving 401/403 status code  
+1. In the AWS Console, navigate to **EC2 > Load Balancers**.
+2. Select the **MigrationAssistant ALB**.
+3. Examine the listener on port 9200 and verify that 100% of traffic is directed to the **Source Proxy**.
+4. Navigate to the **Migration ECS Cluster** in the AWS Console.
+5. Select the **Target Proxy Service**.
+6. Verify that the desired count for the service is running:
+   * If the desired count is not met, update the service to increase it to at least 1 and wait for the service to start.
+7. In the **Health and Metrics** tab under **Load balancer health**, verify that all targets are reporting as healthy:
+   * This confirms the ALB can connect to the target cluster through the target proxy.
+8. (Reset) Update the desired count for the **Target Proxy Service** back to its original value in ECS.
 
 ### Troubleshooting
-* Verify Target Cluster allows traffic ingress from Target Proxy Security Group
-* Navigate to Target Proxy ECS Tasks to investigate failing tasks
-   * Change "Filter desired status" to "Any desired status" in order to see all tasks and navigate to logs for stopped tasks
 
-### How to Contribute
-Cut a GitHub issue referencing page and assigning to
-
-owner: @AndreKurait
+* Verify that the target cluster allows traffic ingress from the **Target Proxy Security Group**.
+* Navigate to the **Target Proxy ECS Tasks** to investigate any failing tasks:
+   * Set the "Filter desired status" to "Any desired status" to view all tasks, then navigate to the logs for any stopped tasks.

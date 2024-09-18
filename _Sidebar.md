@@ -14,7 +14,6 @@
 * [[Accessing the Migration Console|Accessing-the-Migration-Console]]
 * [[Console commands reference|Migration-Console-commands-references]]
 
-
 ### Phases of a Migration
 
 #### 1. Assessment
@@ -23,16 +22,14 @@
 
 #### 2. Setup Verification
    - A. [[Snapshot Creation Verification|Snapshot-Creation-Verification]]
-   - B. [[Metadata Migration Verification|Metadata-Migration-Verification]]
-   - C. [[Client Traffic Switchover Verification|Client-Traffic-Switchover-Verification]]
-   - D. [[Traffic Capture Verification|Traffic-Capture-Verification]]
-   - E. [[Replay Verification|Replay-Verification]]  
-   - F. [[Reindex-from-Snapshot Verification|Backfill-Reindex‐from‐Snapshot-Verification]]
-   - G. [[System Reset Before Migration|System-Reset-Before-Migration]]
+   - B. [[Client Traffic Switchover Verification|Client-Traffic-Switchover-Verification]]
+   - C. [[Traffic Capture Verification|Traffic-Capture-Verification]]
+   - D. [[Replay Verification|Replay-Verification]]  
+   - E. [[Reindex-from-Snapshot Verification|Backfill-Reindex‐from‐Snapshot-Verification]]
+   - F. [[System Reset Before Migration|System-Reset-Before-Migration]]
 
 #### 3. Metadata
    - A. [[Metadata Migration|Metadata-Migration]]
-   - B. [[Metadata Validation|Metadata-Validation]]
 
 #### 4. Backfill
    - A. [[Capture Proxy Data Replication|Capture-Proxy-Data-Replication]] 
@@ -49,7 +46,6 @@
 
 #### 7. Post-Migration Cleanup
    - B. [[Migration Infrastructure Teardown|Migration-Infrastructure-Teardown]]
-
 
 ### Other Helpful Pages
 

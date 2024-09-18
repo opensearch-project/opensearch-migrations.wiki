@@ -1,30 +1,38 @@
+The goal of the Migration Assistant is to streamline the process of migrating from one location or version of Elasticsearch/OpenSearch to another. However, completing a migration sometimes requires resolving client compatibility issues before they can communicate directly with the target cluster.
 
-The goal of the Migration Assistant is to make it straightforward to migrate from one location or version of Elasticsearch/OpenSearch to another, but to complete a migration, there are sometimes incompatibilities between the clients that need to be resolved before the clients begin communicating directly with the target cluster.
+It's crucial to understand and plan for any necessary changes before beginning the migration process. The previous page on [[breaking changes between versions|Understanding-breaking-changes]] is a useful resource for identifying potential issues.
 
-It's helpful to be aware of the necessary changes before embarking upon the migration. The previous page on [[breaking changes between versions|Understanding-breaking-changes]] is a helpful set of considerations.
+## Data Transformations and Client Impact
 
-Any time you apply a transformation to your data (changing index names, field names, field mappings, splitting indices with type mappings, etc.), this change may need to be reflected in your clients. For instance, if they generally 
+Any time you apply a transformation to your data, such as:
 
-We recommend running queries against the target cluster with production-like before switching over production traffic to ensure that the client is able to communicate with it, find the necessary indices and fields, and obtain the expected results.
+- Changing index names
+- Modifying field names or field mappings
+- Splitting indices with type mappings
 
-If you have a complicated situation with multiple transformations or breaking changes, we highly recommend performing a migration with representative, non-production data (e.g. a staging environment) and fully ensuring client compatibility with the target cluster.
+These changes may need to be reflected in your client configurations. For example, if your clients are reliant on specific index or field names, you must ensure that their queries are updated accordingly.
 
-### Limitations
+We recommend running production-like queries against the target cluster before switching over actual production traffic. This helps verify that the client can:
 
-Client changes are generally beyond the scope of the Migration Assistant because they deal with direct, unmediated communication between clients and the customer's clusters.
+- Communicate with the target cluster
+- Locate the necessary indices and fields
+- Retrieve the expected results
 
-There are specific concerns around migrating from post-fork Elasticsearch (7.10.2+) to OpenSearch because some Elasticsearch clients contain checks of the license or version that artificially break compatibility. No post-fork Elasticsearch clients are fully compatible with OpenSearch 2.x, so there are particularly acute challenges here and it may be necessary to switch to an Opensearch 1 client before doing the migration.
+For complex migrations involving multiple transformations or breaking changes, we highly recommend performing a trial migration with representative, non-production data (e.g., in a staging environment) to fully test client compatibility with the target cluster.
 
-### Troubleshooting
+## Troubleshooting
 
-The Replayer outputs tuples that give a detailed view into the exact requests being sent to the cluster. Examining these tuples can help identify any transformations between the requests sent to the source and target to ensure these are accounted for in client code.
+### Migrating from Elasticsearch (Post-Fork) to OpenSearch
+
+Migrating from post-fork Elasticsearch (7.10.2+) to OpenSearch presents additional challenges because some Elasticsearch clients include license or version checks that can artificially break compatibility. 
+
+No post-fork Elasticsearch clients are fully compatible with OpenSearch 2.x. We recommend switching to the latest version of the [OpenSearch Clients](https://opensearch.org/docs/latest/clients/).
+
+### Inspecting the tuple output
+
+The Replayer outputs that show the exact requests being sent to both the source and target clusters. Examining these tuples can help you identify any transformations between requests, allowing you to ensure that these changes are reflected in your client code.  See [[In-flight Validation|In‐flight-Validation]] for details.
 
 ### Related Links
 
-https://opensearch.org/docs/latest/clients/
+For more information about OpenSearch clients, refer to the official documentation:  
 
-### How to Contribute
-
-
-
-owner: @MikaylaThompson
