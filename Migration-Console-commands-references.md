@@ -1,4 +1,4 @@
-Reference for migration console commands
+Reference for Migration Console commands
 
 ```
 console

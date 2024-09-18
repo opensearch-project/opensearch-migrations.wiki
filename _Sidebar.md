@@ -5,7 +5,7 @@
 
 ### Deploying Solution
 
-* [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) (External Link)
+* [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) ↗
 * [[Configuration Options|Configuration-Options]]
 * [[IAM and Security Groups for existing clusters|IAM-and-Security-Groups-for-Existing-Clusters]]
 
@@ -45,7 +45,7 @@
    - A. [[Switching Traffic from Source to Target|Switching-Traffic-from-Source-to-Target]]
 
 #### 7. Post-Migration Cleanup
-   - B. [[Migration Infrastructure Teardown|Migration-Infrastructure-Teardown]]
+   - A. [[Migration Infrastructure Teardown|Migration-Infrastructure-Teardown]]
 
 ### Other Helpful Pages
 

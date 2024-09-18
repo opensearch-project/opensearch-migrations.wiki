@@ -32,14 +32,6 @@ You can see the indices that are currently on the source and target cluster by r
 console clusters cat-indices
 ```
 
-### (Conditional) Metadata Migration
-
-Depending on your use-case, you may want to migrate the Source Cluster's templates, indices, and other settings before moving the documents themselves.  Some of advantages of doing so include ensuring documents are ingested correctly and ensuring the correct number of shards on your indices.  Please refer to [[the guide on Metadata Migration|Metadata-Migration]] for more details.
-
-If you don't want to perform a Metadata Migration using the Migration Assistant, you will want to ensure the indices on the Target Cluster have an appropriate number of shards for the data that RFS will transfer to them; see [the official Amazon OpenSearch Service documentation here](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/sizing-domains.html#bp-sharding).  You can ensure your indices will have the correct number of shards on the Target Cluster by manually creating indices of the same names as those you will be be migrating the documents from on the Source Cluster.  For example, if you have have an index `logs-2024-08-06-01` on the Source Cluster with 20 shards, you will want to use the Target Cluster's REST API to create an identically-named index (`logs-2024-08-06-01`) and 20 shards.  RFS will find these indices on the Target Cluster and migrate the correct documents to them.
-
-If you do not pre-create the indices on the Target Cluster, either manually or via a Metadata Migration, RFS will create new indices on the Target Cluster by using the implicit, default settings per the Target Cluster's version.  This will almost certainly mean the wrong number of shards for your indices.
-
 ### Document Migration
 
 This step kicks off a fleet of Amazon ECS workers which are responsible for transferring the documents from the Source Snapshot to the Target Cluster.  This fleet of workers can be scaled up and down using the Console CLI to increase the rate at which documents are transferred to the Target Cluster, at the expense of increased load on the target cluster.  The workers coordinate using metadata stored in a special index on the Target Cluster, and each worker is responsible to moving one shard from the Source Cluster's Snapshot at a time.  The work they perform is independent, so they can hypothetically be scaled up to match the number of shards present in the snapshot - if the target cluster can handle that volume of ingest traffic.
@@ -106,20 +98,10 @@ You can also scale the cluster down just like you scaled it up:
 console backfill scale 0
 ```
 
-### Properly scaling the RFS worker fleet
+### Scaling the RFS worker fleet
 
 There are several considerations when picking a number of RFS workers to run.  RFS is theoretically capable of migrating every shard, simultaneously, in parallel.  This is due to the work for each shard being independent.  In practice, however, the ability to parallelize the work of migrating documents will be limited by the ability of the Target Cluster to handle the ingest traffic from the RFS workers.
 
 It is recommended to scale up the RFS worker fleet slowly while monitoring the health metrics of the Target Cluster to avoid over-saturating it.  Amazon OpenSearch Domains provide a number of metrics and logs that can provide this insight; refer to [the official documentation on the subject](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring.html).  The AWS Console for Amazon Opensearch Service surfaces details that can be useful for this as well.
 
-### Verifying the document migration
-
-Before examining the contents of the Target Cluster, it is recommended to run a `_refresh` ([docs here](https://www.elastic.co/guide/en/elasticsearch/reference/7.17/indices-refresh.html)) and `_flush` ([docs here](https://www.elastic.co/guide/en/elasticsearch/reference/7.17/indices-flush.html)) on the Target.  This will help ensure that the contents of the Cluster will be accurate portrayed.
-
-You can check the contents of the Target Cluster after the migration using the Console CLI:
-
-```
-console clusters cat-indices
-```
-
-This will display the number of documents on each of the indices on the Target Cluster.  It is further recommended to run some queries against the Target Cluster that mimic your production workflow and closely examine the results returned.
+TODO: Break this doc into smaller parts
