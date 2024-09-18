@@ -29,7 +29,8 @@
    - F. [[System Reset Before Migration|System-Reset-Before-Migration]]
 
 #### 3. Metadata
-   - A. [[Metadata Migration|Metadata-Migration]]
+   - A. [[Snapshot Creation|Snapshot-Creation]]
+   - B. [[Metadata Migration|Metadata-Migration]]
 
 #### 4. Backfill
    - A. [[Capture Proxy Data Replication|Capture-Proxy-Data-Replication]] 
