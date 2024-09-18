@@ -24,9 +24,7 @@
    - A. [[Snapshot Creation Verification|Snapshot-Creation-Verification]]
    - B. [[Client Traffic Switchover Verification|Client-Traffic-Switchover-Verification]]
    - C. [[Traffic Capture Verification|Traffic-Capture-Verification]]
-   - D. [[Replay Verification|Replay-Verification]]  
-   - E. [[Reindex-from-Snapshot Verification|Backfill-Reindex‐from‐Snapshot-Verification]]
-   - F. [[System Reset Before Migration|System-Reset-Before-Migration]]
+   - D. [[System Reset Before Migration|System-Reset-Before-Migration]]
 
 #### 3. Metadata
    - A. [[Snapshot Creation|Snapshot-Creation]]
