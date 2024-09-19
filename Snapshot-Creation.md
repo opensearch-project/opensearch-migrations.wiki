@@ -1,11 +1,11 @@
 <!-- Document: Topic -->
 Creating a snapshot of the source cluster capture all the metadata and documents to migrate onto a new target cluster.
 
-### Limitations
+## Limitations
 
 Incremental or "delta" snapshots are not yet supported. For more information, refer to the [tracking issue MIGRATIONS-1624](https://opensearch.atlassian.net/browse/MIGRATIONS-1624). A single snapshot must be used for a backfill.
 
-### Snapshot Creation from the Console
+## Snapshot Creation from the Console
 
 Create the initial snapshot on the source cluster with the following command:
 
@@ -39,8 +39,8 @@ Throughput: 38.13 MiB/sec
 ```
 </details>
 
-### Troubleshooting
+## Troubleshooting
 
-#### Slow Snapshot Speed
+### Slow Snapshot Speed
 
 Depending on the size of the data on the source cluster and the bandwidth allocated for snapshots, the process can take some time. Adjust the maximum rate at which the source cluster's nodes create the snapshot using the `--max-snapshot-rate-mb-per-node` option. Increasing the snapshot rate will consume more node resources, which may affect the cluster's ability to handle normal traffic. If not specified, the default rate for the source cluster's version will be used. For more details, refer to the [Elasticsearch 7.10 snapshot documentation](https://www.elastic.co/guide/en/elasticsearch/reference/7.10/put-snapshot-repo-api.html#put-snapshot-repo-api-request-body).

@@ -12,9 +12,9 @@ For a complete list of configuration options, please refer to the [opensearch-mi
 Options for the source cluster endpoint, target cluster endpoint, and existing VPC should be configured for the Migration tools to function effectively.
 
 
-### Metadata Migration Options
+## Metadata Migration Options
 
-#### Sample Metadata Migration CDK Options
+## Sample Metadata Migration CDK Options
 
 ```json
 {
@@ -53,9 +53,9 @@ There are currently no CDK options specific to Metadata migrations, which are pe
 
 </details>
 
-### Backfill Migration with Reindex-from-Snapshot (RFS) Options
+## Backfill Migration with Reindex-from-Snapshot (RFS) Options
 
-#### Sample Backfill Migration CDK Options
+### Sample Backfill Migration CDK Options
 
 ```json
 {
@@ -94,9 +94,9 @@ Performing a Reindex-from-Snapshot backfill migration requires an existing snaps
 
 </details>
 
-### Live Capture Migration with Capture and Replay (C&R) Options
+## Live Capture Migration with Capture and Replay (C&R) Options
 
-#### Sample Live Capture Migration CDK Options
+### Sample Live Capture Migration CDK Options
 
 ```json
 {
@@ -139,7 +139,7 @@ Performing a live capture migration requires that a Capture Proxy be configured 
 
 </details>
 
-### Troubleshooting
+## Troubleshooting
 
-#### Network Configuration
+### Network Configuration
 The migration tooling expects the source cluster, target cluster, and migration resources to exist in the same VPC. If this is not the case, manual networking setup outside of this documentation is likely required.

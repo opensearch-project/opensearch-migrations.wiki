@@ -1,14 +1,14 @@
 <!-- Document: Topic -->
 The Migration Assistant includes an Application Load Balancer (ALB) for routing traffic to the capture proxy and/or target. Upstream client traffic must be routed through the capture proxy in order to replay the requests later.
 
-### Assumptions
+## Assumptions
 
 * The upstream layer from the ALB is compatible with the certificate on the ALB listener (whether it’s clients or a Network Load Balancer, NLB).
     * The `albAcmCertArn` in the `cdk.context.json` may need to be provided to ensure that clients trust the ALB certificate.
 * If an NLB is used directly upstream of the ALB, it must use a TLS listener.
 * Upstream resources and security groups must allow network access to the Migration Assistant ALB.
 
-### Steps
+## Steps
 
 1. In the AWS Console, navigate to **EC2 > Load Balancers > Migration Assistant ALB**.
 2. Note down the ALB URL.
@@ -40,4 +40,4 @@ The Migration Assistant includes an Application Load Balancer (ALB) for routing 
 
 ### Related Links
 
-[ALB Documentation](https://github.com/opensearch-project/opensearch-migrations/blob/main/docs/ClientTrafficSwinging.md)
+- [Migration Console ALB Documentation](https://github.com/opensearch-project/opensearch-migrations/blob/main/docs/ClientTrafficSwinging.md)

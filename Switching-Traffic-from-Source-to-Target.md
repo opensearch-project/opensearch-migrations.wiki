@@ -1,13 +1,13 @@
 <!-- Document: Topic -->
 After the source and target clusters are in sync traffic needs to be switched to the target cluster so the source cluster can be taken offline.
 
-### Assumptions
+## Assumptions
 - All client traffic is being routed through switchover listener in MigrationAssistant ALB
 - Client traffic has been verified to be compatible with Target Cluster
 - Target cluster is in a good state to accept client traffic (i.e. backfill/replay is complete as needed)
 - Target Proxy Service is deployed
 
-### Steps
+## Switch Traffic to the Source Cluster
 1. Within the AWS Console, navigate to ECS > Migration Assistant Cluster
 1. Note down the desired count of the Capture Proxy (it should be > 1)
 1. Update the ECS Service of the Target Proxy to be at least as large as the Traffic Capture Proxy
@@ -30,5 +30,7 @@ After the source and target clusters are in sync traffic needs to be switched to
    1. If connections are being reused by clients, perform any actions if needed to terminate those to get the clients to shift over.
    1. Monitor until SourceProxy TG shows 0 requests when it is known all clients have switchover
 
-### Troubleshooting
-1. If needed to fallback, revert the Default rule to have the ALB route to the SourceProxy Target Group
+## Troubleshooting
+
+### Fallback
+If needed to fallback, revert the Default rule to have the ALB route to the SourceProxy Target Group

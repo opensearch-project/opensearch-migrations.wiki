@@ -15,3 +15,10 @@ This page is meant to describe how the Migration Assistant (MA) documentation is
 
 #### Format
 1. Only the home page is has level 1 `#` headers, all other pages should start with a paragraph and the first header start at `##`.
+2. Standard sections
+   - `## Troubleshooting`
+      1. No summary should be included.
+      2. Call out a clear problem or resolution, eg. `### Slow Snapshot Speed`.
+   - `## Related Links`
+     - All links should be bulleted and labeled `- [Migration Console ALB Documentation](...)`
+     - Links to documentation that isn't owned by the migrations team are postfixed with a space and the `↗` character.

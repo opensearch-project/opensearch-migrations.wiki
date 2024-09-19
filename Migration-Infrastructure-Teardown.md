@@ -1,7 +1,7 @@
 <!-- Document: Topic -->
 After a migration is complete all resources should be removed except for the target cluster, and optionally your Cloudwatch Logs, and Replayer logs.
 
-### Remove Migration Assistant Infrastructure
+## Remove Migration Assistant Infrastructure
 To remove all the CDK stack(s) which get created during a deployment you can execute a command similar to below within the CDK directory
 
 ```

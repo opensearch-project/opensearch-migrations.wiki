@@ -1,7 +1,7 @@
 <!-- Document: Topic -->
 This guide will describe how once the traffic capture proxy is deployed the captured traffic can be verified.
 
-### Replication setup and validation
+## Replication setup and validation
 1. Navigate to Migration ECS Cluster in AWS Console
 1. Navigate to Capture Proxy Service
 1. Verify > 0 desired count and running
@@ -19,14 +19,16 @@ This guide will describe how once the traffic capture proxy is deployed the capt
     * check for errors in the replayer logs ("/migration/STAGE/default/traffic-replayer-default") via CloudWatch
 1. (Reset) Update Traffic Capture Proxy service desired count back to original value in ECS
 
-### Limitations
-* If source cluster requires auth, will not be able to verify beyond receiving 401/403 status code for ALB healthchecks
+## Troubleshooting
 
-### Troubleshooting
-* Verify Source Cluster allows traffic ingress from Capture Proxy Security Group
-* Navigate to Traffic Capture Proxy ECS Tasks to investigate failing tasks
-   * Change "Filter desired status" to "Any desired status" in order to see all tasks and navigate to logs for stopped tasks
+### Health checks response with 401/403 status code
+If the source cluster is configured to require authentication the capture proxy will not be able to verify beyond receiving 401/403 status code for ALB healthchecks
+
+### Traffic does not reach the source cluster 
+Verify the Source Cluster allows traffic ingress from Capture Proxy Security Group.
+
+Look for failing tasks by navigating to Traffic Capture Proxy ECS Tasks.  Change "Filter desired status" to "Any desired status" in order to see all tasks and navigate to logs for stopped tasks.
 
 ### Related Links
 
-* [Traffic Capture Proxy Failure Modes](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficCaptureProxyServer/README.md#failure-modes)
+- [Traffic Capture Proxy Failure Modes](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficCaptureProxyServer/README.md#failure-modes)

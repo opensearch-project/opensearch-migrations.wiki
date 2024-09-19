@@ -1,7 +1,7 @@
 <!-- Document: Topic -->
 The Migrations Assistant deployment includes an ECS task that hosts tools to run different phases of the migration and check the progress or results of the migration.
 
-### SSH into the Migration Console
+## SSH into the Migration Console
 Following the AWS Solutions deployment, the bootstrap box contains a script that simplifies access to the migration console through that instance.
 
 To access the Migration Console, use the following commands:
@@ -32,8 +32,8 @@ aws ecs execute-command --cluster "migration-${STAGE}-ecs-cluster" --task "${TAS
 ```
 </details>
 
-### Troubleshooting
+## Troubleshooting
 
-#### Deployment Stage
+### Deployment Stage
 
 Typically, `STAGE` is `dev`, but this may vary based on what the user specified during deployment.

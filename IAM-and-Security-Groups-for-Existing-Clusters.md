@@ -1,9 +1,9 @@
 <!-- Document: Topic -->
 This page outlines scenarios for using the migration tools with existing clusters, including any necessary configuration changes to ensure proper communication between them.
 
-### Importing an OpenSearch Service or OpenSearch Serverless Target Cluster
+## Importing an OpenSearch Service or OpenSearch Serverless Target Cluster
 
-#### OpenSearch Service
+### OpenSearch Service
 
 For an OpenSearch Domain, two main configurations are typically required to ensure proper functioning of the migration solution:
 
@@ -15,7 +15,7 @@ For an OpenSearch Domain, two main configurations are typically required to ensu
    - Be an open access policy that allows all access, or
    - Be configured to allow at least the IAM task roles for the applicable Migration services (Traffic Replayer, Migration Console, Reindex-from-Snapshot) to access the Domain.
 
-#### OpenSearch Serverless
+### OpenSearch Serverless
 
 For an OpenSearch Serverless Collection, you will need to configure both Network and Data Access policies:
 
@@ -25,7 +25,7 @@ For an OpenSearch Serverless Collection, you will need to configure both Network
 2. **Data Access Policy Configuration**:  
    The data access policy should grant permission to perform all [index operations](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/serverless-data-access.html#serverless-data-supported-permissions) (`aoss:*`) for all indexes in the Collection. The IAM task roles of the applicable Migration services (Traffic Replayer, Migration Console, Reindex-from-Snapshot) should be used as the principals for this data access policy.
 
-### Capture Proxy on Coordinator Nodes of Source Cluster
+## Capture Proxy on Coordinator Nodes of Source Cluster
 
 Although the CDK does not automatically set up the Capture Proxy on source cluster nodes (except in the demo solution), the Capture Proxy instances must communicate with the resources deployed by the CDK (e.g., Kafka). This section outlines the necessary steps.
 
@@ -59,6 +59,6 @@ Before [setting up Capture Proxy instances](https://github.com/opensearch-projec
 }
 ```
 
-### Related Links
+## Related Links
 
-[OpenSearch Traffic Capture Setup](https://github.com/opensearch-project/opensearch-migrations/tree/main/TrafficCapture/trafficCaptureProxyServer#installing-capture-proxy-on-coordinator-nodes)
+- [OpenSearch Traffic Capture Setup](https://github.com/opensearch-project/opensearch-migrations/tree/main/TrafficCapture/trafficCaptureProxyServer#installing-capture-proxy-on-coordinator-nodes) ↗

@@ -1,10 +1,10 @@
 <!-- Document: Topic -->
 Metadata migration is a relatively fast process to execute so we recommend attempting this workflow as quickly as possible to discover any issues which could impact longer running migration steps.
 
-### Prerequisites
+## Prerequisites
 A snapshot of the cluster state will need to be taken, [[guide to create a snapshot|Snapshot Creation]].
 
-### Metadata verification with evaluate command
+## Metadata verification with evaluate command
 
 By scanning the contents of the source cluster, applying filtering, and applying modifications a list of all items that will be migrated will be created.  Any items not seen in this output will not be migrated onto the target cluster if the migrate command was to be run.  This is a safety check before making modifications on the target cluster.
 
@@ -46,7 +46,7 @@ Results:
 ```
 </details>
 
-### Metadata migration with migrate command
+## Metadata migration with migrate command
 
 Running through the same data as the evaluate command all of the migrated items will be applied onto the target cluster.  If re-run multiple times items that were previously migrated will not be recreated.  If any items do need to be re-migrated, please delete them from the target cluster and then rerun the evaluate then migrate commands to ensure the desired changes are made.
 
@@ -89,13 +89,13 @@ Results:
 ```
 </details>
 
-### Metadata verification process
+## Metadata verification process
 
 Before moving on to additional migration steps, it is recommended to confirm details of your cluster.  Depending on your configuration, this could be checking the sharding strategy or making sure index mappings are correctly defined by ingesting a test document.
 
-### Troubleshoot issues
+## Troubleshoot issues
 
-#### Access Detailed Logs
+### Access Detailed Logs
 Metadata migration creates a detailed log file that includes low level tracing information for troubleshooting. For each execution of the program a log file is created inside a shared volume on the migration console named `shared-logs-output` the following command will list all log files, one for each run of the command.
 
 ```shell

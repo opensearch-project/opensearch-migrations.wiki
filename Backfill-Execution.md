@@ -1,105 +1,92 @@
 <!-- Document: Topic -->
-The Migration Assistant provides a tool called Reindex-from-Snapshot (RFS) to move the existing documents in your Source Cluster to the Target Cluster.  The premise of RFS is that we can take a Snapshot of a Source Cluster then have a separate process (or processes) parse the Snapshot to extract the documents and reindex them on the Target Cluster without having to involve the Source Cluster again after the snapshot is finished.  The format of Elasticsearch/OpenSearch indices is such that each shard of each index can be parsed, extracted, and  independently, meaning the work can be fanned out at the shard level.  
+With a snapshot of the source cluster the backfill of documents onto the target cluster can begin.
 
-This approach improves the migration experience by:
-* Removing load from the source cluster during backfill migration after the Source Cluster Snapshot is taken
-* Enabling “hopping” across multiple major versions without having to pass through the intermediate versions
-* Creating a migration path from post-fork versions of Elasticsearch to OpenSearch
-* Increasing the speed of backfill migration by parallelizing work at the shard level
-* Making pausing/resuming a migration trivial
-
-You can gain more context on the problem it solves by looking at [this RFC](https://github.com/opensearch-project/OpenSearch/issues/12667) and [this design doc](https://github.com/opensearch-project/opensearch-migrations/blob/main/RFS/docs/DESIGN.md).
-
-## Caveats and Limitations
-
-RFS is under active development as its capabilities are expanded.  With that in mind, here are some current known limitations:
-* **Source Version:** RFS supports a subset of the available Elasticsearch and OpenSearch clusters.
-* **Target Version:** RFS supports a subset of the available OpenSearch versions.
-* **Authentication:** RFS supports several authentication options for the cluster cluster including no-auth, basic auth, and sigv4.
-
-
-## How to use RFS
-
-All the following operations should be performed on the Migration Console using the Console CLI.  You can learn more about the individual commands and additional options they have with the `--help` flag.  You can also look at [the documentation for the Console CLI here](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/dockerSolution/src/main/docker/migrationConsole/lib/console_link/README.md) for additional details about the operations.
+## Document Migration
+Once started a fleet of workers will spin up to read the snapshot and reindex documents on the target cluster. This fleet of workers can be scaled to increased the speed that documents are reindexed onto target cluster.
 
 ### Check the starting state of the clusters
 
-You can see the indices that are currently on the source and target cluster by running the command:
+You can see the indices and rough document counts of the source and target cluster by running the cat-indices command.  This can be used to monitor the difference between the source and target for any migration scenario.  Check the indices of both clusters with the following command:
 
 ```shell
 console clusters cat-indices
 ```
 
-### Document Migration
+<details>
+<summary>
+<b>Example cat-indices command output</b>
+</summary>
 
-This step kicks off a fleet of Amazon ECS workers which are responsible for transferring the documents from the Source Snapshot to the Target Cluster.  This fleet of workers can be scaled up and down using the Console CLI to increase the rate at which documents are transferred to the Target Cluster, at the expense of increased load on the target cluster.  The workers coordinate using metadata stored in a special index on the Target Cluster, and each worker is responsible to moving one shard from the Source Cluster's Snapshot at a time.  The work they perform is independent, so they can hypothetically be scaled up to match the number of shards present in the snapshot - if the target cluster can handle that volume of ingest traffic.
+```shell
+SOURCE CLUSTER
+health status index       uuid                   pri rep docs.count docs.deleted store.size pri.store.size
+green  open   my-index WJPVdHNyQ1KMKol84Cy72Q   1   0          8            0     44.7kb         44.7kb
 
-We can start the process by running the following command, which will scale up the worker fleet from 0 -> 1:
+TARGET CLUSTER
+health status index                        uuid                   pri rep docs.count docs.deleted store.size pri.store.size
+green  open   .opendistro_security         N3uy88FGT9eAO7FTbLqqqA   1   0         10            0     78.3kb         78.3kb
+```
+</details>
+
+### Start the backfill
+
+By starting the backfill by running the following command, which creates a fleet with a single worker:
 
 ```shell
 console backfill start
 ```
 
-Because this command spins up an ECS Container, it may take a couple minutes before work starts happening.  After beginning the document migration, you can check progress in a couple ways.  First, you can see the states indices on the target cluster (how many docs they have, how much data) using the command:
-
-```shell
-console clusters cat-indices
-```
-
-To speed up the transfer, you can scale the number of workers with its own command.  As before, it may take a few minutes for these additional workers to come online.  This will update the worker fleet to a size of ten:
-
-```shell
-console backfill scale 10
-```
+### Monitor the status
 
 You can use the status check command to see more detail about things like the number of shards completed, in progress, remaining, and the overall status of the operation:
 
 ```shell
 console backfill status --deep-check
-
-BackfillStatus.RUNNING
-Running=10
-Pending=0
-Desired=10
-Shards total: 48
-Shards completed: 16
-Shards incomplete: 32
-Shards in progress: 0
-Shards unclaimed: 32
 ```
 
-When the operation is finished, the `console backfill status --deep-check` command will report that all shards are completed:
+<details>
+<summary>
+<b>Example status output</b>
+</summary>
 
-```shell
-console backfill status --deep-check
-
+```
 BackfillStatus.RUNNING
-Running=2
-Pending=8
-Desired=10
+Running=1
+Pending=0
+Desired=1
 Shards total: 48
 Shards completed: 48
 Shards incomplete: 0
 Shards in progress: 0
 Shards unclaimed: 0
 ```
+</details>
 
-Note that the status will still be "RUNNING".  This is an indication that the worker fleet is still active, even though all the shards in the snapshot have been migrated.  You can spin down all the workers with the command:
+>[!Note]
+> The status will be "RUNNING" even if all the shards have been migrated.
+
+### Scale up the fleet
+
+To speed up the transfer, you can scale the number of workers. It may take a few minutes for these additional workers to come online.  The following command will update the worker fleet to a size of ten:
+
+```shell
+console backfill scale 5
+```
+
+### Stopping the migration
+Backfill requires manually stopping the fleet.  Once all the data has been migrated using by checking the status.  You can spin down the fleet and all its workers with the command:
 
 ```shell
 console backfill stop
 ```
 
-You can also scale the cluster down just like you scaled it up:
 
-```shell
-console backfill scale 0
-```
+## Troubleshooting
 
-### Scaling the RFS worker fleet
+### How to scaling the fleet
 
-There are several considerations when picking a number of RFS workers to run.  RFS is theoretically capable of migrating every shard, simultaneously, in parallel.  This is due to the work for each shard being independent.  In practice, however, the ability to parallelize the work of migrating documents will be limited by the ability of the Target Cluster to handle the ingest traffic from the RFS workers.
+It is recommended to scale up the fleet slowly while monitoring the health metrics of the Target Cluster to avoid over-saturating it.  Amazon OpenSearch Domains provide a number of metrics and logs that can provide this insight; refer to [the official documentation on the subject](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring.html).  The AWS Console for Amazon Opensearch Service surfaces details that can be useful for this as well.
 
-It is recommended to scale up the RFS worker fleet slowly while monitoring the health metrics of the Target Cluster to avoid over-saturating it.  Amazon OpenSearch Domains provide a number of metrics and logs that can provide this insight; refer to [the official documentation on the subject](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/monitoring.html).  The AWS Console for Amazon Opensearch Service surfaces details that can be useful for this as well.
+## Related Links
 
-TODO: Break this doc into smaller parts
+- [Technical details for RFS](https://github.com/opensearch-project/opensearch-migrations/blob/main/RFS/docs/DESIGN.md)

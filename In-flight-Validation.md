@@ -143,8 +143,8 @@ This metric shows the delay between requests hitting the source and target clust
 - **Durations**: `(*)Duration` metrics measure the duration of each step in the process.
 - **Exceptions**: `(*)ExceptionCount` shows the number of exceptions encountered during each processing phase.
 
-### Troubleshooting
+## Troubleshooting
 
-#### CloudWatch Considerations
+### CloudWatch Considerations
 
-Metrics pushed to CloudWatch may experience around a 5-minute visibility lag. CloudWatch also retains higher-resolution data for a shorter period than lower-resolution data. For more details, see [CloudWatch Metrics Retention Policies](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html).
+Metrics pushed to CloudWatch may experience around a 5-minute visibility lag. CloudWatch also retains higher-resolution data for a shorter period than lower-resolution data. For more details, see [CloudWatch Metrics Retention Policies](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html) ↗.
