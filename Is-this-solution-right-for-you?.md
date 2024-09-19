@@ -22,8 +22,7 @@ There are also tools available for migrating cluster configuration, templates, a
 * Self-managed (hosted by cloud provider or on-premises)
 * AWS OpenSearch
 
-> [!NOTE] 
-> The tooling is designed to work with other cloud provider platforms, but it is not officially tested with these other platforms. If you would like to add support, please contact one of the maintainers on [GitHub](https://github.com/opensearch-project/opensearch-migrations/blob/main/MAINTAINERS.md).
+The tooling is designed to work with other cloud provider platforms, but it is not officially tested with these other platforms. If you would like to add support, please contact one of the maintainers on [GitHub](https://github.com/opensearch-project/opensearch-migrations/blob/main/MAINTAINERS.md).
 
 ## Supported Components
 
