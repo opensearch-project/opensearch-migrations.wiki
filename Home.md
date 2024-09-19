@@ -1,3 +1,4 @@
+<!-- Document: Home -->
 # Migration Assistant for Amazon OpenSearch
 
 > [!CAUTION]

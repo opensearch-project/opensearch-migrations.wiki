@@ -1,3 +1,4 @@
+<!-- Document: Guide -->
 This Overview outlines the process for successfully performing an end-to-end migration. The solution offered in this repository caters to several specific scenarios:
 
 1. Migrating cluster metadata, such as index settings, aliases, and templates.

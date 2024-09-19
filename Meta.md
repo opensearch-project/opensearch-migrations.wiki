@@ -1,0 +1,11 @@
+<!-- Document: Meta -->
+This page is meant to describe how the Migration Assistant (MA) documentation is organization and used.
+
+### Organization
+1. All pages should have a commented out section with metadata information used for determining what styles should be applied, eg. `<!-- Document: Meta -->`.
+   - **Meta** these follow unique conventions to the documentation's implementation.
+   - **Home** This is the primary entry point to the project, there should only be one such page.
+   - **Guide** take a user through an substantial part of the MA workflow.  Duplicated information is OK.  They should be styled simaliarally to one another.
+   - **Topic** describe a specific area of functionality in MA and are meant to be digestible from top to bottom in a single sitting.  After the user has read the topic they would use a sidebar navigate to pick the next topic.
+2. Sidebar navigation should include all guides and topics.
+3. There is no hierarchy in project all files are off of the root.
