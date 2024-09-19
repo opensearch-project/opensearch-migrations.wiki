@@ -1,4 +1,8 @@
 <!-- Document: Topic -->
+While logged into the Migration Console there are many commands that can be viewed by using `console --help`.
+
+## Migration Console Reference
+
 Reference for Migration Console commands
 
 ```
