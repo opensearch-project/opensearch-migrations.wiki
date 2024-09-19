@@ -1,4 +1,4 @@
-This document outlines how to deploy Migration Assistant and execute an existing data migration using Reindex-from-Snapshot (RFS).
+This document outlines how to deploy Migration Assistant and execute an existing data migration using Reindex-from-Snapshot (RFS). Not that this does not include steps for deploying and capturing live traffic which is necessary for a zero-downtime migration. 
 
 ## Prerequisites and Assumptions
 * Source cluster must be deployed with the S3 plugin.
