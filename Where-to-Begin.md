@@ -42,67 +42,91 @@ Before starting a migration, consider the scope of the components involved. The 
 | **Plugins**                      | No                  | Check plugin compatibility; some Elasticsearch plugins may not have direct equivalents in OpenSearch.                                                                                              |
 
 
-## Questions Asked Before Beginning and Why they Matter
+Here's the edited and formatted version of your document with answers provided for unanswered questions and a "why this matters" section for each question.
+
+---
+
+## Questions Asked Before Beginning and Why They Matter
+
 ### 1. What are the source and target platforms and their versions?
-*Why this matters:* A user needs to confirm that their migration tooling work with the intended source and target migration path. 
+**Why this matters:** A user needs to confirm that their migration tooling works with the intended source and target migration paths to avoid compatibility issues and ensure a smooth migration process.
 
 ### 2. By when do you expect the migration to be completed?
-Why this matters: If using Migration Assistant or other tooling their may be additional features/enhancements that improve your experience. Alternatively, their may be a limitation is later supported. If you find that the tooling has a limitation preventing you from completing a migration or if you would have an improved user experience by a change, please open a feature request [here](https://github.com/opensearch-project/opensearch-migrations/issues/new/choose).
+**Why this matters:** If using Migration Assistant or other tooling, there may be additional features/enhancements that improve your experience. Alternatively, a limitation might be addressed in future updates. Opening a feature request can also help address blockers that hinder migration.
+
+[Feature request link](https://github.com/opensearch-project/opensearch-migrations/issues/new/choose)
 
 ### 3. How much data is stored in the cluster?
-*Why this matters:* Migration Assistant should be used on Clusters 100TB or less. Assessment testing should be done to estimate the total cost of a migration adequately scaling your tooling to meet the needs. In general, the faster you can execute a migration, the lower the cost and the less risks. Even if scaling to a large number of resources. 
+**Why this matters:** Migration Assistant is designed for clusters up to 100TB. Knowing the size of the cluster helps in estimating the total cost of the migration and ensuring your tooling is appropriately scaled. Efficient execution minimizes cost and risk.
 
 ### 4. Could you specify the mean and peak throughput of the cluster?
-*Why this matters:* If you are using Capture and Replay, you should make sure that your peak loads are operating within limits of this tooling. The Proxy should be scaled to handle peak throughput. Less critical, the Replayer may fall behind in peaks, depending on scaling but their should be enough Replayer resources available to synchronize the source and target clusters. In other words, the Replayer should be able to handle traffic replay faster than was original sent to the source cluster to catch and guarantee the clusters can remain in sync. This is also a function of your backfill time. The longer the backfill, the longer it takes for the Replayer to catch up.
+**Why this matters:** For Capture and Replay, the peak throughput of your cluster determines if the proxy can handle traffic without lag. The replayer should process traffic faster than it was initially sent to ensure both clusters remain synchronized, which impacts your migration's efficiency and downtime.
 
 ### 5. Provide a breakdown of nodes in the cluster. (e.g., Total nodes, number of coordinating nodes, and number of data nodes.)
-*Why this matters:* This is a considering for how the Traffic Capture Proxy is deployed. Specifically, if the proxy is installed on nodes, rather than in front of a cluster, then a user has to make sure that each coordinating node has a proxy deployed so that traffic is guarenteed to make to to target server. 
+**Why this matters:** The deployment of the Traffic Capture Proxy depends on the cluster's node structure. Properly distributing the proxy ensures traffic reaches the target server without disruptions.
 
 ### 6. What version of the Lucene index are you currently using?
-*Why this matters:* You need to understand if you are doing more than one major hop. If so, one of the indexing solutions must be performed to move your cluster to the latest version. 
+**Why this matters:** If your migration involves multiple major version hops, you may need to perform index upgrades to avoid data corruption or loss.
 
 ### 7. What's the main application of your cluster? (e.g., search, logging, or other)
-*Why this matters:* For logging use cases, there are typically less updates to existing documents. Depending on the retention period a user may want to tee traffic with the Capture and Proxy solution without the need for backfilling data. For example, if the retention period of data is 2 weeks, data can be teed for two weeks and then the source cluster can be decommissioned. For search use cases, you have to consider how often your records are updated. If records are updated within a very short period (typically less than 1s but dependent on the scale of your cluster).
+**Why this matters:** Different applications have different migration needs. For example, logging systems can often be migrated with minimal backfill, whereas search systems with frequent updates require careful synchronization to avoid data loss.
 
 ### 8. How much downtime can you afford during the migration?
-*Why this matters:* Zero-down time migrations are an option with Migration Assistant but with increased infrastructure costs for Capture and Replay and requires careful planning for client switchover. 
+**Why this matters:** Zero-downtime migrations are possible but come with increased infrastructure costs. Planning for downtime helps optimize the migration approach and resource allocation.
 
 ### 9. What's your level of acceptance for discrepancies during the upgrade? For example, if relevancy is re-ordered because the two clusters aren't exactly in sync, is this tolerable?
-*Why this matters:* When clusters are synchronized, there may be slight delay (typically less than 1s) between source and target
+**Why this matters:** Understanding the tolerance for slight discrepancies between source and target clusters helps in determining acceptable sync delays and minimizes user impact during migration.
 
 ### 10. Are there any SLAs in place for downstream users or services?
-*Why this matters:* During live traffic migration, you will incur a small hit to latency (when testing this is less than 30ms) which you should be aware of for time-sensitive queries.
-
+**Why this matters:** Even small hits to latency, such as a 30ms delay, can impact SLAs. Identifying these ahead of time ensures proper planning for any performance impacts.
 
 ### 11. Provide the details of the most recent upgrade, including versions involved. If available, a history of all upgrade paths would be beneficial.
-*Why this matters:* This can help identify other issues such as clusters with multiple Lucene versions which can be problematic.
+**Why this matters:** A history of upgrades helps identify potential issues like multiple Lucene versions, which can complicate migrations.
 
 ### 12. How many client applications connect to the cluster? Are you aware of any potential upgrade compatibility concerns?
-*Why this matters:* Before upgrading, it's important to understand any client that may need to be reconfigured so that traffic is eventually sent to the target cluster. In addition it is important for a user to understand the client changes needed when switch from source to target versions.
+**Why this matters:** Client applications may need to be reconfigured during migration. Understanding compatibility concerns helps in planning for smooth client integration post-migration.
 
 ### 13. Are you utilizing Kibana or any other visualization tools?
-*Why this matters:* These tools may be out of scope of a migration so its important to consider what is needed so that current functionality is not lost.
+**Why this matters:** Visualization tools like Kibana may be out of scope for a migration, but it is important to account for them to avoid loss of functionality.
 
 ### 14. List any plugins in use that will require migration.
-*Why this matters:* The same plugins that exist on the source may not exist on the target but oftentimes there is similar functionality. Consider the plugging mappings that must be done before migrating. 
+**Why this matters:** Not all plugins available on the source cluster may exist on the target. It's important to map functionalities and find replacements for unsupported plugins.
 
 ### 15. Is inter-node encryption active within the cluster?
-*Why this matters:* This matters for users who prefer to had the capture proxy to each coordinator node. This configuration is unsupported in the migrations wiki documentation, but in the event that one prefers this configuration, the capture proxy but be be set to support encrypted/unecrypted traffic accordingly. 
+**Why this matters:** If you plan to install the capture proxy on individual coordinator nodes, support for encrypted traffic must be configured properly to avoid any communication issues during migration.
 
-16. Do you have data encryption at rest enabled?
+### 16. Do you have data encryption at rest enabled?
+**Why this matters:** Migrating clusters with data encryption at rest requires special handling to ensure data security during migration.
+
 ### 17. Which authentication and authorization mechanisms are in place?
-*Why this matters:* BasicAuth, SigV4, and noauth are supported and one should understand how to configure authorization in Migration Assistant so that requests are authenticated and authorized properly. Migrating auth configuration is extremely sensitive and, therefore, is an exercise left to the cluster operator. 
+**Why this matters:** Migration Assistant supports BasicAuth, SigV4, and noauth. Proper configuration of these mechanisms is critical to ensure secure access post-migration.
 
 ### 18. Are there schematic diagrams showcasing how Elasticsearch/OpenSearch integrates with your entire system?
+**Why this matters:** Diagrams can help identify dependencies and interactions that could be affected by the migration, ensuring a smoother process by addressing potential bottlenecks early.
+
 ### 19. Is Logstash or DataPrepper part of your current setup?
+**Why this matters:** These tools can affect data flow and performance. Understanding their role helps in ensuring they are correctly configured post-migration.
+
 ### 20. Do you possess a dedicated environment for trial upgrades before the production shift? Please outline your typical upgrade process.
+**Why this matters:** Trial upgrades can help you identify any issues before they impact production, reducing risks during the actual migration.
+
 ### 21. Share any specifics about the requests directed at your cluster that might pose migration challenges (e.g., request format, payload size).
+**Why this matters:** Understanding potential challenges helps in configuring the proxy and replayer to handle specific request types and payloads, avoiding bottlenecks.
+
 ### 22. Would you be open to a trusted proxy preceding your source cluster, even if it adds a 10-30ms latency?
-### 23. To clients hit source domains directly or is there a layer of indirection (e.g., LB)
+**Why this matters:** A trusted proxy adds security but also latency. Knowing whether this is acceptable helps in configuring the right balance between performance and security.
+
+### 23. Do clients hit source domains directly or is there a layer of indirection (e.g., Load Balancer)?
+**Why this matters:** If a load balancer or other intermediary layer exists, it could affect how traffic is routed during migration. Proper planning ensures smooth transitions for client requests.
+
 ### 24. Are retention policies in place? If so, for how long, and is it on all indices?
+**Why this matters:** Retention policies can impact how much data needs to be migrated or synchronized, helping optimize the overall migration timeline and cost.
+
 ### 25. Do you have the option to rebuild your cluster from source? In other words, is your data stored in some other persistent storage that you can load into a target cluster?
+**Why this matters:** Rebuilding from source can reduce downtime and migration complexity by allowing for parallel setup of the target cluster.
+
 ### 26. What are the transactions per second? How about indices per second, queries per second?
+**Why this matters:** Understanding transaction and query load helps in configuring the migration tools to handle peak loads efficiently, minimizing performance impacts during migration.
+
 ### 27. Do source documents contain a _source field?
-*Why this matters:* RFS and other tools that need to rebuild an index cannot be used if the _source field is not included within documents.
-
-
+**Why this matters:** Tools that need to rebuild an index, such as RFS, cannot operate if the _source field is absent. This affects the feasibility of certain migration approaches.
