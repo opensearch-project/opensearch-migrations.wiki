@@ -1,6 +1,6 @@
 ### Migration Guide
-* [[Where to Begin|Where-to-Begin]] 
 * [[Migration Assistant Overview|Home]]
+* [[Where to Begin|Where-to-Begin]] 
 * [Existing Data Migration - Quickstart Guide](https://github.com/opensearch-project/opensearch-migrations/wiki/Reindex%E2%80%90from%E2%80%90Snapshot-%E2%80%90-Quickstart-Guide)
 
 ### Deploying Solution
