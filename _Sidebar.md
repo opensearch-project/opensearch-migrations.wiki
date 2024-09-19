@@ -1,8 +1,8 @@
 <!-- Document: Meta -->
 ### Migration Guide
 * [[Migration Assistant Overview|Home]]
-* [Is the Solution Right for You?](https://github.com/opensearch-project/opensearch-migrations/wiki/Is-this-solution-right-for-for-you%3F)
-* [Existing Data Migration - Quickstart Guide](https://github.com/opensearch-project/opensearch-migrations/wiki/Reindex%E2%80%90from%E2%80%90Snapshot-%E2%80%90-Quickstart-Guide)
+* [[Is the Solution Right for You?|Is-this-solution-right-for-you?]]
+* [[Existing Data Migration - Quick Start Guide|Existing-Data-Migration---Quick-Start-Guide]]
 
 ### Deploying Solution
 
