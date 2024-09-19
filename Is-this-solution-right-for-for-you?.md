@@ -1,10 +1,12 @@
 ## Introduction
 
-Before determining if this is the right tool for you, it's essential to understand your specific needs and the current tools available to perform an upgrade or migration.
+Before deciding if this is the right tool for you, it's important to assess your specific needs and understand the available tools for performing an upgrade or migration.
 
-Migration Assistant fills gaps that exist in other current migration solutions, but there are cases where other solutions might be recommended.
+Migration Assistant addresses gaps found in other migration solutions, but in some cases, alternative tools may be a better fit.
 
-If you are interested in moving more than one major version, for example, from Elasticsearch 6.8 to OpenSearch 2.3, Migration Assistant offers the ability to do this in a single hop. Alternative tools, such as rolling upgrades or snapshot restore, would require multiple upgrades since they cannot jump more than one major version without reindexing your data. If you are interested in capturing live traffic and having a means to perform a zero-downtime migration, this solution is also right for you.
+For instance, if you need to upgrade more than one major version—such as moving from Elasticsearch 6.8 to OpenSearch 2.3—Migration Assistant allows you to do this in a single hop. In contrast, other options like rolling upgrades or snapshot restore would require multiple steps, as they cannot handle major version jumps without reindexing your data. Additionally, if you need to capture live traffic and perform a zero-downtime migration, Migration Assistant would be the right choice.
+
+There are also tools available for migrating cluster configuration, templates, and aliases, which can be helpful depending on the complexity of your setup. These tools streamline the migration process by preserving critical settings and custom configurations.
 
 ## Supported Migration Paths
 
