@@ -1,6 +1,7 @@
 This document outlines how to deploy the Migration Assistant and execute an existing data migration using Reindex-from-Snapshot (RFS). Note that this does not include steps for deploying and capturing live traffic, which is necessary for a zero-downtime migration. Please refer to the "Phases of a Migration" section in the wiki navigation bar for a complete end-to-end migration process, including metadata migration, live capture, Reindex-from-Snapshot, and replay.
 
 ## Prerequisites and Assumptions
+* Verify your migration path [is supported](https://github.com/opensearch-project/opensearch-migrations/wiki/Where-to-Begin#tested-source-and-target-versions). Note that we test with the exact versions specified, but you should be able to migrate data on alternative minor versions as long as the major version is supported.
 * Source cluster must be deployed with the S3 plugin.
 * Target cluster must be deployed.
 * A snapshot will be taken and stored in S3 in this guide, and the following assumptions are made about this snapshot:
