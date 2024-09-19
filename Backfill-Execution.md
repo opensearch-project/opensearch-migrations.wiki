@@ -17,7 +17,6 @@ RFS is under active development as its capabilities are expanded.  With that in 
 * **Target Version:** RFS supports a subset of the available OpenSearch versions.
 * **Authentication:** RFS supports several authentication options for the cluster cluster including no-auth, basic auth, and sigv4.
 
-_See the [[Where to begin]] page which covers more specific details._
 
 ## How to use RFS
 

@@ -31,7 +31,7 @@ No post-fork Elasticsearch clients are fully compatible with OpenSearch 2.x. We 
 
 ### Inspecting the tuple output
 
-The Replayer outputs that show the exact requests being sent to both the source and target clusters. Examining these tuples can help you identify any transformations between requests, allowing you to ensure that these changes are reflected in your client code.  See [[In-flight Validation|In‐flight-Validation]] for details.
+The Replayer outputs that show the exact requests being sent to both the source and target clusters. Examining these tuples can help you identify any transformations between requests, allowing you to ensure that these changes are reflected in your client code.  See [[In-flight Validation]] for details.
 
 ### Related Links
 

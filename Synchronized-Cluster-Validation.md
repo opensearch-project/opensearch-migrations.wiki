@@ -153,7 +153,7 @@ You can pass Base64-encoded transformation scripts via `--transformer-config-bas
 ## Troubleshooting
 
 ### Client changes
-See [[Required Client Changes|Required-Client-Changes]] for more information on how clients will need to be updated.
+See [[Required Client Changes]] for more information on how clients will need to be updated.
 
 ### Request Delivery
 The Replayer provides an "at least once" delivery guarantee but does not ensure request success when a replayed request arrives at the target cluster.
