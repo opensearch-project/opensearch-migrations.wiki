@@ -1,9 +1,6 @@
 <!-- Document: Topic -->
 The following steps outline how to reset resources with Migration Assistant before executing the actual migration. At this point all verifications are expected to have been completed. These steps can be performed after [[Accessing the Migration Console]]
 
-### Proxy Reset to Passthrough Mode
-TODO: Not currently available through migration console, add steps to perform on AWS Console
-
 ### Replayer Stoppage
 To stop a running Replayer service, the following command can be executed:
 ```

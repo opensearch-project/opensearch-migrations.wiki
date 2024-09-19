@@ -8,11 +8,3 @@ console clusters cat-indices
 ```
 
 This will display the number of documents on each of the indices on the Target Cluster.  It is further recommended to run some queries against the Target Cluster that mimic your production workflow and closely examine the results returned.
-
-### Troubleshooting
-
-### Related Links
-
-### How to Contribute
-
-owner: @chelma

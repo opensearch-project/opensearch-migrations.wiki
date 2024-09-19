@@ -32,9 +32,3 @@ After the source and target clusters are in sync traffic needs to be switched to
 
 ### Troubleshooting
 1. If needed to fallback, revert the Default rule to have the ALB route to the SourceProxy Target Group
-
-### Related Links
-
-### How to Contribute
-
-owner: @AndreKurait

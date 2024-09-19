@@ -50,6 +50,3 @@ The design deployed in AWS is as follows:
 4. Once Reindex-from-Snapshot is complete, traffic captured is replayed from MSK by Traffic Replayer.
 5. Performance and behavior of traffic sent to source and target clusters are compared by reviewing logs and metrics.
 6. After confirming the target cluster’s functionality meets expectations the use redirects clients to new target.
-
-
-Owner: @sumobrian
