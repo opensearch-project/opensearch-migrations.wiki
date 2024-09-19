@@ -1,6 +1,4 @@
 <!-- Document: Topic -->
-## Moving existing data with Reindex-from-Snapshot
-
 The Migration Assistant provides a tool called Reindex-from-Snapshot (RFS) to move the existing documents in your Source Cluster to the Target Cluster.  The premise of RFS is that we can take a Snapshot of a Source Cluster then have a separate process (or processes) parse the Snapshot to extract the documents and reindex them on the Target Cluster without having to involve the Source Cluster again after the snapshot is finished.  The format of Elasticsearch/OpenSearch indices is such that each shard of each index can be parsed, extracted, and  independently, meaning the work can be fanned out at the shard level.  
 
 This approach improves the migration experience by:

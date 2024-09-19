@@ -1,7 +1,6 @@
 <!-- Document: Topic -->
 The following steps outline how to reset resources with Migration Assistant before executing the actual migration. At this point all verifications are expected to have been completed. These steps can be performed after [[Accessing the Migration Console]]
 
-
 ### Proxy Reset to Passthrough Mode
 TODO: Not currently available through migration console, add steps to perform on AWS Console
 
@@ -20,13 +19,3 @@ To clear non-system indices from the target cluster that may have been created f
 ```
 console clusters clear-indices --cluster target
 ```
-
-### Troubleshooting
-* Verify other Setup Verification steps were successful beforehand
-
-### Related Links
-
-### How to Contribute
-Cut a GitHub issue referencing page and assigning to
-
-owner: @lewijacn

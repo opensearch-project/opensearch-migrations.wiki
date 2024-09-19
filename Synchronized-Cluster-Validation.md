@@ -1,12 +1,6 @@
 <!-- Document: Topic -->
 This guide covers how to use the Replayer to replay captured traffic from a source cluster to a target cluster during the migration process. The Replayer allows users to verify that the target cluster can handle requests in the same way as the source cluster and catch up to real-time traffic for a smooth migration.
 
-## Assumptions
-
-* The Migration Assistant has been deployed with support for replaying captured traffic. See [trafficReplayerServiceEnabled](../Configuration-Options) for more details.
-* The Capture Proxy is capturing traffic and writing it to the Kafka cluster.
-* The Target Cluster is running and accepting requests.
-
 ## Replayer Configurations
 
 [Replayer settings](Configuration-Options) are configured during the deployment of the Migration Assistant. Make sure to set the authentication mode for the Replayer so it can properly communicate with the target cluster. Refer to the **Limitations** section below for details on how different traffic types are handled.

@@ -1,7 +1,5 @@
 <!-- Document: Topic -->
-### Assumptions
-- Traffic Capture Proxy deployed in ECS (not within cluster nodes)
-- Migration Console and Traffic Replayer have been deployed
+This guide will describe how once the traffic capture proxy is deployed the captured traffic can be verified.
 
 ### Replication setup and validation
 1. Navigate to Migration ECS Cluster in AWS Console
@@ -32,8 +30,3 @@
 ### Related Links
 
 * [Traffic Capture Proxy Failure Modes](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/trafficCaptureProxyServer/README.md#failure-modes)
-
-### How to Contribute
-Cut a GitHub issue referencing page and assigning to
-
-owner: @AndreKurait

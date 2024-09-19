@@ -1,4 +1,6 @@
 <!-- Document: Topic -->
+After the source and target clusters are in sync traffic needs to be switched to the target cluster so the source cluster can be taken offline.
+
 ### Assumptions
 - All client traffic is being routed through switchover listener in MigrationAssistant ALB
 - Client traffic has been verified to be compatible with Target Cluster

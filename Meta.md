@@ -9,4 +9,5 @@ This page is meant to describe how the Migration Assistant (MA) documentation is
    - **Topic** describe a specific area of functionality in MA and are meant to be digestible from top to bottom in a single sitting.  After the user has read the topic they would use a sidebar navigate to pick the next topic.
 2. Sidebar navigation should include all guides and topics.
 3. There is no hierarchy in project all files are off of the root.
-4. All internal links should use the `[[<DISPLAY-NAME>|<PAGE-NAME>]]` format so testing on forks is easy and broken page links are easier to detect
+4. All internal links should use the `[[<DISPLAY-NAME>|<PAGE-NAME>]]` format so testing on forks is easy and broken page links are easier to detect.
+5. Only the home page is has level 1 `#` headers, all other pages should start with a paragraph and the first header start at `##`.

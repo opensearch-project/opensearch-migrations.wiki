@@ -1,6 +1,4 @@
 <!-- Document: Topic -->
-## Source Passthrough Mode Validation
-
 The Migrations ALB is deployed with a listener that shifts traffic between the source and target clusters through proxy services. The ALB should start in **Source Passthrough** mode.
 
 1. In the AWS Console, navigate to **EC2 > Load Balancers**.
