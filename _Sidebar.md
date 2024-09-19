@@ -50,4 +50,4 @@
 ### Other Helpful Pages
 
 * [[Provisioning Source Cluster for Testing]]
-* [[Loading Sample Data into Source]]
+* [[Load Sample Data into Source Cluster]]
