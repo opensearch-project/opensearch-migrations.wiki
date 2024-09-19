@@ -64,30 +64,45 @@ Why this matters: If using Migration Assistant or other tooling their may be add
 ### 7. What's the main application of your cluster? (e.g., search, logging, or other)
 *Why this matters:* For logging use cases, there are typically less updates to existing documents. Depending on the retention period a user may want to tee traffic with the Capture and Proxy solution without the need for backfilling data. For example, if the retention period of data is 2 weeks, data can be teed for two weeks and then the source cluster can be decommissioned. For search use cases, you have to consider how often your records are updated. If records are updated within a very short period (typically less than 1s but dependent on the scale of your cluster).
 
-8. How much downtime can you afford during the migration?
+### 8. How much downtime can you afford during the migration?
 *Why this matters:* Zero-down time migrations are an option with Migration Assistant but with increased infrastructure costs for Capture and Replay and requires careful planning for client switchover. 
 
-9. What's your level of acceptance for discrepancies during the upgrade? For example, if relevancy is re-ordered because the two clusters aren't exactly in sync, is this tolerable?
+### 9. What's your level of acceptance for discrepancies during the upgrade? For example, if relevancy is re-ordered because the two clusters aren't exactly in sync, is this tolerable?
 *Why this matters:* When clusters are synchronized, there may be slight delay (typically less than 1s) between source and target
 
-10. Are there any SLAs in place for downstream users or services?
+### 10. Are there any SLAs in place for downstream users or services?
+*Why this matters:* During live traffic migration, you will incur a small hit to latency (when testing this is less than 30ms) which you should be aware of for time-sensitive queries.
 
-11. Provide the details of the most recent upgrade, including versions involved. If available, a history of all upgrade paths would be beneficial.
 
-12. How many client applications connect to the cluster? Are you aware of any potential upgrade compatibility concerns?
-13. Are you utilizing Kibana or any other visualization tools?
-14. List any plugins in use that will require migration.
-15. Is inter-node encryption active within the cluster?
+### 11. Provide the details of the most recent upgrade, including versions involved. If available, a history of all upgrade paths would be beneficial.
+*Why this matters:* This can help identify other issues such as clusters with multiple Lucene versions which can be problematic.
+
+### 12. How many client applications connect to the cluster? Are you aware of any potential upgrade compatibility concerns?
+*Why this matters:* Before upgrading, it's important to understand any client that may need to be reconfigured so that traffic is eventually sent to the target cluster. In addition it is important for a user to understand the client changes needed when switch from source to target versions.
+
+### 13. Are you utilizing Kibana or any other visualization tools?
+*Why this matters:* These tools may be out of scope of a migration so its important to consider what is needed so that current functionality is not lost.
+
+### 14. List any plugins in use that will require migration.
+*Why this matters:* The same plugins that exist on the source may not exist on the target but oftentimes there is similar functionality. Consider the plugging mappings that must be done before migrating. 
+
+### 15. Is inter-node encryption active within the cluster?
+*Why this matters:* This matters for users who prefer to had the capture proxy to each coordinator node. This configuration is unsupported in the migrations wiki documentation, but in the event that one prefers this configuration, the capture proxy but be be set to support encrypted/unecrypted traffic accordingly. 
+
 16. Do you have data encryption at rest enabled?
-17. Which authentication and authorization mechanisms are in place?
-18. Are there schematic diagrams showcasing how Elasticsearch/OpenSearch integrates with your entire system?
-19. Is Logstash or DataPrepper part of your current setup?
-20. Do you possess a dedicated environment for trial upgrades before the production shift? Please outline your typical upgrade process.
-21. Share any specifics about the requests directed at your cluster that might pose migration challenges (e.g., request format, payload size).
-22. Would you be open to a trusted proxy preceding your source cluster, even if it adds a 10-30ms latency?
-23. To clients hit source domains directly or is there a layer of indirection (e.g., LB)
-24. Are retention policies in place? If so, for how long, and is it on all indices?
-25. Do you have the option to rebuild your cluster from source? In other words, is your data stored in some other persistent storage that you can load into a target cluster?
-26. What are the transactions per second? How about indices per second, queries per second?
+### 17. Which authentication and authorization mechanisms are in place?
+*Why this matters:* BasicAuth, SigV4, and noauth are supported and one should understand how to configure authorization in Migration Assistant so that requests are authenticated and authorized properly. Migrating auth configuration is extremely sensitive and, therefore, is an exercise left to the cluster operator. 
+
+### 18. Are there schematic diagrams showcasing how Elasticsearch/OpenSearch integrates with your entire system?
+### 19. Is Logstash or DataPrepper part of your current setup?
+### 20. Do you possess a dedicated environment for trial upgrades before the production shift? Please outline your typical upgrade process.
+### 21. Share any specifics about the requests directed at your cluster that might pose migration challenges (e.g., request format, payload size).
+### 22. Would you be open to a trusted proxy preceding your source cluster, even if it adds a 10-30ms latency?
+### 23. To clients hit source domains directly or is there a layer of indirection (e.g., LB)
+### 24. Are retention policies in place? If so, for how long, and is it on all indices?
+### 25. Do you have the option to rebuild your cluster from source? In other words, is your data stored in some other persistent storage that you can load into a target cluster?
+### 26. What are the transactions per second? How about indices per second, queries per second?
+### 27. Do source documents contain a _source field?
+*Why this matters:* RFS and other tools that need to rebuild an index cannot be used if the _source field is not included within documents.
 
 
