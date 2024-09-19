@@ -1,6 +1,6 @@
 ## Introduction
 
-This guide is focused on Migration Assistant for Amazon OpenSearch. Before determining if this is the right tool for you, it's essential to understand your specific needs and the current tools available to perform an upgrade or migration.
+Before determining if this is the right tool for you, it's essential to understand your specific needs and the current tools available to perform an upgrade or migration.
 
 Migration Assistant fills gaps that exist in other current migration solutions, but there are cases where other solutions might be recommended.
 
