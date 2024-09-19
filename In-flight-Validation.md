@@ -65,10 +65,10 @@ Below is an example log entry for a `/_cat/indices?v` request sent to both the s
 
 ### Decoding Log Content
 
-The contents of HTTP message bodies are Base64 encoded to handle various types of traffic, including compressed data. To view the logs in a more human-readable format, use the `humanReadableLogs.py` script available in the migration console. Running the script as follows will produce a `readable-tuples.log` in the same directory:
+The contents of HTTP message bodies are Base64 encoded to handle various types of traffic, including compressed data. To view the logs in a more human-readable format, use the console library `tuples show`. Running the script as follows will produce a `readable-tuples.log` in the home directory:
 
 ```shell
-./humanReadableLogs.py /shared-logs-output/traffic-replayer-default/d3a4b31e1af4/tuples/tuples.log
+console tuples show --in /shared-logs-output/traffic-replayer-default/d3a4b31e1af4/tuples/tuples.log > readable-tuples.log
 ```
 
 <details>
