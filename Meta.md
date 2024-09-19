@@ -1,7 +1,7 @@
 <!-- Document: Meta -->
 This page is meant to describe how the Migration Assistant (MA) documentation is organization and used.
 
-### Organization
+## Organization
 1. All pages should have a commented out section with metadata information used for determining what styles should be applied, eg. `<!-- Document: Meta -->`.
    - **Meta** these follow unique conventions to the documentation's implementation.
    - **Home** This is the primary entry point to the project, there should only be one such page.
@@ -11,9 +11,12 @@ This page is meant to describe how the Migration Assistant (MA) documentation is
 3. There is no hierarchy in project all files are off of the root.
 4. All internal links should use the `[[<DISPLAY-NAME>|<PAGE-NAME>]]` format so testing on forks is easy and broken page links are easier to detect.
 
-### Style
+## Style
 
-#### Format
+### Links
+1. Links to any external documentation that isn't directly under the purview of the migrations team should be followed with a space and the `↗` character, eg. `[link](...) ↗`.
+
+### Format
 1. Only the home page is has level 1 `#` headers, all other pages should start with a paragraph and the first header start at `##`.
 2. Standard sections
    - `## Troubleshooting`
@@ -21,4 +24,3 @@ This page is meant to describe how the Migration Assistant (MA) documentation is
       2. Call out a clear problem or resolution, eg. `### Slow Snapshot Speed`.
    - `## Related Links`
      - All links should be bulleted and labeled `- [Migration Console ALB Documentation](...)`
-     - Links to documentation that isn't owned by the migrations team are postfixed with a space and the `↗` character.
