@@ -15,7 +15,7 @@ This document outlines how to deploy the Migration Assistant and execute an exis
 
 ## Step 1 - Installing Bootstrap EC2 Instance (~10 mins)
 1. Log into the target AWS account where you want to deploy the Migration Assistant.
-2. From the browser where you are logged into your target AWS account right-click [here](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service.template&redirectId=SolutionWeb) to load the CloudFormation (Cfn) template from a new browser tab.
+2. From the browser where you are logged into your target AWS account right-click [here](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service.template&redirectId=SolutionWeb) ↗ to load the CloudFormation (Cfn) template from a new browser tab.
 3. Follow the CloudFormation stack wizard:
    * **Stack Name:** `MigrationBootstrap`
    * **Stage Name:** `dev`
