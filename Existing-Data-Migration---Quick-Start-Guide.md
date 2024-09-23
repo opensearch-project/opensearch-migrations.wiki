@@ -74,7 +74,6 @@ aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-
 {
   "migration-assistant": {
     "vpcId": "<TARGET CLUSTER VPC ID>",
-    "vpcSecurityGroupIds": ["<TARGET CLUSTER SECURITY GROUPS>"],
     "targetCluster": {
         "endpoint": "<TARGET CLUSTER ENDPOINT>",
         "auth": {
