@@ -9,7 +9,7 @@ Before examining the contents of the target cluster, it is recommended to run a 
 You can check the contents of the Target Cluster after the migration using the Console CLI:
 
 ```
-console clusters cat-indices
+console clusters cat-indices --refresh
 ```
 <b>Example cat-indices command output</b>
 
