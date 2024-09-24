@@ -118,7 +118,7 @@ cdk deploy "*" --c contextId=migration-assistant --require-approval never --conc
 
 ---
 
-## Deploying the Migration Assistant
+## Step 5 - Deploying the Migration Assistant
 1. Bootstrap the account:
 ```bash
 cdk bootstrap --c contextId=migration-assistant --require-approval never --concurrency 5
@@ -135,7 +135,7 @@ cdk deploy "*" --c contextId=migration-assistant --require-approval never --conc
 
 ---
 
-## Accessing the Migration Console
+## Step 6 - Accessing the Migration Console
 Run the following command to access the migration console:
 ```bash
 ./accessContainer.sh migration-console dev <region>
@@ -145,7 +145,7 @@ Run the following command to access the migration console:
 
 ---
 
-## Checking Connection to Source & Target Clusters
+## Step 7 - Checking Connection to Source & Target Clusters
 To verify the connection to the clusters, run:
 ```bash
 console clusters connection-check
@@ -157,7 +157,7 @@ console clusters connection-check
 
 ---
 
-## Snapshot Creation
+## Step 8 - Snapshot Creation
 Run the following to initiate creating a snapshot from the source cluster
 ```
 console snapshot create
@@ -176,7 +176,7 @@ Wait for the snapshot to complete before moving to the next step.
 
 ---
 
-## Metadata Migration
+## Step 9 - Metadata Migration
 Run the following command to migrate metadata:
 ```bash
 console metadata migrate
@@ -184,7 +184,7 @@ console metadata migrate
 
 ---
 
-## RFS Document Migration
+## Step 10 - RFS Document Migration
 Start the backfill process:
 ```bash
 console backfill start
@@ -207,7 +207,7 @@ console backfill stop
 
 ---
 
-## Monitoring
+## Step 11 - Monitoring
 Use the following command for detailed monitoring:
 ```bash
 console backfill status --deep-check
@@ -230,7 +230,7 @@ Logs and metrics are available in CloudWatch in the OpenSearchMigrations log gro
 
 ---
 
-## Verify all documents were migrated 
+## Step 12 - Verify all documents were migrated 
 Use the following query in CloudWatch Logs Insights to identify failed documents:
 ```bash
 fields @message
