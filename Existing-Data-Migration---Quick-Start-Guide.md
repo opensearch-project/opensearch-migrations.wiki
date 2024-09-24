@@ -26,7 +26,7 @@ This document outlines how to deploy the Migration Assistant and execute an exis
 
 ## Step 2 - Setup Bootstrap Instance Access (~5 mins)
 1. After deployment, find the EC2 instance ID for the `bootstrap-dev-instance`.
-2. Create an IAM policy using the snippet below, replacing `<aws-region>`, `<aws-account>`, `<stage>`, and `<ec2-instance-id>`:
+2. Create an IAM policy using the snippet below, replacing `<aws-region>`, `<aws-account>`, `<stage>`, `<ec2-instance-id>`, and optionally add `<profile-name>`:
 
 ```json
 {
@@ -56,7 +56,7 @@ This document outlines how to deploy the Migration Assistant and execute an exis
 1. Load AWS credentials into your terminal.
 2. Login to the instance using the command below, replacing `<instance-id>` and `<aws-region>`:
 ```bash
-aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-id> --region <aws-region>
+aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-id> --region <aws-region> [--profile <profile-name>]
 ```
 3. Run the following to build:
 ```bash
