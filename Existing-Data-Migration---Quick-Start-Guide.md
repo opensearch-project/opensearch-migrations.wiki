@@ -98,11 +98,11 @@ aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-
 
 3. Bootstrap the account with the following command:
 ```bash
-cdk bootstrap --c contextId=migration-assistant --require-approval never --concurrency 5
+cdk bootstrap --c contextId=migration-assistant --require-approval never 
 ```
 4. Deploy the stacks:
 ```bash
-cdk deploy "*" --c contextId=migration-assistant --require-approval never --concurrency 3
+cdk deploy "*" --c contextId=migration-assistant --require-approval never --concurrency 5
 ```
 5. Verify that all CloudFormation stacks were installed successfully.
 
@@ -111,10 +111,7 @@ cdk deploy "*" --c contextId=migration-assistant --require-approval never --conc
 ```bash
 --s3-repo-uri s3://<bucket-name>/<repo> --s3-region <region> --snapshot-name <name>
 ```
-* Consider adding the following to the same `reindexFromSnapshotExtraArgs` or tuning these parameters for good bulk request ingest performance on the target cluster:
-```bash
---documents-size-per-bulk-request 5000 --max-connections 5 
-```
+Note, you will also need to give access to the migrationconsole and reindexFromSnapshot taskRole permissions to the bucket 
 
 ---
 
