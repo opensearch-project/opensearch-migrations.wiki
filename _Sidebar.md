@@ -1,7 +1,7 @@
 <!-- Document: Meta -->
 ### Migration Guide
 * [[Migration Assistant Overview|Home]]
-* [[Is the Solution Right for You?|Is-this-solution-right-for-you?]]
+* [[Is Migration Assistant Right for You?|Is-migration-assistant-right-for-you?]]
 * [[Existing Data Migration - Quick Start Guide|Existing-Data-Migration---Quick-Start-Guide]]
 
 ### Deploying Solution
