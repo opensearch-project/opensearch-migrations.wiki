@@ -41,13 +41,10 @@ Before starting a migration, consider the scope of the components involved. The 
 | **Security Constructs**          | No                  | Configure roles and permissions based on cloud provider recommendations. For example, if using AWS, leverage IAM for enhanced security management.                                                  |
 | **Plugins**                      | No                  | Check plugin compatibility; some Elasticsearch plugins may not have direct equivalents in OpenSearch.                                                                                              |
 
-## Questions Asked Before Beginning and Why They Matter
+
 
 # OpenSearch Migrations Assessment - Questionnaire
 
-**Version:** 5  
-**Customer:** [Replace with Customer Name]  
-**POC:** [Add PoC who we can ask clarifying questions]
 
 ---
 
