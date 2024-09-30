@@ -1,5 +1,5 @@
 <!-- Document: Topic -->
-With a snapshot of the source cluster the backfill of documents onto the target cluster can begin.
+After the [[Metadata Migration]] has been completed; begin the backfill of documents from the snapshot of the source cluster.
 
 ## Document Migration
 Once started a fleet of workers will spin up to read the snapshot and reindex documents on the target cluster. This fleet of workers can be scaled to increased the speed that documents are reindexed onto target cluster.
