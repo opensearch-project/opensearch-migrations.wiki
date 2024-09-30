@@ -43,9 +43,9 @@ Before starting a migration, consider the scope of the components involved. The 
 
 ---
 
-# OpenSearch Migrations Assessment - Questionnaire
+## OpenSearch Migrations Assessment - Questionnaire
 
-## High-Level / Project Management Questions:
+### High-Level / Project Management Questions:
 
 1. **By when do you expect the migration to be completed?**  
    *Why it’s important:*  
@@ -88,9 +88,9 @@ Before starting a migration, consider the scope of the components involved. The 
 
 ---
 
-## Technical Questions
+### Technical Questions
 
-### Platform & Architecture:
+#### Platform & Architecture:
 
 1. **What are the source and target platforms and their versions?**  
    (e.g., Elasticsearch 7.10.2 to OpenSearch 2.x)  
@@ -121,7 +121,7 @@ Before starting a migration, consider the scope of the components involved. The 
 
 ---
 
-### Data & Cluster Metrics:
+#### Data & Cluster Metrics:
 
 1. **How much data is stored in the cluster?**  
    *Why it’s important:*  
@@ -150,7 +150,7 @@ Before starting a migration, consider the scope of the components involved. The 
 
 ---
 
-### Application & Use:
+#### Application & Use:
 
 1. **What's the main application of your cluster?**  
    (e.g., search, logging, analytics, etc.)  
@@ -178,7 +178,7 @@ Before starting a migration, consider the scope of the components involved. The 
 
 ---
 
-### Security & Plugins:
+#### Security & Plugins:
 
 1. **Is inter-node encryption active within the cluster?**  
    *Why it’s important:*  
@@ -202,7 +202,7 @@ Before starting a migration, consider the scope of the components involved. The 
 
 ---
 
-### History & Deployment:
+#### History & Deployment:
 
 1. **Provide the details of the most recent upgrade, including versions involved.**  
    (If available, a history of all upgrade paths would be beneficial.)  
