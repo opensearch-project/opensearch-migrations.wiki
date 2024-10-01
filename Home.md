@@ -1,5 +1,5 @@
 <!-- Document: Home -->
-# Migration Assistant for Amazon OpenSearch
+# Migration Assistant for OpenSearch
 
 This overview outlines the process for successfully performing an end-to-end, zero-downtime migration. The solution offered in this repository caters to several specific scenarios:
 
