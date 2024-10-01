@@ -1,5 +1,3 @@
-# Migration Timelines
-
 There is no *one-size-fits-most* migration strategy, this guide seeks to describe possible sample scenario(s) with the goal of helping customers plan their own migration strategy and estimate costs accordingly.
 
 ## 15 Day Historical and Live Migration
