@@ -39,7 +39,7 @@ gantt
     Traffic Replay: replay, after replay_scale, 46h
     Traffic Switchover : milestone, switchover, after replay, 0d
     Validation : validation, after snapshot, 7d
-    Scale Down Target Cluster : 13 00, 2h
+    Scale Down Target Cluster : 11 00, 2h
     Teardown   : teardown, 14 00, 2d
 ```
 
