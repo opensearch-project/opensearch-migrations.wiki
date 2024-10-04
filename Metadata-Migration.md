@@ -27,22 +27,17 @@ console -v metadata migrate --help
 <b>Example "console -v metadata migrate --help" command output<b>
 </summary>
 
+```shell
 (.venv) bash-5.2# console -v metadata migrate --help
 INFO:console_link.cli:Logging set to INFO
-
 .
-
 .
-
 .
-
 INFO:console_link.models.metadata:Migrating metadata with command: /root/metadataMigration/bin/MetadataMigration --otel-collector-endpoint http://otel-collector:4317 migrate --snapshot-name snapshot_2023_01_01 --target-host https://opensearchtarget:9200 --min-replicas 0 --file-system-repo-path /snapshot/test-console --target-username admin --target-password ******** --target-insecure --help
-
 .
-
 .
-
 .
+```
 </details>
 
 ## Metadata verification with evaluate command
