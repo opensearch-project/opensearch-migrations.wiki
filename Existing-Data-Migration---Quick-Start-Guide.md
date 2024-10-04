@@ -140,6 +140,8 @@ Run the following command to access the migration console:
 >[!NOTE]
 >`accessContainer.sh` is located in `/opensearch-migrations/deployment/cdk/opensearch-service-migration/` on the bootstrap instance.
 
+_Learn more [[Accessing the Migration Console]]_
+
 ---
 
 ## Step 7 - Checking Connection to Source & Target Clusters
@@ -151,6 +153,8 @@ console clusters connection-check
 ### Expected Output:
 * **Source Cluster:** Successfully connected!
 * **Target Cluster:** Successfully connected!
+
+_Learn more [[Console commands reference|Migration-Console-commands-references]]_
 
 ---
 
@@ -171,6 +175,8 @@ console snapshot status --deep-check [...]
 
 Wait for the snapshot to complete before moving to the next step.
 
+_Learn more [[Snapshot Creation Verification]] [[Snapshot Creation]]_
+
 ---
 
 ## Step 9 - Metadata Migration
@@ -178,6 +184,8 @@ Run the following command to migrate metadata:
 ```bash
 console metadata migrate [...]
 ```
+
+_Learn more [[Metadata Migration]]_
 
 ---
 
@@ -201,6 +209,8 @@ To stop the workers:
 ```bash
 console backfill stop
 ```
+
+_Learn more [[Backfill Execution]]_
 
 ---
 
@@ -235,3 +245,5 @@ fields @message
 | sort @timestamp desc
 | limit 10000
 ```
+
+_Learn more [[Backfill Result Validation]]_
