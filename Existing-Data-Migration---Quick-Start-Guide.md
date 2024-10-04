@@ -157,16 +157,16 @@ console clusters connection-check
 ## Step 8 - Snapshot Creation
 Run the following to initiate creating a snapshot from the source cluster
 ```
-console snapshot create
+console snapshot create [...]
 ```
 
 To check on the progress,
 ```
-console snapshot status
+console snapshot status [...]
 ```
 or, for more detail,
 ```
-console snapshot status --deep-check
+console snapshot status --deep-check [...]
 ```
 
 Wait for the snapshot to complete before moving to the next step.
@@ -176,7 +176,7 @@ Wait for the snapshot to complete before moving to the next step.
 ## Step 9 - Metadata Migration
 Run the following command to migrate metadata:
 ```bash
-console metadata migrate
+console metadata migrate [...]
 ```
 
 ---
