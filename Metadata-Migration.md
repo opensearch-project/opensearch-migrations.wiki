@@ -6,7 +6,7 @@ A snapshot of the cluster state will need to be taken, [[guide to create a snaps
 
 ## Command Arguments
 
-For the following commands, to identify all valid arguments, please run with `--help`
+For the following commands, to identify all valid arguments, please run with `--help`.
 
 ```shell
 console metadata evaluate --help
@@ -15,6 +15,29 @@ console metadata evaluate --help
 ```shell
 console metadata migrate --help
 ```
+
+Based on the migration console deployment options, a number of commands will be pre-populated. To view them, run console with verbosity:
+
+```shell
+console -v metadata migrate --help
+```
+
+<details>
+<summary>
+<b>Example `console -v metadata migrate --help` command output<b>
+</summary>
+
+(.venv) bash-5.2# console -v metadata migrate --help
+INFO:console_link.cli:Logging set to INFO
+.
+.
+.
+INFO:console_link.models.metadata:Migrating metadata with command: /root/metadataMigration/bin/MetadataMigration --otel-collector-endpoint http://otel-collector:4317 migrate --snapshot-name snapshot_2023_01_01 --target-host https://opensearchtarget:9200 --min-replicas 0 --file-system-repo-path /snapshot/test-console --target-username admin --target-password ******** --target-insecure --help
+Migrates items from a source and recreates them on the target cluster
+.
+.
+.
+</details>
 
 ## Metadata verification with evaluate command
 
