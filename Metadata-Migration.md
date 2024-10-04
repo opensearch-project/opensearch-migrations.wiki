@@ -4,6 +4,18 @@ Metadata migration is a relatively fast process to execute so we recommend attem
 ## Prerequisites
 A snapshot of the cluster state will need to be taken, [[guide to create a snapshot|Snapshot Creation]].
 
+## Command Arguments
+
+For the following commands, to identify all valid arguments, please run with `--help`
+
+```shell
+console metadata evaluate --help
+```
+
+```shell
+console metadata migrate --help
+```
+
 ## Metadata verification with evaluate command
 
 By scanning the contents of the source cluster, applying filtering, and applying modifications a list of all items that will be migrated will be created.  Any items not seen in this output will not be migrated onto the target cluster if the migrate command was to be run.  This is a safety check before making modifications on the target cluster.
