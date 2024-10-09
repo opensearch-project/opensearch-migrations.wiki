@@ -105,6 +105,7 @@ Now, create a Glue Job in the AWS Glue Console using the connection you created 
 <summary>
 <b>Example Glue Connection</b>
 </summary>
+
 ![Screenshot](https://github.com/user-attachments/assets/6fc4c0da-45b9-4c09-ba73-1619f59c9dd3)
 </details>
 
