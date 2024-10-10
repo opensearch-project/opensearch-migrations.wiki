@@ -105,7 +105,7 @@ Before starting a migration, consider the scope of the components involved. The 
 3. **Are retention policies in place?**  
    (If so, for how long, and is it on all indices?)  
    *Why it’s important:*  
-   Retention policies could influence the size of the data that needs to be migrated and how backups or archiving strategies are handled.
+   Retention policies could influence the size of the data that needs to be migrated and how backups or archiving strategies are handled. They may also impact the recommended migration solution.
 
 4. **How do you currently handle backup and recovery in your cluster?**  
    *Why it’s important:*  
