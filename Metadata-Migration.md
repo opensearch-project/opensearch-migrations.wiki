@@ -144,6 +144,9 @@ To inspect the file within the console `cat`, `tail` and `grep` commands line to
 tail /shared-logs-output/migration-console-default/*/metadata/*.log
 ```
 
+### OpenSearch running in compatibility mode
+There might be an error about being unable to update an ES 7.10.2 cluster, this can occur when compatibility mode has been enabled on an OpenSearch cluster please disable it to continue, see [Enable compatibility mode](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/rename.html#rename-upgrade) ↗.
+
 ## How the tool works
 
 This tool gathers information from a source cluster, through a snapshot or through HTTP requests against the source cluster.  These snapshots are fully compatible with the backfill process for Reindex-From-Snapshot (RFS) scenarios, [[learn more|Backfill-Execution]].
