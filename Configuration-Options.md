@@ -141,5 +141,36 @@ Performing a live capture migration requires that a Capture Proxy be configured 
 
 ## Troubleshooting
 
+### Restricted Permissions
+When deploying if part of an [AWS Organization](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html) ↗ some permissions / resources might not be allowed.  The full list can be generated from the synthesized cdk output with the awsFeatureUsage script.
+
+```
+/opensearch-migrations/deployment/cdk/opensearch-service-migration/awsFeatureUsage.sh [contextId]
+```
+
+<details>
+<summary><b>Capture and Replay specific configuration options table</b>
+</summary>
+
+```shell
+$ /opensearch-migrations/deployment/cdk/opensearch-service-migration/awsFeatureUsage.sh default
+Synthesizing all stacks...
+Synthesizing stack: networkStack-default
+Synthesizing stack: migrationInfraStack
+Synthesizing stack: reindexFromSnapshotStack
+Synthesizing stack: migration-console
+Finding resource usage from synthesized stacks...
+-----------------------------------
+IAM Policy Actions:
+cloudwatch:GetMetricData
+...
+-----------------------------------
+Resources Types:
+AWS::CDK::Metadata
+...
+```
+</details>
+
+
 ### Network Configuration
 The migration tooling expects the source cluster, target cluster, and migration resources to exist in the same VPC. If this is not the case, manual networking setup outside of this documentation is likely required.
