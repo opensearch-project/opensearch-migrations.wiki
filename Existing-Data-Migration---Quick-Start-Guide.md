@@ -84,7 +84,11 @@ aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-
     },
     "sourceCluster": {
         "endpoint": "<SOURCE CLUSTER ENDPOINT>",
-        "auth": {"type": "none"}
+        "auth": {
+            "type": "basic",
+            "username": "<TARGET CLUSTER USERNAME>",
+            "passwordFromSecretArn": "<TARGET CLUSTER PASSWORD SECRET>"
+        }
     },
     "reindexFromSnapshotExtraArgs": "<RFS PARAMETERS (see below)>",
     "stage": "dev",
