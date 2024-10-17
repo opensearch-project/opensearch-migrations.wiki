@@ -67,7 +67,7 @@ aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-
 ---
 
 ## Step 4 - Configuring and Deploying for RFS Use Case (~20 mins)
-1. Add the target cluster password to AWS Secrets Manager. Copy the secret ARN for deployment.
+1. Add the target cluster password to AWS Secrets Manager as an unstructured string. Be sure to copy the secret ARN for use during deployment.
 2. Modify the `cdk.context.json` file on the bootstrap instance with the following template:
 
 ```json
