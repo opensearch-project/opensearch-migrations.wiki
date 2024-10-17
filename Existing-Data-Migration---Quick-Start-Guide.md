@@ -58,7 +58,7 @@ This document outlines how to deploy the Migration Assistant and execute an exis
 ```bash
 aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-id> --region <aws-region> [--profile <profile-name>]
 ```
-3. Run the following to build:
+3. Once logged in, run the following command from the shell of the bootstrap instance (within the /opensearch-migrations directory):
 ```bash
 ./initBootstrap.sh && cd deployment/cdk/opensearch-service-migration
 ```
