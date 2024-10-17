@@ -23,6 +23,7 @@ Options for the source cluster endpoint, target cluster endpoint, and existing V
     "vpcId": <VPC_ID>,
     "sourceCluster": {
         "endpoint": <SOURCE_CLUSTER_ENDPOINT>,
+        "version": "ES 7.10",
         "auth": {"type": "none"}
     },
     "targetCluster": {
@@ -64,6 +65,7 @@ There are currently no CDK options specific to Metadata migrations, which are pe
     "vpcId": <VPC_ID>,
     "sourceCluster": {
         "endpoint": <SOURCE_CLUSTER_ENDPOINT>,
+        "version": "ES 7.10",
         "auth": {"type": "none"}
     },
     "targetCluster": {
@@ -105,6 +107,7 @@ Performing a Reindex-from-Snapshot backfill migration requires an existing snaps
     "vpcId": <VPC_ID>,
     "sourceCluster": {
         "endpoint": <SOURCE_CLUSTER_ENDPOINT>,
+        "version": "ES 7.10",
         "auth": {"type": "none"}
     },
     "targetCluster": {
