@@ -9,23 +9,29 @@ There are also tools available for migrating cluster configuration, templates, a
 
 ## Migration Paths
 
-| **Source Version**          | **Target Version**               | Status|
-|-----------------------------|----------------------------------|---------|
-| Elasticsearch 6.8           | OpenSearch 1.3                   |Supported|
-| Elasticsearch 6.8           | OpenSearch 2.14                  |Supported|
-| Elasticsearch 7.10.2        | OpenSearch 1.3                   |Supported|
-| Elasticsearch 7.10.2        | OpenSearch 2.14                  |Supported|
-| Elasticsearch 7.17          | OpenSearch 1.3                   |Supported|
-| Elasticsearch 7.17          | OpenSearch 2.14                  |Supported|
-| OpenSearch 1.3              | OpenSearch 2.14                  |Supported|
-| Elasticsearch 8.x           | OpenSearch 2.x                   |[Prioritized](https://github.com/opensearch-project/opensearch-migrations/issues/1071)|
-| Elasticsearch 5.6           | OpenSearch 2.x                   |[Prioritized](https://github.com/opensearch-project/opensearch-migrations/issues/1067)|
-| Elasticsearch 2.3           | OpenSearch 2.x                   |[Prioritized](https://github.com/opensearch-project/opensearch-migrations/issues/1069)|
-| Elasitcsearch 1.5           | OpenSearch 2.x                   |[Prioritized](https://github.com/opensearch-project/opensearch-migrations/issues/1070)|
-| OpenSearch 2.x              | OpenSearch 2.x                   |[Requested](https://github.com/opensearch-project/opensearch-migrations/issues/1038)|
+| **Source Version**          | **Target Version**               |
+|-----------------------------|----------------------------------|
+| Elasticsearch 6.8           | OpenSearch 1.3                   |
+| Elasticsearch 6.8           | OpenSearch 2.14                  |
+| Elasticsearch 7.10.2        | OpenSearch 1.3                   |
+| Elasticsearch 7.10.2        | OpenSearch 2.14                  |
+| Elasticsearch 7.17          | OpenSearch 1.3                   |
+| Elasticsearch 7.17          | OpenSearch 2.14                  |
+| OpenSearch 1.3              | OpenSearch 2.14                  |
 
 > [!NOTE]  
 > We expect minor versions within the specified major versions above (i.e., Elasticsearch 6 and 7 and OpenSearch 1 and 2) to be supported, but the versions above are tested.
+
+## Future Migration Paths
+
+| **Source Version**          | **Target Version**               | **Tracking Issue** |
+|-----------------------------|----------------------------------|--------------------|
+| Elasticsearch 8.x           | OpenSearch 2.x                   |[Requested](https://github.com/opensearch-project/opensearch-migrations/issues/1071)|
+| Elasticsearch 5.6           | OpenSearch 2.x                   |[Requested](https://github.com/opensearch-project/opensearch-migrations/issues/1067)|
+| Elasticsearch 2.3           | OpenSearch 2.x                   |[Requested](https://github.com/opensearch-project/opensearch-migrations/issues/1069)|
+| Elasitcsearch 1.5           | OpenSearch 2.x                   |[Requested](https://github.com/opensearch-project/opensearch-migrations/issues/1070)|
+| OpenSearch 2.x              | OpenSearch 2.x                   |[Requested](https://github.com/opensearch-project/opensearch-migrations/issues/1038)|
+
 
 ### Supported Source and Target Platforms
 * Self-managed (hosted by cloud provider or on-premises)
