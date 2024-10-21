@@ -100,6 +100,8 @@ aws ssm start-session --document-name SSM-dev-BootstrapShell --target <instance-
 }
 ```
 
+The source and target cluster authorization can be configured to have none, `basic` with a username and password, or `sigv4`. There are examples of each available [here](https://github.com/opensearch-project/opensearch-migrations/wiki/Configuration-Options#cluster-authentication-options).
+
 3. Bootstrap the account with the following command:
 ```bash
 cdk bootstrap --c contextId=migration-assistant --require-approval never 
