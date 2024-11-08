@@ -8,6 +8,7 @@
 
 * [AWS Solutions deployment](https://aws.amazon.com/solutions/implementations/migration-assistant-for-amazon-opensearch-service/) ↗
 * [[Configuration Options|Configuration-Options]]
+   - A. [[Existing S3 Snapshot Repo Configuration]]
 * [[IAM and Security Groups for existing clusters|IAM-and-Security-Groups-for-Existing-Clusters]]
 
 ### Accessing Migration Console
