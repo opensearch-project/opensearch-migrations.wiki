@@ -73,13 +73,39 @@ To speed up the transfer, you can scale the number of workers. It may take a few
 console backfill scale 5
 ```
 
+### Pausing the migration
+
+If you need to pause the migration, you do so using the command:
+
+```
+console backfill pause
+```
+
+This will spin down any and all existing workers while leaving the backfill operation in a state it can be restarted.  When it's time to restart the migration, you can run `console backfill start` or just scale up the worker count to your desired number with `console backfill scale <worker_count>`.
+
 ### Stopping the migration
-Backfill requires manually stopping the fleet.  Once all the data has been migrated using by checking the status.  You can spin down the fleet and all its workers with the command:
+
+Backfill requires manually stopping the migration.  Stopping the migration spins down any and all workers and cleans up all metadata used to track and coordinate the migration.  Once the status checks report your data has been complete migrated, you can stop the migration with the command:
 
 ```shell
 console backfill stop
 ```
 
+<details>
+<summary>
+<b>Example stop output</b>
+</summary>
+
+```
+Backfill stopped successfully.
+Service migration-aws-integ-reindex-from-snapshot set to 0 desired count. Currently 0 running and 5 pending.
+Archiving the working state of the backfill operation...
+RFS Workers are still running, waiting for them to complete...
+Backfill working state archived to: /shared-logs-output/migration-console-default/backfill_working_state/working_state_backup_20241115174822.json
+```
+</details>
+
+You cannot restart a stopped migration.  If you want to pause a migration, use `console backfill pause` instead.
 
 ## Troubleshooting
 
