@@ -2,7 +2,13 @@
 After the [[Metadata Migration]] has been completed; begin the backfill of documents from the snapshot of the source cluster.
 
 ## Document Migration
-Once started a fleet of workers will spin up to read the snapshot and reindex documents on the target cluster. This fleet of workers can be scaled to increased the speed that documents are reindexed onto target cluster.
+Once started, a fleet of workers will spin up to read the snapshot and reindex documents on the target cluster. This fleet of workers can be scaled to increased the speed that documents are reindexed onto the target cluster.
+
+### CloudWatch Metrics & Dashboard
+
+The Migration Assistant creates a CloudWatch Dashboard you can use to visualize the health and performance of the backfill process.  It brings together the metrics for the backfill workers and, for those migrating to Amazon OpenSearch Service, the target cluster.
+
+You can find the Backfill dashboard in the AWS Console for CloudWatch Dashboards, in the region you have deployed the Migration Assistant.  The metric graphs for your target cluster will be blank until you select the OpenSearch Domain you're migrating to from the drop-down menu at the top of the Dashboard.
 
 ### Check the starting state of the clusters
 
