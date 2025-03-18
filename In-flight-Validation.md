@@ -123,7 +123,9 @@ console tuples show --in /shared-logs-output/traffic-replayer-default/d3a4b31e1a
 ```
 </details>
 
-## Metrics
+## CloudWatch Metrics & Dashboard
+
+The Migration Assistant creates a CloudWatch Dashboard specifically for visualizing the capture and replay process. This dashboard provides insights into the performance and health of the capture proxy and replayer components, including metrics such as data loss percentage, active connections, and replay speed multiplier. You can find the Capture and Replay dashboard in the AWS Console for CloudWatch Dashboards, in the region where you have deployed the Migration Assistant.
 
 The Replayer emits various OpenTelemetry metrics to CloudWatch, and traces are sent through AWS X-Ray. Here are some useful metrics that help evaluate cluster performance:
 
