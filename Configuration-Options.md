@@ -1,4 +1,6 @@
 <!-- Document: Topic -->
+**Note**: See the official documentation for these configuration options on the [documentation website](https://docs.opensearch.org/docs/latest/migration-assistant/deploying-migration-assistant/configuration-options/)
+
 This page outlines the configuration options for three key migrations:
 1. **Metadata Migration**
 2. **Backfill Migration with Reindex-from-Snapshot (RFS)**
