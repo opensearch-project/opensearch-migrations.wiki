@@ -1,6 +1,10 @@
 <!-- Document: Home -->
 # Migration Assistant for OpenSearch
 
+> [!WARNING]  
+> This wiki is being replaced. Please refer to [OpenSearch](https://docs.opensearch.org/docs/latest/migration-assistant/) for the latest documentation. 
+
+
 This overview outlines the process for successfully performing an end-to-end, zero-downtime migration. The solution offered in this repository caters to several specific scenarios:
 
 1. **Metadata Migration** - Migrating cluster metadata, such as index settings, aliases, and templates.
