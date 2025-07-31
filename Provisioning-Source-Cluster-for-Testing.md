@@ -1,7 +1,8 @@
 <!-- Document: Topic -->
 This guide walks you through the steps to provision an Elasticsearch cluster on EC2 using AWS CDK. The CDK that provisions this cluster can be found on the `migration-es` branch of the `opensearch-cluster-cdk` GitHub [forked repository](https://github.com/lewijacn/opensearch-cluster-cdk/tree/migration-es).
 
-TODO ^ lewijacn seems like it should be updated?
+Alternatively, the [opensearch-project/opensearch-cluster-cdk](https://github.com/opensearch-project/opensearch-cluster-cdk) repo can be used to provision an OpenSearch cluster on EC2 using AWS CDK with its own set of instructions, in which case the following instructions on this page should not be followed.
+
 
 ## 1. Clone the Repository for Source Cluster CDK
 
@@ -87,5 +88,3 @@ cdk destroy "*" --c contextId=source-single-node-ec2 --c contextFile=cdk.context
 ```
 
 For a full list of options, refer to the CDK options in the [repository documentation](https://github.com/lewijacn/opensearch-cluster-cdk/tree/migration-es?tab=readme-ov-file#required-context-parameters).
-
-^ TODO: Are we advertising a fork? Seems like this should be fixed up
