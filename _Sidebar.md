@@ -1,7 +1,7 @@
 <!-- Document: Meta -->
 ### Migration Assistant 3.x
 
-* [[Home]]
+* [[Migration Assistant for OpenSearch|Home]]
 * [[Architecture]]
 * [[Migration Paths]]
 
