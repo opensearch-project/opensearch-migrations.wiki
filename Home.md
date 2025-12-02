@@ -1,55 +1,100 @@
-<!-- Document: Home -->
+<!-- Document: Guide -->
 # Migration Assistant for OpenSearch
 
-> [!WARNING]  
-> This wiki is being replaced. Please refer to [the official OpenSearch documentation](https://docs.opensearch.org/docs/latest/migration-assistant/) for the latest documentation. 
+Migration Assistant is a tool for migrating data from Elasticsearch and OpenSearch clusters to OpenSearch. It provides a Kubernetes-native, workflow-driven approach to orchestrate migrations using declarative YAML configuration.
 
+## Key capabilities
 
-This overview outlines the process for successfully performing an end-to-end, zero-downtime migration. The solution offered in this repository caters to several specific scenarios:
+Migration Assistant supports the following migration capabilities:
 
-1. **Metadata Migration** - Migrating cluster metadata, such as index settings, aliases, and templates.
-2. **Backfill Migration** - Migrating existing or historical data from a source to a target cluster.
-3. **Live Traffic Migration** - Replicating live ongoing traffic from source to target cluster.
-4. **Comparative Tooling** - Comparing the performance and behaviors of an existing cluster with a prospective new one.
+| Capability | Description |
+|------------|-------------|
+| **Metadata migration** | Migrate index templates, component templates, index settings, and aliases |
+| **Document backfill** | Migrate existing documents using snapshot-based reindexing (RFS) |
+| **Version compatibility** | Support for Elasticsearch 6.x/7.x and OpenSearch 1.x/2.x sources |
 
-In this guide, we focus on scenarios 1-3, guiding you through a backfill from a source cluster while concurrently handling live production traffic, which will be captured and replayed to a target cluster. 
+## Architecture overview
 
-It's crucial to note that migration strategies are not universally applicable. This guide provides a detailed methodology, based on certain assumptions detailed throughout, emphasizing the importance of robust engineering practices to ensure a successful migration.
+Migration Assistant runs on Kubernetes and uses Argo Workflows for orchestration:
 
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Kubernetes Cluster                        │
+│  ┌─────────────────┐    ┌─────────────────────────────────┐ │
+│  │ Migration       │    │ Argo Workflows                  │ │
+│  │ Console         │───▶│ - Workflow orchestration        │ │
+│  │ (Workflow CLI)  │    │ - Parallel execution            │ │
+│  └─────────────────┘    │ - Retry handling                │ │
+│                         └─────────────────────────────────┘ │
+│                                      │                       │
+│                                      ▼                       │
+│  ┌─────────────────────────────────────────────────────────┐│
+│  │ Migration Execution                                      ││
+│  │ - Snapshot creation and registration                     ││
+│  │ - Metadata migration                                     ││
+│  │ - Document loading (RFS)                                 ││
+│  └─────────────────────────────────────────────────────────┘│
+└─────────────────────────────────────────────────────────────┘
+         │                                    │
+         ▼                                    ▼
+┌─────────────────┐                ┌─────────────────┐
+│ Source Cluster  │                │ Target Cluster  │
+│ (ES/OpenSearch) │                │ (OpenSearch)    │
+└─────────────────┘                └─────────────────┘
+```
 
-## Key Components of the Solution
+### Core components
 
-### Elasticsearch/OpenSearch Source
-Your source cluster in this solution operates on Elasticsearch or OpenSearch, hosted on EC2 instances or similar computing environments. A proxy is set up to interact with this source cluster, either positioned in front of or directly on the coordinating nodes of the cluster.
+- **Migration Console**: Command-line interface for configuring and managing migrations
+- **Workflow CLI**: Declarative tool for defining migrations in YAML and submitting them as workflows
+- **Argo Workflows**: Kubernetes-native workflow engine that orchestrates migration tasks
+- **RFS (Reindex-from-Snapshot)**: High-performance document migration using Lucene segment files
 
-### Migration Management Console
-A console that provides a migration-specific CLI and offers a variety of tools to streamline the migration process.  Everything necessary for completing a migration, other than cleaning up the migration resources, can be done via this Console.
+## Getting started
 
-### Traffic Capture Proxy
-This component is designed for HTTP RESTful traffic, playing a dual role. It not only forwards traffic to the source cluster but also splits and channels this traffic to a stream-processing service for later playback.
+### 1. Understand the architecture
 
-### Traffic Replayer
-Acting as a traffic simulation tool, the Traffic Replayer replays recorded request traffic to a target cluster, mirroring source traffic patterns. It links original requests and their responses to those directed at the target cluster, facilitating comparative analysis.
+Review the [[Architecture]] page to understand the end-to-end migration process and components.
 
-### Metadata Migration Tool
-A tool integrated into the Migration CLI that can also be used independently to migrate cluster metadata, including index mappings, index configuration settings, templates, component templates, and aliases.
+### 2. Check compatibility
 
-### Reindex-from-Snapshot
-Reindexing data from an existing snapshot on Elastic Container Service (ECS) workers that coordinate the migration of documents from an existing snapshot, reindexing the documents in parallel to a target cluster.
+Review the [[Migration Paths]] page to verify your source and target versions are supported.
 
-### Target Cluster
-The destination cluster for migration or comparison in an A/B test.
+### 3. Deploy Migration Assistant
 
-### Architecture Overview
-This architecture is based on the use of AWS cloud infrastructure, but most tools are designed to be cloud-independent. A local containerized version of this solution is also available.
+Choose your deployment option:
+- [[Deploying to Kubernetes]] - Generic Kubernetes deployment
+- [[Deploying to EKS]] - AWS EKS-specific deployment with IAM integration
 
-The design deployed in AWS is as follows: 
+### 4. Learn the Workflow CLI
 
-<img width="1117" alt="image" src="https://github.com/user-attachments/assets/c5cc5e4a-6239-4687-bee8-a6beab497c04">
+Understand how to configure and run migrations:
+- [[Workflow CLI Overview]] - Concepts and architecture
+- [[Workflow CLI Getting Started]] - Step-by-step tutorial
 
-1. Client traffic is directed to the existing cluster.
-2. An ALB with Capture Proxies relaying traffic to source while replicating to Amazon MSK.
-3. With continuous traffic capture in place, a Reindex-from-Snapshot (RFS) is initiated by the user via Migration Console.
-4. Once Reindex-from-Snapshot is complete, traffic captured is replayed from MSK by Traffic Replayer.
-5. Performance and behavior of traffic sent to source and target clusters are compared by reviewing logs and metrics.
-6. After confirming the target cluster’s functionality meets expectations the use redirects clients to new target.
+### 5. Run your migration
+
+Execute your migration workflow:
+- [[Backfill Workflow]] - Document and metadata migration
+
+## What's included
+
+Migration Assistant 3.x focuses on snapshot-based migrations:
+
+| Feature | Included |
+|---------|----------|
+| Index templates | ✓ |
+| Component templates | ✓ |
+| Index settings | ✓ |
+| Index mappings | ✓ |
+| Aliases | ✓ |
+| Documents | ✓ |
+| ISM policies | ✗ |
+| Security configuration | ✗ |
+| Kibana/Dashboards objects | ✗ |
+
+## Getting help
+
+- [[Troubleshooting]] - Common issues and solutions
+- [GitHub Issues](https://github.com/opensearch-project/opensearch-migrations/issues) - Report bugs or request features
+- [OpenSearch Forum](https://forum.opensearch.org/) - Community discussions

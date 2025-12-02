@@ -1,1 +1,0 @@
-This page has been replaced here: https://opensearch.org/docs/latest/migration-assistant/deploying-migration-assistant/configuration-options/#bring-your-own-snapshot-options
