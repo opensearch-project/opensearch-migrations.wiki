@@ -15,33 +15,11 @@ Migration Assistant supports the following migration capabilities:
 
 ## Architecture overview
 
-Migration Assistant runs on Kubernetes and uses Argo Workflows for orchestration:
+Migration Assistant runs on Kubernetes and uses Argo Workflows for orchestration. The diagram below shows the architecture on AWS EKS, but Migration Assistant works equivalently on any Kubernetes distribution including GKE, AKS, OpenShift, and self-managed Kubernetes clusters.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Kubernetes Cluster                        │
-│  ┌─────────────────┐    ┌─────────────────────────────────┐ │
-│  │ Migration       │    │ Argo Workflows                  │ │
-│  │ Console         │───▶│ - Workflow orchestration        │ │
-│  │ (Workflow CLI)  │    │ - Parallel execution            │ │
-│  └─────────────────┘    │ - Retry handling                │ │
-│                         └─────────────────────────────────┘ │
-│                                      │                       │
-│                                      ▼                       │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │ Migration Execution                                      ││
-│  │ - Snapshot creation and registration                     ││
-│  │ - Metadata migration                                     ││
-│  │ - Document loading (RFS)                                 ││
-│  └─────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────┘
-         │                                    │
-         ▼                                    ▼
-┌─────────────────┐                ┌─────────────────┐
-│ Source Cluster  │                │ Target Cluster  │
-│ (ES/OpenSearch) │                │ (OpenSearch)    │
-└─────────────────┘                └─────────────────┘
-```
+![Migration Assistant Architecture](diagrams/eks-architecture.svg)
+
+For a detailed walkthrough of the migration process, see the [[Architecture]] page.
 
 ### Core components
 
