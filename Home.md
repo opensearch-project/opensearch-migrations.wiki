@@ -23,8 +23,8 @@ For a detailed walkthrough of the migration process, see the [[Architecture]] pa
 
 ### Core components
 
-- **Migration Console**: Command-line interface for configuring and managing migrations
-- **Workflow CLI**: Declarative tool for defining migrations in YAML and submitting them as workflows
+- **Migration Console**: A Kubernetes pod that provides the interface for configuring, submitting, and monitoring migrations. You connect to this pod to run migration commands.
+- **Workflow CLI**: A command-line tool available within the Migration Console pod for defining migrations in YAML and submitting them as workflows
 - **Argo Workflows**: Kubernetes-native workflow engine that orchestrates migration tasks
 - **RFS (Reindex-from-Snapshot)**: High-performance document migration using Lucene segment files
 

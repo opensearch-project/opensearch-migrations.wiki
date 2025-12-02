@@ -12,12 +12,20 @@ Before starting, ensure:
 - Source and target clusters are accessible
 - You've reviewed the [[Workflow CLI Overview]]
 
-## Step 1: Access the migration console
+## Step 1: Access the Migration Console
 
-Connect to the migration console pod:
+The Migration Console is a Kubernetes pod where you run the Workflow CLI. First, ensure kubectl is configured for your cluster.
+
+**For EKS deployments**, configure kubectl:
 
 ```bash
-kubectl exec -it migration-console-0 -n migration-assistant -- bash
+aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>-<REGION>
+```
+
+**Connect to the Migration Console pod:**
+
+```bash
+kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
 Verify the `workflow` command is available:

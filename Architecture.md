@@ -77,10 +77,12 @@ Once validation is complete, client traffic is redirected from the source to the
 
 ### Migration Console
 
-The Migration Console is a pod running in the Kubernetes cluster that provides:
-- **Workflow CLI**: Command-line interface for configuring and managing migrations
-- **Configuration management**: Store and edit migration configurations
-- **Workflow submission**: Submit configurations to Argo Workflows
+The Migration Console is a Kubernetes pod that serves as the primary interface for interacting with Migration Assistant. You connect to this pod (via `kubectl exec`) to run migration commands. The Migration Console provides:
+
+- **Workflow CLI**: A command-line tool for configuring, submitting, and monitoring migrations
+- **Configuration management**: Store and edit migration configurations in YAML
+- **Workflow submission**: Submit configurations to Argo Workflows for execution
+- **Monitoring**: Check workflow status and progress
 
 ### Argo Workflows
 

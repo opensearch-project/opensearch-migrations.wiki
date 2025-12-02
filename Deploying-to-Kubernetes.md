@@ -1,7 +1,11 @@
 <!-- Document: Guide -->
 # Deploying to Kubernetes
 
-This guide covers deploying Migration Assistant to a generic Kubernetes cluster. For AWS EKS-specific deployment with IAM integration, see [[Deploying to EKS]].
+This guide covers deploying Migration Assistant to a generic Kubernetes cluster. For AWS EKS-specific deployment (recommended), see [[Deploying to EKS]].
+
+## Overview
+
+Migration Assistant can be deployed to any Kubernetes cluster that meets the requirements. The EKS deployment path is the most documented and tested option. For other Kubernetes distributions, the general approach is similar but may require adjustments for your specific environment.
 
 ## Prerequisites
 
@@ -9,142 +13,37 @@ Before deploying Migration Assistant, ensure you have:
 
 - **Kubernetes cluster**: Version 1.24 or later
 - **kubectl**: Configured to access your cluster
-- **Helm**: Version 3.x installed
-- **Storage**: A storage class that supports ReadWriteOnce persistent volumes
 - **Network access**: Connectivity from the cluster to both source and target OpenSearch/Elasticsearch clusters
+- **Storage**: Persistent volume support for state management
+- **S3-compatible storage**: For snapshot storage (or alternative snapshot repository)
 
-### Cluster requirements
+## General deployment approach
 
-| Resource | Minimum | Recommended |
-|----------|---------|-------------|
-| Nodes | 2 | 3+ |
-| CPU per node | 4 cores | 8 cores |
-| Memory per node | 8 GB | 16 GB |
-| Storage | 100 GB | 500 GB+ |
+Migration Assistant deployment involves:
 
-## Installation
+1. **Infrastructure setup**: Kubernetes cluster with appropriate networking
+2. **Component installation**: Migration Console, Argo Workflows, and supporting services
+3. **Configuration**: Cluster connectivity and authentication settings
 
-### Step 1: Add the Helm repository
+For detailed installation steps, refer to the [opensearch-migrations repository](https://github.com/opensearch-project/opensearch-migrations) deployment documentation.
 
-```bash
-helm repo add opensearch-migrations https://opensearch-project.github.io/opensearch-migrations/charts
-helm repo update
-```
+## Accessing the Migration Console
 
-### Step 2: Create a namespace
+The Migration Console is a Kubernetes pod that serves as the primary interface for interacting with Migration Assistant. You connect to this pod to run the Workflow CLI and manage your migrations.
+
+### Connect to the Migration Console pod
 
 ```bash
-kubectl create namespace migration-assistant
+kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
-### Step 3: Configure values
-
-Create a `values.yaml` file with your configuration:
-
-```yaml
-# values.yaml
-global:
-  # Namespace for all resources
-  namespace: migration-assistant
-
-# Migration console configuration
-migrationConsole:
-  enabled: true
-  replicas: 1
-  resources:
-    requests:
-      cpu: "500m"
-      memory: "512Mi"
-    limits:
-      cpu: "2"
-      memory: "2Gi"
-
-# Argo Workflows configuration
-argoWorkflows:
-  enabled: true
-  controller:
-    replicas: 1
-  server:
-    replicas: 1
-
-# etcd for state management
-etcd:
-  enabled: true
-  replicas: 1
-  persistence:
-    enabled: true
-    size: 10Gi
-
-# Snapshot storage configuration
-snapshotStorage:
-  # For S3-compatible storage
-  type: s3
-  s3:
-    bucket: "your-snapshot-bucket"
-    region: "us-east-1"
-    # For non-AWS S3-compatible storage
-    endpoint: ""
-    accessKey: ""
-    secretKey: ""
-  
-  # For local/NFS storage
-  # type: pvc
-  # pvc:
-  #   storageClass: "standard"
-  #   size: "500Gi"
-```
-
-### Step 4: Install Migration Assistant
-
-```bash
-helm install migration-assistant opensearch-migrations/migration-assistant \
-  --namespace migration-assistant \
-  --values values.yaml
-```
-
-### Step 5: Verify the deployment
-
-Check that all pods are running:
-
-```bash
-kubectl get pods -n migration-assistant
-```
-
-Expected output:
-
-```
-NAME                                    READY   STATUS    RESTARTS   AGE
-migration-console-0                     1/1     Running   0          2m
-argo-workflows-controller-xxx           1/1     Running   0          2m
-argo-workflows-server-xxx               1/1     Running   0          2m
-etcd-0                                  1/1     Running   0          2m
-```
-
-## Accessing the migration console
-
-### Option 1: kubectl exec
-
-Connect directly to the migration console pod:
-
-```bash
-kubectl exec -it migration-console-0 -n migration-assistant -- bash
-```
-
-Verify the Workflow CLI is available:
+Once connected, verify the Workflow CLI is available:
 
 ```bash
 workflow --help
 ```
 
-### Option 2: Port forwarding
-
-Forward the migration console port to your local machine:
-
-```bash
-kubectl port-forward svc/migration-console -n migration-assistant 8080:8080
-```
-
-Then access via your local terminal or browser.
+You'll run all migration commands (configure, submit, status, etc.) from within this pod.
 
 ## Configuration options
 
@@ -178,7 +77,7 @@ sourceClusters:
 
 ### TLS/SSL configuration
 
-For clusters with custom certificates:
+For clusters with custom certificates or self-signed certificates:
 
 ```yaml
 sourceClusters:
@@ -193,99 +92,26 @@ sourceClusters:
     insecure: true
 ```
 
-For custom CA certificates, mount them as a secret:
+## Network requirements
 
-```bash
-kubectl create secret generic source-ca-cert \
-  --from-file=ca.crt=/path/to/ca.crt \
-  -n migration-assistant
-```
+Ensure the following network connectivity:
 
-Then reference in your values.yaml:
-
-```yaml
-migrationConsole:
-  extraVolumes:
-    - name: source-ca
-      secret:
-        secretName: source-ca-cert
-  extraVolumeMounts:
-    - name: source-ca
-      mountPath: /etc/ssl/certs/source-ca.crt
-      subPath: ca.crt
-```
-
-### Snapshot storage options
-
-#### S3-compatible storage
-
-```yaml
-snapshotStorage:
-  type: s3
-  s3:
-    bucket: "migration-snapshots"
-    region: "us-east-1"
-    # For MinIO or other S3-compatible storage
-    endpoint: "http://minio:9000"
-    accessKey: "minioadmin"
-    secretKey: "minioadmin"
-```
-
-#### Persistent volume storage
-
-```yaml
-snapshotStorage:
-  type: pvc
-  pvc:
-    storageClass: "standard"
-    size: "500Gi"
-    accessMode: ReadWriteOnce
-```
-
-## Upgrading
-
-To upgrade Migration Assistant to a new version:
-
-```bash
-helm repo update
-helm upgrade migration-assistant opensearch-migrations/migration-assistant \
-  --namespace migration-assistant \
-  --values values.yaml
-```
-
-## Uninstalling
-
-To remove Migration Assistant:
-
-```bash
-helm uninstall migration-assistant -n migration-assistant
-kubectl delete namespace migration-assistant
-```
-
-**Note**: This will delete all migration state and configurations. Ensure you have completed or backed up any in-progress migrations.
+| From | To | Port | Purpose |
+|------|-----|------|---------|
+| Migration Console | Source cluster | 9200/443 | Source cluster access |
+| Migration Console | Target cluster | 9200/443 | Target cluster access |
+| Migration Console | Snapshot storage | 443 | S3/snapshot repository |
+| Workflow pods | Source cluster | 9200/443 | Migration operations |
+| Workflow pods | Target cluster | 9200/443 | Migration operations |
 
 ## Troubleshooting deployment
-
-### Pods not starting
-
-Check pod events:
-
-```bash
-kubectl describe pod <pod-name> -n migration-assistant
-```
-
-Common issues:
-- **Insufficient resources**: Increase node capacity or reduce resource requests
-- **Storage class not found**: Verify your storage class exists
-- **Image pull errors**: Check network connectivity and image registry access
 
 ### Cannot connect to clusters
 
 Verify network connectivity from the migration console:
 
 ```bash
-kubectl exec -it migration-console-0 -n migration-assistant -- \
-  curl -k https://source-cluster:9200
+kubectl exec -it migration-console-0 -n ma -- curl -k https://source-cluster:9200
 ```
 
 Common issues:
@@ -293,18 +119,18 @@ Common issues:
 - **DNS resolution**: Verify cluster hostnames resolve correctly
 - **Firewall rules**: Check that ports 9200/443 are accessible
 
-### Argo Workflows not running
+### Pods not starting
 
-Check Argo controller logs:
+Check pod events:
 
 ```bash
-kubectl logs -l app=argo-workflows-controller -n migration-assistant
+kubectl describe pod <pod-name> -n ma
 ```
 
-Verify workflow templates are installed:
+Check pod logs:
 
 ```bash
-kubectl get workflowtemplates -n migration-assistant
+kubectl logs <pod-name> -n ma
 ```
 
 ## Next steps

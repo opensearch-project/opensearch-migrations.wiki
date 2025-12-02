@@ -5,14 +5,28 @@ The Workflow CLI provides a declarative, workflow-driven approach to managing Op
 
 ## What is the Workflow CLI
 
-The Workflow CLI is a command-line tool available in the migration console that lets you:
+The Workflow CLI is a command-line tool that you run from within the Migration Console pod. It lets you:
 
 - **Configure** migrations using declarative YAML
 - **Submit** migrations as Argo Workflows
 - **Monitor** workflow execution and progress
 - **Manage** workflow lifecycle (approve, stop, retry)
 
-The CLI abstracts the complexity of Kubernetes and Argo Workflows, providing a simple interface for migration tasks.
+To use the Workflow CLI, first connect to the Migration Console pod:
+
+**For EKS deployments**, configure kubectl:
+
+```bash
+aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>-<REGION>
+```
+
+**Connect to the Migration Console pod:**
+
+```bash
+kubectl exec -it migration-console-0 -n ma -- /bin/bash
+```
+
+Then run `workflow` commands from within the pod. The CLI abstracts the complexity of Kubernetes and Argo Workflows, providing a simple interface for migration tasks.
 
 ## Key concepts
 
