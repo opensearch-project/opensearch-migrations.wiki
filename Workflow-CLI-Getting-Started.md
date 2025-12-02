@@ -28,69 +28,19 @@ aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>
 kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
-Verify the `workflow` command is available:
-
-```bash
-workflow --help
-```
-
-## Step 2: View a sample configuration
-
-Before creating your configuration, review a sample:
-
-```bash
-workflow configure sample
-```
-
-This displays a template showing all available options:
-
-```yaml
-sourceClusters:
-  <CLUSTER_NAME>:
-    endpoint: https://your-source-cluster:9200
-    version: "7.10.2"
-    authConfig:
-      basic:
-        username: admin
-        password: password
-
-targetClusters:
-  <CLUSTER_NAME>:
-    endpoint: https://your-target-cluster:9200
-    version: "2.11.0"
-    authConfig:
-      basic:
-        username: admin
-        password: password
-
-migrations:
-  - sourceCluster: <SOURCE_NAME>
-    targetCluster: <TARGET_NAME>
-    snapshotMigrations:
-      - indices: ["index-pattern-*"]
-        metadataMigration:
-          enabled: true
-        documentBackfill:
-          enabled: true
-```
-
-## Step 3: Load the sample as a starting point
-
-Load the sample configuration:
-
-```bash
-workflow configure sample --load
-```
-
-You should see:
+You should see a welcome message similar to:
 
 ```
-Sample configuration loaded successfully
-Use 'workflow configure view' to see it
-Use 'workflow configure edit' to modify it
+Welcome to the Migration Assistant Console
+
+To get started, run:
+  console --help
+
+For workflow commands, run:
+  workflow --help
 ```
 
-## Step 4: Edit the configuration
+## Step 2: Edit the configuration
 
 Customize the configuration for your clusters:
 
@@ -142,22 +92,17 @@ migrations:
 
 Save and exit (in vi: `Esc`, then `:wq`, then `Enter`).
 
-## Step 5: Verify your configuration
+## Step 3: Verify cluster connectivity
 
-Check that your configuration was saved:
+Before submitting the workflow, verify that the source and target clusters are reachable:
 
 ```bash
-workflow configure view
+console clusters connection-check
 ```
 
-Review the output to ensure:
+You should see successful connection status for both clusters. If there are connectivity issues, check your cluster endpoints and credentials in the configuration.
 
-- Cluster endpoints are correct
-- Credentials are accurate
-- Index patterns match what you want to migrate
-- Cluster names are referenced correctly
-
-## Step 6: Submit the workflow
+## Step 4: Submit the workflow
 
 Submit your migration workflow:
 
@@ -177,20 +122,14 @@ Workflow submitted successfully
   Namespace: migration-assistant
 ```
 
-**Important:** Note the workflow name (`migration-xwz9r` in this example) for monitoring.
+**Important:** Note the workflow name for monitoring.
 
-## Step 7: Monitor workflow progress
+## Step 5: Monitor workflow progress
 
 Check the status of your workflow:
 
 ```bash
 workflow status
-```
-
-For detailed status of your specific workflow:
-
-```bash
-workflow status migration-xwz9r
 ```
 
 You'll see a tree view showing progress:
@@ -220,20 +159,20 @@ You'll see a tree view showing progress:
 | `✗` | Step failed |
 | `⟳` | Step waiting for approval |
 
-## Step 8: Wait for completion
+## Step 6: Wait for completion
 
 The workflow runs asynchronously. You can monitor it in several ways:
 
 **Option A: Check manually**
 
 ```bash
-workflow status migration-xwz9r
+workflow status
 ```
 
 **Option B: Auto-refresh with watch**
 
 ```bash
-watch -n 10 workflow status migration-xwz9r
+watch -n 10 workflow status
 ```
 
 (Refreshes every 10 seconds. Press `Ctrl+C` to exit.)
@@ -244,7 +183,7 @@ watch -n 10 workflow status migration-xwz9r
 workflow submit --wait --timeout 3600
 ```
 
-## Step 9: Handle approvals (if required)
+## Step 7: Handle approvals (if required)
 
 If the workflow requires manual approval, you'll see:
 
@@ -255,16 +194,16 @@ If the workflow requires manual approval, you'll see:
 Approve to continue:
 
 ```bash
-workflow approve migration-xwz9r
+workflow approve <workflow-name>
 ```
 
 Then check status again:
 
 ```bash
-workflow status migration-xwz9r
+workflow status
 ```
 
-## Step 10: Verify success
+## Step 8: Verify success
 
 When complete, you'll see:
 

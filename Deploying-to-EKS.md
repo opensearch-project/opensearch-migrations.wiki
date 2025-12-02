@@ -57,6 +57,7 @@ Download and run the bootstrap script to install Migration Assistant into EKS:
 **Standard installation (using public images):**
 
 ```bash
+rm -f aws-bootstrap.sh && rm -rf opensearch-migrations
 curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project/opensearch-migrations/main/deployment/k8s/aws/aws-bootstrap.sh && chmod +x aws-bootstrap.sh
 ./aws-bootstrap.sh
 ```
@@ -64,6 +65,7 @@ curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project
 **Build images from source (optional):**
 
 ```bash
+rm -f aws-bootstrap.sh && rm -rf opensearch-migrations
 curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project/opensearch-migrations/main/deployment/k8s/aws/aws-bootstrap.sh && chmod +x aws-bootstrap.sh
 ./aws-bootstrap.sh --build-images true --org-name opensearch-project --branch main
 ```
@@ -243,10 +245,11 @@ kubectl get pods -n ma
 kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
-Once connected, verify the Workflow CLI is available:
+Once connected, you should see the following prompt:
 
-```bash
-workflow --help
+```
+Welcome to the Migration Assistant Console
+(22:30:20) migration-console (~) ->
 ```
 
 You'll run all migration commands (configure, submit, status, etc.) from within this pod.

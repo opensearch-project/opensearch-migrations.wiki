@@ -9,17 +9,16 @@ Migration Assistant supports migrations from the following source platforms to O
 
 | Source Platform | Source Versions | Target Versions |
 |-----------------|-----------------|-----------------|
-| Elasticsearch | 6.8.x | OpenSearch 1.x, 2.x |
-| Elasticsearch | 7.10.x | OpenSearch 1.x, 2.x |
-| Elasticsearch | 7.17.x | OpenSearch 1.x, 2.x |
-| OpenSearch | 1.x | OpenSearch 2.x |
-| OpenSearch | 2.x | OpenSearch 2.x |
+| Elasticsearch | 1.x - 8.x | OpenSearch 1.x, 2.x, 3.x |
+| OpenSearch | 1.x | OpenSearch 1.x, 2.x, 3.x |
+| OpenSearch | 2.x | OpenSearch 2.x, 3.x |
 
 ### Version notes
 
-- **Elasticsearch 6.x**: Requires additional compatibility handling for some index settings
-- **Elasticsearch 7.10.x**: Most compatible path due to shared codebase with OpenSearch 1.0
-- **Elasticsearch 7.17.x**: May require handling of features introduced after the fork
+- **Elasticsearch 1.x - 5.x**: Legacy versions may require additional compatibility handling
+- **Elasticsearch 6.x**: Requires handling for multiple mapping types per index
+- **Elasticsearch 7.x**: Most compatible path due to shared codebase with OpenSearch 1.0
+- **Elasticsearch 8.x**: Supported with compatibility handling for post-fork features
 - **OpenSearch to OpenSearch**: Useful for cluster consolidation or major version upgrades
 
 ## Supported platforms
@@ -31,7 +30,7 @@ Migration Assistant supports the following deployment platforms:
 | Self-managed (on-premises) | ✓ | ✓ |
 | Amazon OpenSearch Service | ✓ | ✓ |
 | Amazon OpenSearch Serverless | ✗ | ✗ |
-| Elastic Cloud | ✓ | N/A |
+| Elastic Cloud | ✓ | ✓ |
 | AWS EC2 | ✓ | ✓ |
 
 ## Component support
@@ -45,7 +44,7 @@ The following components are fully supported for migration:
 | **Documents** | All documents in selected indexes |
 | **Index settings** | Shard count, replica count, refresh interval, and other index-level settings |
 | **Index mappings** | Field mappings, dynamic templates, and mapping parameters |
-| **Index templates** | Legacy index templates (Elasticsearch 6.x/7.x style) |
+| **Index templates** | Legacy index templates |
 | **Component templates** | Reusable template components (Elasticsearch 7.8+/OpenSearch) |
 | **Index template (composable)** | Composable index templates that reference component templates |
 | **Aliases** | Index aliases and their configurations |
@@ -56,6 +55,7 @@ The following components are **not** migrated automatically:
 
 | Component | Reason | Workaround |
 |-----------|--------|------------|
+| **Data Streams** | Not currently supported | Manually recreate data streams on target |
 | **ISM policies** | OpenSearch-specific feature with different syntax | Manually recreate policies on target |
 | **Security configuration** | Cluster-specific, security-sensitive | Configure security separately on target |
 | **Kibana/Dashboards saved objects** | Separate application data | Export/import using Dashboards UI |
@@ -63,70 +63,15 @@ The following components are **not** migrated automatically:
 | **Snapshot repositories** | Cluster-specific configuration | Configure separately on target |
 | **Cluster settings** | Cluster-specific tuning | Configure separately on target |
 | **ILM policies** | Elasticsearch-specific, replaced by ISM | Create equivalent ISM policies |
-
-## Breaking changes by version
-
-When migrating between major versions, be aware of these breaking changes:
-
-### Elasticsearch 6.x to OpenSearch
-
-- **Multiple mapping types**: Elasticsearch 6.x supports multiple types per index; OpenSearch does not
-- **`_all` field**: Deprecated and disabled by default
-- **String field type**: Use `text` or `keyword` instead
-
-### Elasticsearch 7.x to OpenSearch
-
-- **Document types**: The `_type` field is removed; all documents use `_doc`
-- **Mapping parameters**: Some parameters like `index: not_analyzed` are removed
-- **Field data on text fields**: Must be explicitly enabled
-
-### OpenSearch 1.x to OpenSearch 2.x
-
-- **Java version**: OpenSearch 2.x requires Java 11+
-- **Security plugin**: Some security configurations may need updates
-- **API changes**: Some deprecated APIs are removed
-
-## Index naming considerations
-
-When migrating indexes, consider the following:
-
-### Reserved prefixes
-
-OpenSearch reserves certain index name prefixes:
-
-- `.opendistro*` - OpenSearch Distro internal indexes
-- `.opensearch*` - OpenSearch internal indexes
-- `.kibana*` - Dashboards indexes
-
-### System indexes
-
-System indexes (starting with `.`) may require special handling:
-
-- Some system indexes should not be migrated
-- Security indexes should be configured separately
-- Dashboards indexes should be exported/imported through the UI
-
-## Sizing considerations
-
-Before migration, evaluate your target cluster sizing:
-
-| Factor | Consideration |
-|--------|---------------|
-| **Document count** | Target should accommodate all documents |
-| **Index count** | Consider shard limits per node |
-| **Shard size** | Aim for 10-50GB per shard |
-| **Replica count** | May differ between source and target |
+| **Amazon OpenSearch Service UltraWarm** | Not supported as source or target tier | UltraWarm data will be migrated into hot indexes |
 
 ## Pre-migration checklist
 
 Before starting your migration:
 
 - [ ] Verify source and target versions are compatible
-- [ ] Review breaking changes for your version path
 - [ ] Identify components that need manual migration
-- [ ] Size target cluster appropriately
 - [ ] Test migration with a subset of data
-- [ ] Plan for any required index mapping changes
 - [ ] Document any custom configurations to recreate
 
 ## Next steps

@@ -37,10 +37,11 @@ The Migration Console is a Kubernetes pod that serves as the primary interface f
 kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
-Once connected, verify the Workflow CLI is available:
+Once connected, you should see the following prompt:
 
-```bash
-workflow --help
+```
+Welcome to the Migration Assistant Console
+(22:30:20) migration-console (~) ->
 ```
 
 You'll run all migration commands (configure, submit, status, etc.) from within this pod.

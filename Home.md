@@ -11,7 +11,7 @@ Migration Assistant supports the following migration capabilities:
 |------------|-------------|
 | **Metadata migration** | Migrate index templates, component templates, index settings, and aliases |
 | **Document backfill** | Migrate existing documents using snapshot-based reindexing (RFS) |
-| **Version compatibility** | Support for Elasticsearch 6.x/7.x and OpenSearch 1.x/2.x sources |
+| **Version compatibility** | Support for Elasticsearch 1.x-8.x and OpenSearch 1.x-2.x sources to OpenSearch 1.x-3.x targets |
 
 ## Architecture overview
 
