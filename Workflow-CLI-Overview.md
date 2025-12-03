@@ -150,40 +150,6 @@ workflow status migration-abc123
 workflow approve migration-abc123
 ```
 
-## Architecture
-
-The Workflow CLI system architecture:
-
-```
-┌─────────────────────────────────────────┐
-│   User Configuration (YAML)             │
-└────────────────┬────────────────────────┘
-                 │
-                 ▼
-┌─────────────────────────────────────────┐
-│   Workflow CLI                          │
-│   - Validation                          │
-│   - Transformation                      │
-│   - Submission                          │
-└────────────────┬────────────────────────┘
-                 │
-                 ▼
-┌─────────────────────────────────────────┐
-│   Argo Workflows                        │
-│   - Orchestration                       │
-│   - Parallelism                         │
-│   - Retry logic                         │
-└────────────────┬────────────────────────┘
-                 │
-                 ▼
-┌─────────────────────────────────────────┐
-│   Migration Execution                   │
-│   - Snapshot operations                 │
-│   - Metadata migration                  │
-│   - Document loading (RFS)              │
-└─────────────────────────────────────────┘
-```
-
 ## Command reference
 
 ### Configuration commands
