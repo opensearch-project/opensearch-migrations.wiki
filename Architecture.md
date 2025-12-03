@@ -97,7 +97,7 @@ Argo Workflows orchestrates the migration process:
 RFS is the document migration engine:
 - **Snapshot-based**: Reads directly from Lucene segment files
 - **High throughput**: Optimized for bulk document loading
-- **Parallel processing**: Multiple workers process shards concurrently
+- **Parallel processing**: Multiple workers process indexes concurrently (max 1 worker per shard)
 - **Resumable**: Can resume from last checkpoint on failure
 
 ### State management
