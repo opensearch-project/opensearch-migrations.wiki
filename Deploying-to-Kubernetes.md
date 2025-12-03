@@ -1,6 +1,10 @@
 <!-- Document: Guide -->
 # Deploying to Kubernetes
 
+> [!WARNING]
+> TODO, this should be updated to be similar to aws-bootstrap.sh as EKS is written (perhaps k8s-bootstrap.sh)
+
+
 This guide covers deploying Migration Assistant to a generic Kubernetes cluster. For AWS EKS-specific deployment (recommended), see [[Deploying to EKS]].
 
 ## Overview
