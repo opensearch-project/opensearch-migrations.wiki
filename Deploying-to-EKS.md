@@ -25,6 +25,8 @@ Migration Assistant on EKS can be deployed using CloudFormation with two VPC opt
 
 ### Step 1: Deploy the CloudFormation template
 
+Before deploying, ensure you are logged into the AWS Console with an IAM role that has permissions to deploy CloudFormation stacks in the account where you want to deploy Migration Assistant.
+
 Deploy the Migration Assistant infrastructure using one of the CloudFormation quick-launch links below:
 
 | Deployment Option | Description | Launch Link |
