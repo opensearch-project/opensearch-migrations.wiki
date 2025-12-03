@@ -100,13 +100,6 @@ RFS is the document migration engine:
 - **Parallel processing**: Multiple workers process indexes concurrently (max 1 worker per shard)
 - **Resumable**: Can resume from last checkpoint on failure
 
-### State management
-
-Workflow state and coordination are managed by a distributed key-value store:
-- **Configuration storage**: Runtime settings for workflow steps
-- **Coordination**: Synchronization between parallel tasks
-- **Progress tracking**: Checkpoint and resume capability
-
 ## Related pages
 
 - [[Home]] - Migration Assistant overview
