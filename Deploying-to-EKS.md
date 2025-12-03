@@ -10,8 +10,9 @@ For generic Kubernetes deployment, see [[Deploying to Kubernetes]].
 Before deploying Migration Assistant to EKS, ensure you have:
 
 - **AWS account** with appropriate permissions
-- **AWS CLI**: Version 2.x configured with credentials
-- **Access to AWS CloudShell** or a terminal with AWS CLI configured
+- **One of the following**:
+  - **AWS CloudShell** (recommended) - provides a pre-configured terminal environment
+  - **Local terminal** with AWS CLI 2.x and kubectl installed, configured with the same credentials and region used for deployment
 
 ## Deployment options
 
@@ -24,7 +25,21 @@ Migration Assistant on EKS can be deployed using CloudFormation with two VPC opt
 
 ### Step 1: Deploy the CloudFormation template
 
-Generate the CloudFormation templates by running the following commands in the opensearch-migrations repository:
+Deploy the Migration Assistant infrastructure using one of the CloudFormation quick-launch links below:
+
+| Deployment Option | Description | Launch Link |
+|-------------------|-------------|-------------|
+| **Create VPC** | Creates a new VPC with all required networking | [Launch in new VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-create-vpc-v3.template&redirectId=SolutionWeb) |
+| **Import VPC** | Uses an existing VPC (requires proper subnet and security group configuration) | [Launch in existing VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-import-vpc-v3.template&redirectId=SolutionWeb) |
+
+> **Note**: The links above default to the `us-east-1` region. After clicking a link, update the region in the AWS Console header if you want to deploy in a different region.
+
+Follow the CloudFormation wizard to configure parameters and deploy the stack.
+
+<details>
+<summary><strong>Building from source code (advanced)</strong></summary>
+
+If you need to deploy from source code (e.g., for development or customization), you can generate the CloudFormation templates locally:
 
 ```bash
 # Within the opensearch-migrations repo
@@ -44,9 +59,13 @@ Deploy the template via the AWS CloudFormation Console:
 4. Upload the appropriate template from `cdk.out`
 5. Follow the wizard to configure parameters and deploy
 
+</details>
+
 ### Step 2: Access AWS CloudShell
 
 Open AWS CloudShell from the AWS Console. This provides a terminal with AWS CLI pre-configured.
+
+> **Alternative**: If you don't have access to CloudShell, you can run the commands from any terminal with the AWS CLI and kubectl installed. Ensure you have the same credentials loaded that you used to deploy the CloudFormation stack, and that your CLI is configured for the same region.
 
 **Note**: See the [Debugging kubectl access](#debugging-kubectl-access) section if you encounter issues performing kubectl commands.
 
@@ -54,15 +73,16 @@ Open AWS CloudShell from the AWS Console. This provides a terminal with AWS CLI 
 
 Download and run the bootstrap script to install Migration Assistant into EKS:
 
-**Standard installation (using public images):**
-
 ```bash
 rm -f aws-bootstrap.sh && rm -rf opensearch-migrations
 curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project/opensearch-migrations/main/deployment/k8s/aws/aws-bootstrap.sh && chmod +x aws-bootstrap.sh
 ./aws-bootstrap.sh
 ```
 
-**Build images from source (optional):**
+<details>
+<summary><strong>Build images from source (optional)</strong></summary>
+
+If you need to build container images from source (e.g., for development or testing unreleased changes):
 
 ```bash
 rm -f aws-bootstrap.sh && rm -rf opensearch-migrations
@@ -70,9 +90,15 @@ curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project
 ./aws-bootstrap.sh --build-images true --org-name opensearch-project --branch main
 ```
 
+</details>
+
 ### Step 4: Access the Migration Console
 
-Once the bootstrap script completes, you will be automatically exec'd into the Migration Console pod to begin configuring your migration.
+Once the bootstrap script completes, you will be automatically exec'd into the Migration Console pod to begin configuring your migration. You should see the welcome message:
+
+```
+Welcome to the Migration Assistant Console
+```
 
 If you need to reconnect later:
 
@@ -80,7 +106,22 @@ If you need to reconnect later:
 kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
-## IAM and security groups
+## Next steps
+
+After deploying Migration Assistant on EKS:
+
+1. [[Workflow CLI Overview]] - Learn about the Workflow CLI concepts
+2. [[Workflow CLI Getting Started]] - Run your first migration
+3. [[Backfill Workflow]] - Configure and execute document backfill
+
+---
+
+## Appendix
+
+The following sections provide additional reference information for troubleshooting and advanced configuration. You can skip these sections during initial setup.
+
+<details>
+<summary><strong>IAM and security groups</strong></summary>
 
 ### EKS access entries
 
@@ -175,7 +216,10 @@ Pod identity associations link IAM roles to Kubernetes service accounts. When a 
 
 For detailed information, see the [AWS documentation on cluster endpoint access](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html).
 
-## Debugging kubectl access
+</details>
+
+<details>
+<summary><strong>Debugging kubectl access</strong></summary>
 
 ### General requirements
 
@@ -198,7 +242,10 @@ If the EKS API server endpoint only has private access:
   - Same VPC as the EKS cluster
   - EKS cluster security group attached
 
-## Connecting to Amazon OpenSearch Service
+</details>
+
+<details>
+<summary><strong>Connecting to Amazon OpenSearch Service</strong></summary>
 
 ### IAM authentication
 
@@ -219,9 +266,12 @@ targetClusters:
 
 If your OpenSearch Service domain uses fine-grained access control, map the Migration Assistant IAM role to an OpenSearch role using the Security API or Dashboards UI.
 
-## Accessing the Migration Console
+</details>
 
-The Migration Console is a Kubernetes pod that serves as the primary interface for interacting with Migration Assistant.
+<details>
+<summary><strong>Reconnecting to the Migration Console</strong></summary>
+
+If you need to reconnect to the Migration Console after the initial setup:
 
 ### Step 1: Configure kubectl for your EKS cluster
 
@@ -254,10 +304,4 @@ Welcome to the Migration Assistant Console
 
 You'll run all migration commands (configure, submit, status, etc.) from within this pod.
 
-## Next steps
-
-After deploying Migration Assistant on EKS:
-
-1. [[Workflow CLI Overview]] - Learn about the Workflow CLI concepts
-2. [[Workflow CLI Getting Started]] - Run your first migration
-3. [[Backfill Workflow]] - Configure and execute document backfill
+</details>
