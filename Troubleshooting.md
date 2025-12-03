@@ -7,19 +7,19 @@ If you cannot resolve your issue:
 
 1. **Enable verbose logging:**
    ```bash
-   workflow -vv status
+   workflow -v status
    ```
 
 2. **Collect diagnostic information:**
    ```bash
    # Workflow status
-   workflow status <workflow-name>
+   workflow status
    
    # Pod logs
-   kubectl logs -n migration-assistant -l workflows.argoproj.io/workflow=<workflow-name>
+   workflow output
    
    # Pod descriptions
-   kubectl describe pods -n migration-assistant
+   kubectl describe pods -n ma
    ```
 
 3. **Search existing issues:**
@@ -29,15 +29,8 @@ If you cannot resolve your issue:
    [Create Issue](https://github.com/opensearch-project/opensearch-migrations/issues/new/choose)
 
    Include:
-   - Migration Assistant version
+   - Migration Assistant version (`console --version`)
    - Kubernetes version
    - Source and target cluster versions
    - Error messages and logs
    - Steps to reproduce
-
-## Related pages
-
-- [[Workflow CLI Overview]] - CLI concepts and architecture
-- [[Workflow CLI Getting Started]] - Step-by-step tutorial
-- [[Backfill Workflow]] - Document backfill details
-- [[Migration Paths]] - Version compatibility
