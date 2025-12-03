@@ -1,4 +1,7 @@
 <!-- Document: Guide -->
+> [!WARNING]
+> **Public Preview**: Migration Assistant on Kubernetes is currently in Public Preview. This version does not support live capture and replay use cases. If you need live traffic capture and replay capabilities, please follow the deployment and instructions in the [Migration Assistant 2.x release documentation](https://docs.opensearch.org/latest/migration-assistant/migration-phases/).
+
 # Migration Assistant for OpenSearch
 
 Migration Assistant is a tool for migrating data from Elasticsearch and OpenSearch clusters to OpenSearch. It provides a Kubernetes-native, workflow-driven approach to orchestrate migrations using declarative YAML configuration.
