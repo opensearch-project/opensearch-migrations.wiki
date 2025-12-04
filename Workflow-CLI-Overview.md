@@ -176,6 +176,7 @@ workflow approve
 |---------|-------------|
 | `workflow status` | List all workflows |
 | `workflow status` | Show specific workflow status |
+| `workflow output` | View workflow logs and output |
 
 ### Management commands
 

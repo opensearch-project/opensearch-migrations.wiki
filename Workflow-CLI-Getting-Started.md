@@ -334,6 +334,7 @@ workflow submit                    # Submit workflow
 workflow submit --wait             # Submit and wait for completion
 workflow status                    # Show all workflows
 workflow status                    # Show specific workflow
+workflow output                    # View workflow logs
 
 # Management commands
 workflow approve                   # Approve manual steps
