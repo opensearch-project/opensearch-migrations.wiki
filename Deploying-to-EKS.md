@@ -31,8 +31,8 @@ Deploy the Migration Assistant infrastructure using one of the CloudFormation qu
 
 | Deployment Option | Description | Launch Link |
 |-------------------|-------------|-------------|
-| **Create VPC** | Creates a new VPC with all required networking | [Launch in new VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-create-vpc-v3.template&redirectId=SolutionWeb) |
-| **Import VPC** | Uses an existing VPC (requires proper subnet and security group configuration) | [Launch in existing VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-import-vpc-v3.template&redirectId=SolutionWeb) |
+| **Create VPC** | Creates a new VPC with all required networking | [Launch in new VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-create-vpc-eks.template&redirectId=SolutionWeb) |
+| **Import VPC** | Uses an existing VPC (requires proper subnet and security group configuration) | [Launch in existing VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-import-vpc-eks.template&redirectId=SolutionWeb) |
 
 > **Note**: The links above default to the `us-east-1` region. After clicking a link, update the region in the AWS Console header if you want to deploy in a different region.
 

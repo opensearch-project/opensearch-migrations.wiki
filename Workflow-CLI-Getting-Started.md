@@ -115,11 +115,11 @@ You'll see output like:
 ```
 Initializing workflow from session: default
 Workflow initialized with prefix: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-Submitting workflow to namespace: migration-assistant
+Submitting workflow to namespace: ma
 Workflow submitted successfully
   Name: migration-xwz9r
   Prefix: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-  Namespace: migration-assistant
+  Namespace: ma
 ```
 
 **Important:** Note the workflow name for monitoring.
@@ -307,12 +307,12 @@ workflow configure edit
 
 1. Check workflow templates are deployed:
    ```bash
-   kubectl get workflowtemplates -n migration-assistant
+   kubectl get workflowtemplates -n ma
    ```
 
 2. Check pod status:
    ```bash
-   kubectl get pods -n migration-assistant
+   kubectl get pods -n ma
    ```
 
 3. View workflow logs:
@@ -367,7 +367,7 @@ If you encounter issues:
 
 3. Check workflow logs:
    ```bash
-   kubectl logs -n migration-assistant -l workflows.argoproj.io/workflow=<workflow-name>
+   kubectl logs -n ma -l workflows.argoproj.io/workflow=<workflow-name>
    ```
 
 4. Provide feedback through the [OpenSearch Migrations repository](https://github.com/opensearch-project/opensearch-migrations)

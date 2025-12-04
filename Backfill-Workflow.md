@@ -272,7 +272,7 @@ workflow status <workflow-name>
 Check logs for a specific workflow:
 
 ```bash
-kubectl logs -n migration-assistant -l workflows.argoproj.io/workflow=<workflow-name>
+kubectl logs -n ma -l workflows.argoproj.io/workflow=<workflow-name>
 ```
 
 ### Common issues
@@ -282,9 +282,9 @@ kubectl logs -n migration-assistant -l workflows.argoproj.io/workflow=<workflow-
 **Problem:** Workflow shows all steps as Pending.
 
 **Solutions:**
-- Check if workflow templates are deployed: `kubectl get workflowtemplates -n migration-assistant`
+- Check if workflow templates are deployed: `kubectl get workflowtemplates -n ma`
 - Verify Argo Workflows is running: `kubectl get pods -n argo`
-- Check resource availability: `kubectl describe pod -n migration-assistant`
+- Check resource availability: `kubectl describe pod -n ma`
 
 #### Snapshot creation failed
 
