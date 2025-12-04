@@ -317,7 +317,7 @@ workflow configure edit
 
 3. View workflow logs:
    ```bash
-   kubectl logs -n migration-assistant -l workflows.argoproj.io/workflow=migration-xwz9r
+   workflow output <workflow-name>
    ```
 
 ## Quick reference
@@ -367,7 +367,7 @@ If you encounter issues:
 
 3. Check workflow logs:
    ```bash
-   kubectl logs -n ma -l workflows.argoproj.io/workflow=<workflow-name>
+   workflow output <workflow-name>
    ```
 
 4. Provide feedback through the [OpenSearch Migrations repository](https://github.com/opensearch-project/opensearch-migrations)

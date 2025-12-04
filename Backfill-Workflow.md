@@ -272,7 +272,7 @@ workflow status <workflow-name>
 Check logs for a specific workflow:
 
 ```bash
-kubectl logs -n ma -l workflows.argoproj.io/workflow=<workflow-name>
+workflow output <workflow-name>
 ```
 
 ### Common issues
