@@ -194,7 +194,7 @@ If the workflow requires manual approval, you'll see:
 Approve to continue:
 
 ```bash
-workflow approve <workflow-name>
+workflow approve
 ```
 
 Then check status again:
@@ -317,7 +317,7 @@ workflow configure edit
 
 3. View workflow logs:
    ```bash
-   workflow output <workflow-name>
+   workflow output
    ```
 
 ## Quick reference
@@ -336,8 +336,8 @@ workflow status                    # Show all workflows
 workflow status <name>             # Show specific workflow
 
 # Management commands
-workflow approve <name>            # Approve manual steps
-workflow stop <name>               # Stop a running workflow
+workflow approve                   # Approve manual steps
+workflow stop                      # Stop a running workflow
 ```
 
 ## Next steps
@@ -367,7 +367,7 @@ If you encounter issues:
 
 3. Check workflow logs:
    ```bash
-   workflow output <workflow-name>
+   workflow output
    ```
 
 4. Provide feedback through the [OpenSearch Migrations repository](https://github.com/opensearch-project/opensearch-migrations)

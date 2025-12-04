@@ -147,7 +147,7 @@ workflow status
 workflow status migration-abc123
 
 # Approve manual steps if needed
-workflow approve migration-abc123
+workflow approve
 ```
 
 ## Command reference
@@ -181,8 +181,8 @@ workflow approve migration-abc123
 
 | Command | Description |
 |---------|-------------|
-| `workflow approve <name>` | Approve manual approval steps |
-| `workflow stop <name>` | Stop a running workflow |
+| `workflow approve` | Approve manual approval steps |
+| `workflow stop` | Stop a running workflow |
 
 ### Help commands
 

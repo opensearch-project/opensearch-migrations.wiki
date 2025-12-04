@@ -143,7 +143,7 @@ Note the workflow name from the output for monitoring.
 Check workflow status:
 
 ```bash
-workflow status <workflow-name>
+workflow status
 ```
 
 Example output:
@@ -167,7 +167,7 @@ Example output:
 The workflow runs asynchronously. Monitor until all steps succeed:
 
 ```bash
-watch -n 10 workflow status <workflow-name>
+watch -n 10 workflow status
 ```
 
 Or submit with the `--wait` flag to block until completion:
@@ -264,7 +264,7 @@ workflow status
 View specific workflow details:
 
 ```bash
-workflow status <workflow-name>
+workflow status
 ```
 
 ### View workflow logs
@@ -272,7 +272,7 @@ workflow status <workflow-name>
 Check logs for a specific workflow:
 
 ```bash
-workflow output <workflow-name>
+workflow output
 ```
 
 ### Common issues
@@ -320,7 +320,7 @@ workflow output <workflow-name>
 If you need to stop a running workflow:
 
 ```bash
-workflow stop <workflow-name>
+workflow stop
 ```
 
 This gracefully terminates the workflow and cleans up resources.

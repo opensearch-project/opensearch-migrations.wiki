@@ -43,7 +43,7 @@ See [[Workflow CLI Getting Started]] for detailed instructions.
 The user monitors migration progress, resource utilization, and cluster metrics using Amazon CloudWatch, adjusting the workflow or capacity if needed.
 
 **Monitoring options:**
-- **Workflow CLI**: `workflow status <workflow-name>` for workflow progress
+- **Workflow CLI**: `workflow status` for workflow progress
 - **Amazon CloudWatch**: Container Insights for pod metrics and logs
 - **Kubernetes**: `kubectl` commands for pod and resource status
 
