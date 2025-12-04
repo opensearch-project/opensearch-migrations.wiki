@@ -363,7 +363,7 @@ After the workflow completes:
 ### 1. Check workflow status
 
 ```bash
-workflow status <workflow-name>
+workflow status
 ```
 
 ### 2. Verify document counts

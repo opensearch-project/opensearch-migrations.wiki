@@ -333,7 +333,7 @@ workflow configure clear           # Clear configuration
 workflow submit                    # Submit workflow
 workflow submit --wait             # Submit and wait for completion
 workflow status                    # Show all workflows
-workflow status <name>             # Show specific workflow
+workflow status                    # Show specific workflow
 
 # Management commands
 workflow approve                   # Approve manual steps
