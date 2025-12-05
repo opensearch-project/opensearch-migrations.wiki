@@ -51,8 +51,8 @@ npx cdk synth "*"
 ```
 
 This generates the following templates in the `cdk.out` folder:
-- `Migration-Assistant-Infra-Create-VPC-v3` - Creates a new VPC
-- `Migration-Assistant-Infra-Import-VPC-v3` - Uses an existing VPC
+- `Migration-Assistant-Infra-Create-VPC-eks` - Creates a new VPC
+- `Migration-Assistant-Infra-Import-VPC-eks` - Uses an existing VPC
 
 Deploy the template via the AWS CloudFormation Console:
 1. Navigate to CloudFormation in the AWS Console
