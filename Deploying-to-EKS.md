@@ -105,6 +105,7 @@ Welcome to the Migration Assistant Console
 If you need to reconnect later:
 
 ```bash
+aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>-<REGION>
 kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
