@@ -79,6 +79,8 @@ If you have the repository cloned:
 ### Basic Usage
 
 ```bash
+cd ~/opensearch-migrations-kiro
+
 # With the opensearch-migration agent
 kiro-cli chat --agent opensearch-migration
 
@@ -91,7 +93,7 @@ kiro-cli chat
 Kiro works in AWS CloudShell. After installing and extracting the config:
 
 ```bash
-cd ~
+mkdir -p ~/opensearch-migrations-kiro && cd ~/opensearch-migrations-kiro
 curl -L https://github.com/opensearch-project/opensearch-migrations/releases/latest/download/kiro-assistant.tar.gz | tar -xz
 kiro-cli chat --agent opensearch-migration
 ```
