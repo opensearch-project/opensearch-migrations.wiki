@@ -5,6 +5,10 @@
 * [[Architecture]]
 * [[Migration Paths]]
 
+### AI Assisted Migrations
+
+* [[Kiro AI Assistant]]
+
 ### Deployment
 
 * [[Deploying to Kubernetes]]
@@ -22,4 +26,3 @@
 ### Reference
 
 * [[Troubleshooting]]
-* [[Kiro AI Assistant]]
