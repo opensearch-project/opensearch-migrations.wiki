@@ -92,9 +92,6 @@ cd ~/opensearch-migration-assistant
 
 # With the opensearch-migration agent
 kiro-cli chat --agent opensearch-migration
-
-# Without a specific agent
-kiro-cli chat
 ```
 
 ### AWS CloudShell
