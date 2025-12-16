@@ -1,5 +1,5 @@
 <!-- Document: Meta -->
-### Migration Assistant 3.x
+### Migration Assistant - EKS
 
 * [[Overview|Home]]
 * [[Architecture]]
