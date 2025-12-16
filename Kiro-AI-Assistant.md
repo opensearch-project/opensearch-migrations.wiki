@@ -50,13 +50,13 @@ mkdir -p ~/opensearch-migrations-kiro && cd ~/opensearch-migrations-kiro
 
 # From AndreKurait's kiro-integration branch (current development)
 curl -sL https://github.com/AndreKurait/opensearch-migrations/archive/refs/heads/kiro-integration.tar.gz | \
-  tar -xz --strip-components=2 opensearch-migrations-kiro-integration/kiro-cli/kiro-cli-config
-mv kiro-cli-config .kiro
+  tar -xz --strip-components=1 opensearch-migrations-kiro-integration/kiro-cli/kiro-cli-config
+mv kiro-cli/kiro-cli-config .kiro && rm -rf kiro-cli
 
 # From main branch (once merged)
 curl -sL https://github.com/opensearch-project/opensearch-migrations/archive/refs/heads/main.tar.gz | \
-  tar -xz --strip-components=2 opensearch-migrations-main/kiro-cli/kiro-cli-config
-mv kiro-cli-config .kiro
+  tar -xz --strip-components=1 opensearch-migrations-main/kiro-cli/kiro-cli-config
+mv kiro-cli/kiro-cli-config .kiro && rm -rf kiro-cli
 ```
 
 ### Option 3: Using Gradle (from repo clone)
