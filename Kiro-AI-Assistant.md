@@ -7,14 +7,14 @@
 ### Install Kiro CLI
 
 ```bash
-# macOS
-brew install aws/tap/kiro-cli
-
-# Linux
-curl -fsSL https://kiro.dev/install.sh | bash
+curl -fsSL https://cli.kiro.dev/install | bash
 ```
 
-For other installation methods, see [kiro.dev](https://kiro.dev).
+To update an existing installation:
+```bash
+sudo rm $(which kiro-cli)
+curl -fsSL https://cli.kiro.dev/install | bash
+```
 
 ### Login to Kiro
 
