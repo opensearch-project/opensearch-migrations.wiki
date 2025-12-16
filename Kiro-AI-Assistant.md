@@ -37,7 +37,7 @@ kiro-cli logout
 Download `kiro-assistant.tar.gz` from the [latest release](https://github.com/opensearch-project/opensearch-migrations/releases):
 
 ```bash
-mkdir -p ~/opensearch-migrations-kiro && cd ~/opensearch-migrations-kiro
+mkdir -p ~/opensearch-migration-assistant && cd ~/opensearch-migration-assistant
 curl -L https://github.com/opensearch-project/opensearch-migrations/releases/latest/download/kiro-assistant.tar.gz | tar -xz
 ```
 
@@ -46,17 +46,15 @@ curl -L https://github.com/opensearch-project/opensearch-migrations/releases/lat
 To get the latest development version from a specific branch:
 
 ```bash
-mkdir -p ~/opensearch-migrations-kiro && cd ~/opensearch-migrations-kiro
-
 # From AndreKurait's kiro-integration branch (current development)
+mkdir -p ~/opensearch-migration-assistant/.kiro && cd ~/opensearch-migration-assistant
 curl -sL https://github.com/AndreKurait/opensearch-migrations/archive/refs/heads/kiro-integration.tar.gz | \
-  tar -xz --strip-components=1 opensearch-migrations-kiro-integration/kiro-cli/kiro-cli-config
-mv kiro-cli/kiro-cli-config .kiro && rm -rf kiro-cli
+  tar -xz --strip-components=3 -C .kiro opensearch-migrations-kiro-integration/kiro-cli/kiro-cli-config
 
 # From main branch (once merged)
+mkdir -p ~/opensearch-migration-assistant/.kiro && cd ~/opensearch-migration-assistant
 curl -sL https://github.com/opensearch-project/opensearch-migrations/archive/refs/heads/main.tar.gz | \
-  tar -xz --strip-components=1 opensearch-migrations-main/kiro-cli/kiro-cli-config
-mv kiro-cli/kiro-cli-config .kiro && rm -rf kiro-cli
+  tar -xz --strip-components=3 -C .kiro opensearch-migrations-main/kiro-cli/kiro-cli-config
 ```
 
 ### Option 3: Using Gradle (from repo clone)
@@ -79,7 +77,7 @@ If you have the repository cloned:
 ### Basic Usage
 
 ```bash
-cd ~/opensearch-migrations-kiro
+cd ~/opensearch-migration-assistant
 
 # With the opensearch-migration agent
 kiro-cli chat --agent opensearch-migration
@@ -93,7 +91,7 @@ kiro-cli chat
 Kiro works in AWS CloudShell. After installing and extracting the config:
 
 ```bash
-mkdir -p ~/opensearch-migrations-kiro && cd ~/opensearch-migrations-kiro
+mkdir -p ~/opensearch-migration-assistant && cd ~/opensearch-migration-assistant
 curl -L https://github.com/opensearch-project/opensearch-migrations/releases/latest/download/kiro-assistant.tar.gz | tar -xz
 kiro-cli chat --agent opensearch-migration
 ```
