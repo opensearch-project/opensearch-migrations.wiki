@@ -8,12 +8,19 @@
 
 ```bash
 curl -fsSL https://cli.kiro.dev/install | bash
+hash -r  # Refresh shell command cache
+```
+
+Check your version and compare to [latest releases](https://github.com/aws/kiro-cli/releases):
+```bash
+kiro-cli --version
 ```
 
 To update an existing installation:
 ```bash
 sudo rm $(which kiro-cli)
 curl -fsSL https://cli.kiro.dev/install | bash
+hash -r
 ```
 
 ### Login to Kiro
