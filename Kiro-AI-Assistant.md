@@ -16,11 +16,15 @@ Check your version and compare to [latest releases](https://github.com/aws/kiro-
 kiro-cli --version
 ```
 
-To update an existing installation:
+### Update Kiro CLI (AWS CloudShell)
+
+AWS CloudShell comes with an outdated version of kiro-cli. Update it with:
+
 ```bash
 sudo rm $(which kiro-cli)
 curl -fsSL https://cli.kiro.dev/install | bash
 hash -r
+kiro-cli --version  # Verify update
 ```
 
 ### Login to Kiro
