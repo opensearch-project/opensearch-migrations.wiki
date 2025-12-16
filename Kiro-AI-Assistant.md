@@ -11,7 +11,7 @@ curl -fsSL https://cli.kiro.dev/install | bash
 hash -r  # Refresh shell command cache
 ```
 
-Check your version and compare to [latest releases](https://github.com/aws/kiro-cli/releases):
+Check your version and compare to [latest releases](https://kiro.dev/changelog/):
 ```bash
 kiro-cli --version
 ```
