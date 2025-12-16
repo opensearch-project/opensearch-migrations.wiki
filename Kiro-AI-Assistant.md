@@ -16,6 +16,20 @@ curl -fsSL https://kiro.dev/install.sh | bash
 
 For other installation methods, see [kiro.dev](https://kiro.dev).
 
+### Login to Kiro
+
+After installation, authenticate with your AWS Builder ID:
+
+```bash
+kiro-cli login
+```
+
+This opens a browser for authentication. To logout:
+
+```bash
+kiro-cli logout
+```
+
 ## Getting the Kiro Configuration
 
 ### Option 1: From Latest Release (Recommended)
