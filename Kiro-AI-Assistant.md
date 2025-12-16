@@ -34,10 +34,10 @@ kiro-cli logout
 
 ### Option 1: From Latest Release (Recommended)
 
-Download `kiro-assistant.tar.gz` from the [latest release](https://github.com/opensearch-project/opensearch-migrations/releases) and extract to your workspace:
+Download `kiro-assistant.tar.gz` from the [latest release](https://github.com/opensearch-project/opensearch-migrations/releases):
 
 ```bash
-# Download and extract
+mkdir -p ~/opensearch-migrations-kiro && cd ~/opensearch-migrations-kiro
 curl -L https://github.com/opensearch-project/opensearch-migrations/releases/latest/download/kiro-assistant.tar.gz | tar -xz
 ```
 
@@ -46,6 +46,8 @@ curl -L https://github.com/opensearch-project/opensearch-migrations/releases/lat
 To get the latest development version from a specific branch:
 
 ```bash
+mkdir -p ~/opensearch-migrations-kiro && cd ~/opensearch-migrations-kiro
+
 # From AndreKurait's kiro-integration branch (current development)
 curl -sL https://github.com/AndreKurait/opensearch-migrations/archive/refs/heads/kiro-integration.tar.gz | \
   tar -xz --strip-components=2 opensearch-migrations-kiro-integration/kiro-cli/kiro-cli-config
