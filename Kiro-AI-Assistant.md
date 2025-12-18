@@ -57,12 +57,7 @@ curl -L https://github.com/opensearch-project/opensearch-migrations/releases/lat
 To get the latest development version from a specific branch:
 
 ```bash
-# From AndreKurait's kiro-integration branch (current development)
-mkdir -p ~/opensearch-migration-assistant/.kiro && cd ~/opensearch-migration-assistant
-curl -sL https://github.com/AndreKurait/opensearch-migrations/archive/refs/heads/kiro-integration.tar.gz | \
-  tar -xz --strip-components=3 -C .kiro opensearch-migrations-kiro-integration/kiro-cli/kiro-cli-config
-
-# From main branch (once merged)
+# From main branch
 mkdir -p ~/opensearch-migration-assistant/.kiro && cd ~/opensearch-migration-assistant
 curl -sL https://github.com/opensearch-project/opensearch-migrations/archive/refs/heads/main.tar.gz | \
   tar -xz --strip-components=3 -C .kiro opensearch-migrations-main/kiro-cli/kiro-cli-config
