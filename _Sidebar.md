@@ -1,13 +1,14 @@
 <!-- Document: Meta -->
+
+### AI Assisted Migrations
+
+* [[Kiro AI Assistant]]
+
 ### Migration Assistant - EKS
 
 * [[Overview|Home]]
 * [[Architecture]]
 * [[Migration Paths]]
-
-### AI Assisted Migrations
-
-* [[Kiro AI Assistant]]
 
 ### Deployment
 
