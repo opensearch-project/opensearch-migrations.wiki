@@ -63,7 +63,7 @@ migrationConfigs:
 
 ### AWS Managed Service (SigV4) Example
 
-When using Amazon OpenSearch Service or Amazon Elasticsearch Service, use SigV4 authentication. The source cluster also requires `s3RoleArn` for snapshot repository access:
+When using Amazon OpenSearch Service or Amazon Elasticsearch Service as a source cluster, SigV4 authentication and `s3RoleArn` are required:
 
 ```yaml
 sourceClusters:
