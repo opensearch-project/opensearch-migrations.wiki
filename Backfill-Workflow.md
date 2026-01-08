@@ -69,17 +69,22 @@ migrationConfigs:
 
 #### Index allowlist
 
-Specify which indexes to migrate:
+Specify which indexes to migrate. Entries are matched as exact literal strings by default. Use the `regex:` prefix for pattern matching:
 
 ```yaml
 createSnapshotConfig:
-  indexAllowlist: ["logs-*", "metrics-*"]
+  indexAllowlist: ["logs-2024-01", "metrics-prod"]  # Exact match
 migrations:
   - metadataMigrationConfig:
-      indexAllowlist: ["logs-*", "metrics-*"]
+      indexAllowlist: ["regex:logs-.*", "regex:metrics-.*"]  # Regex patterns
     documentBackfillConfig:
-      indexAllowlist: ["logs-*", "metrics-*"]
+      indexAllowlist: ["regex:logs-.*", "regex:metrics-.*"]
 ```
+
+Index allowlist examples:
+- `"my-index"` - matches only "my-index" (exact literal match)
+- `"regex:logs-.*-2024"` - matches "logs-app-2024", "logs-web-2024", etc.
+- `"regex:test-\\d+"` - matches "test-1", "test-123", etc.
 
 #### Metadata only (skip documents)
 
