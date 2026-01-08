@@ -55,6 +55,7 @@ migrationConfigs:
       - snapshotConfig:
           snapshotNameConfig:
             snapshotNamePrefix: "migration"
+        createSnapshotConfig: {}
         migrations:
           - metadataMigrationConfig: {}
             documentBackfillConfig: {}
@@ -94,6 +95,7 @@ migrationConfigs:
       - snapshotConfig:
           snapshotNameConfig:
             snapshotNamePrefix: "migration"
+        createSnapshotConfig: {}
         migrations:
           - metadataMigrationConfig: {}
             documentBackfillConfig: {}
