@@ -248,6 +248,80 @@ If the EKS API server endpoint only has private access:
 </details>
 
 <details>
+<summary><strong>Finding S3 bucket and snapshot role for AWS managed sources</strong></summary>
+
+When migrating from Amazon OpenSearch Service or Amazon Elasticsearch Service, you need the S3 bucket URI and snapshot role ARN for your workflow configuration.
+
+### Default S3 bucket
+
+The EKS deployment automatically creates an S3 bucket for snapshots with the naming convention:
+
+```
+s3://migrations-default-<ACCOUNT_ID>-<STAGE>-<REGION>
+```
+
+For example: `s3://migrations-default-123456789012-dev-us-east-1`
+
+### Snapshot role ARN
+
+The CloudFormation stack creates a snapshot role. To find it:
+
+```bash
+# Get the MigrationsExportString output from CloudFormation
+aws cloudformation describe-stacks \
+  --stack-name <YOUR_STACK_NAME> \
+  --query "Stacks[0].Outputs[?contains(OutputKey,'MigrationsExportString')].OutputValue" \
+  --output text
+```
+
+The output contains `SNAPSHOT_ROLE=arn:aws:iam::<ACCOUNT>:role/<CLUSTER_NAME>-snapshot-role`.
+
+Alternatively, find the role directly:
+
+```bash
+aws iam list-roles --query "Roles[?contains(RoleName,'snapshot-role')].Arn" --output text
+```
+
+### Example configuration for AWS managed source
+
+```yaml
+sourceClusters:
+  my-source:
+    endpoint: "https://my-source-domain.us-east-1.es.amazonaws.com"
+    version: "ES 7.10"
+    authConfig:
+      sigv4:
+        region: "us-east-1"
+        service: es
+    snapshotRepo:
+      awsRegion: "us-east-1"
+      s3RepoPathUri: "s3://migrations-default-123456789012-dev-us-east-1/snapshots"
+      s3RoleArn: "arn:aws:iam::123456789012:role/migration-eks-cluster-dev-us-east-1-snapshot-role"
+
+targetClusters:
+  my-target:
+    endpoint: "https://my-target-domain.us-east-1.es.amazonaws.com"
+    version: "OS 2.11"
+    authConfig:
+      sigv4:
+        region: "us-east-1"
+        service: es
+
+migrationConfigs:
+  - fromSource: my-source
+    toTarget: my-target
+    snapshotExtractAndLoadConfigs:
+      - snapshotConfig:
+          snapshotNameConfig:
+            snapshotNamePrefix: "migration"
+        migrations:
+          - metadataMigrationConfig: {}
+            documentBackfillConfig: {}
+```
+
+</details>
+
+<details>
 <summary><strong>Connecting to Amazon OpenSearch Service</strong></summary>
 
 ### IAM authentication
