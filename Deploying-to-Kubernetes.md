@@ -60,40 +60,39 @@ Configure authentication for your clusters in the workflow configuration:
 ```yaml
 sourceClusters:
   my-source:
-    endpoint: https://source-cluster:9200
-    version: "7.10.2"
+    endpoint: "https://source-cluster:9200"
+    version: "ES 7.10"
     authConfig:
       basic:
-        username: admin
-        password: your-password
+        secretName: source-credentials
 ```
 
-#### No authentication
+#### SigV4 authentication (AWS Managed Service)
 
 ```yaml
 sourceClusters:
   my-source:
-    endpoint: http://source-cluster:9200
-    version: "7.10.2"
+    endpoint: "https://my-domain.us-east-1.es.amazonaws.com"
+    version: "ES 7.10"
     authConfig:
-      none: {}
+      sigv4:
+        region: "us-east-1"
+        service: es
 ```
 
 ### TLS/SSL configuration
 
-For clusters with custom certificates or self-signed certificates:
+For clusters with self-signed certificates:
 
 ```yaml
 sourceClusters:
   my-source:
-    endpoint: https://source-cluster:9200
-    version: "7.10.2"
+    endpoint: "https://source-cluster:9200"
+    version: "ES 7.10"
+    allowInsecure: true
     authConfig:
       basic:
-        username: admin
-        password: your-password
-    # Skip TLS verification (not recommended for production)
-    insecure: true
+        secretName: source-credentials
 ```
 
 ## Network requirements

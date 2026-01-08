@@ -35,85 +35,86 @@ A minimal backfill configuration includes:
 ```yaml
 sourceClusters:
   my-source:
-    endpoint: https://source-cluster:9200
-    version: "7.10.2"
+    endpoint: "https://source-cluster:9200"
+    version: "ES 7.10"
     authConfig:
       basic:
-        username: admin
-        password: password
+        secretName: source-credentials
+    snapshotRepo:
+      awsRegion: "us-east-1"
+      s3RepoPathUri: "s3://my-bucket/snapshots"
 
 targetClusters:
   my-target:
-    endpoint: https://target-cluster:9200
-    version: "2.11.0"
+    endpoint: "https://target-cluster:9200"
+    version: "OS 2.11"
     authConfig:
       basic:
-        username: admin
-        password: password
+        secretName: target-credentials
 
-migrations:
-  - sourceCluster: my-source
-    targetCluster: my-target
-    snapshotMigrations:
-      - indices: ["*"]
-        metadataMigration:
-          enabled: true
-        documentBackfill:
-          enabled: true
+migrationConfigs:
+  - fromSource: my-source
+    toTarget: my-target
+    snapshotExtractAndLoadConfigs:
+      - snapshotConfig:
+          snapshotNameConfig:
+            snapshotNamePrefix: "migration"
+        migrations:
+          - metadataMigrationConfig: {}
+            documentBackfillConfig: {}
 ```
 
 ### Configuration options
 
-#### Index selection
+#### Index allowlist
 
-Specify which indexes to migrate using patterns:
-
-```yaml
-snapshotMigrations:
-  # All indexes
-  - indices: ["*"]
-  
-  # Specific patterns
-  - indices: ["logs-*", "metrics-*"]
-  
-  # Multiple specific indexes
-  - indices: ["users", "orders", "products"]
-```
-
-#### Metadata migration
-
-Control whether to migrate index templates and settings:
+Specify which indexes to migrate:
 
 ```yaml
-metadataMigration:
-  enabled: true   # Migrate templates, mappings, settings
-  # or
-  enabled: false  # Skip metadata, documents only
+createSnapshotConfig:
+  indexAllowlist: ["logs-*", "metrics-*"]
+migrations:
+  - metadataMigrationConfig:
+      indexAllowlist: ["logs-*", "metrics-*"]
+    documentBackfillConfig:
+      indexAllowlist: ["logs-*", "metrics-*"]
 ```
 
-#### Document backfill
-
-Enable or disable document migration:
+#### Metadata only (skip documents)
 
 ```yaml
-documentBackfill:
-  enabled: true   # Migrate documents
-  # or
-  enabled: false  # Skip documents (metadata only)
+migrations:
+  - metadataMigrationConfig:
+      indexAllowlist: ["*"]
+    # omit documentBackfillConfig to skip document migration
 ```
 
-#### S3 snapshot configuration
+#### Documents only (skip metadata)
 
-If using S3 for snapshots:
+```yaml
+migrations:
+  - documentBackfillConfig:
+      indexAllowlist: ["*"]
+    # omit metadataMigrationConfig to skip metadata migration
+```
+
+#### S3 snapshot configuration for AWS Managed Service
+
+When using Amazon OpenSearch Service or Amazon Elasticsearch Service, include `s3RoleArn`:
 
 ```yaml
 sourceClusters:
   my-source:
-    endpoint: https://source-cluster:9200
-    version: "7.10.2"
+    endpoint: "https://my-domain.us-east-1.es.amazonaws.com"
+    version: "ES 7.10"
+    authConfig:
+      sigv4:
+        region: "us-east-1"
+        service: es
     snapshotRepo:
-      s3RepoPathUri: s3://my-bucket/snapshots
-      aws_region: us-east-1
+      awsRegion: "us-east-1"
+      s3RepoPathUri: "s3://my-bucket/snapshots"
+      s3RoleArn: "arn:aws:iam::123456789012:role/SnapshotRole"
 ```
 
 ## Running a backfill workflow
@@ -170,106 +171,29 @@ The workflow runs asynchronously. Monitor until all steps succeed:
 watch -n 10 workflow status
 ```
 
-Or submit with the `--wait` flag to block until completion:
+## Using existing snapshots
 
-```bash
-workflow submit --wait --timeout 3600
-```
-
-## Advanced scenarios
-
-### Multiple index groups
-
-Migrate different sets of indexes with different configurations:
+If you have an existing snapshot, reference it instead of creating a new one:
 
 ```yaml
-migrations:
-  - sourceCluster: my-source
-    targetCluster: my-target
-    snapshotMigrations:
-      # Critical data: full migration
-      - indices: ["orders-*", "customers-*"]
-        metadataMigration:
-          enabled: true
-        documentBackfill:
-          enabled: true
-      
-      # Historical logs: documents only
-      - indices: ["logs-2023-*"]
-        metadataMigration:
-          enabled: false
-        documentBackfill:
-          enabled: true
-      
-      # Templates only: no documents
-      - indices: ["templates-*"]
-        metadataMigration:
-          enabled: true
-        documentBackfill:
-          enabled: false
-```
-
-### Parallel migrations
-
-Migrate from multiple sources simultaneously:
-
-```yaml
-sourceClusters:
-  source-1:
-    endpoint: https://source1:9200
-  source-2:
-    endpoint: https://source2:9200
-
-targetClusters:
-  target:
-    endpoint: https://target:9200
-
-migrations:
-  - sourceCluster: source-1
-    targetCluster: target
-    snapshotMigrations:
-      - indices: ["source1-*"]
-  
-  - sourceCluster: source-2
-    targetCluster: target
-    snapshotMigrations:
-      - indices: ["source2-*"]
-```
-
-The workflow engine executes these migrations in parallel where possible.
-
-### Using existing snapshots
-
-If you have existing snapshots, configure the snapshot repository:
-
-```yaml
-sourceClusters:
-  my-source:
-    endpoint: https://source:9200
-    snapshotRepo:
-      s3RepoPathUri: s3://existing-bucket/existing-snapshots
-      aws_region: us-west-2
+snapshotExtractAndLoadConfigs:
+  - snapshotConfig:
+      snapshotNameConfig:
+        externallyManagedSnapshot: "my-existing-snapshot-name"
+    migrations:
+      - metadataMigrationConfig: {}
+        documentBackfillConfig: {}
 ```
 
 ## Monitoring and troubleshooting
 
 ### Check workflow status
 
-View all running workflows:
-
-```bash
-workflow status
-```
-
-View specific workflow details:
-
 ```bash
 workflow status
 ```
 
 ### View workflow logs
-
-Check logs for a specific workflow:
 
 ```bash
 workflow output

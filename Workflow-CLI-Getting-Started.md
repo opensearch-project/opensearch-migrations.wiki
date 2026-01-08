@@ -1,374 +1,152 @@
 <!-- Document: Guide -->
 # Workflow CLI Getting Started
 
-This guide walks you through your first OpenSearch migration using the Workflow CLI. You'll learn how to configure, submit, and monitor a migration workflow.
+This guide walks you through configuring and running an OpenSearch migration using the Workflow CLI.
 
 ## Prerequisites
 
-Before starting, ensure:
-
-- You have access to the migration console on your Kubernetes cluster
-- Argo Workflows is installed and running
-- Source and target clusters are accessible
-- You've reviewed the [[Workflow CLI Overview]]
+- Access to the migration console on your Kubernetes cluster
+- Argo Workflows installed and running
+- Source and target clusters accessible
+- S3 bucket for snapshots
 
 ## Step 1: Access the Migration Console
 
-The Migration Console is a Kubernetes pod where you run the Workflow CLI. First, ensure kubectl is configured for your cluster.
-
-**For EKS deployments**, configure kubectl:
-
 ```bash
+# For EKS deployments
 aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>-<REGION>
-```
 
-**Connect to the Migration Console pod:**
-
-```bash
+# Connect to the Migration Console pod
 kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
-You should see a welcome message similar to:
-
-```
-Welcome to the Migration Assistant Console
-
-To get started, run:
-  console --help
-
-For workflow commands, run:
-  workflow --help
-```
-
 ## Step 2: Edit the configuration
-
-Customize the configuration for your clusters:
 
 ```bash
 workflow configure edit
 ```
 
-This opens your default editor. Update these sections:
-
-**Source cluster:**
+### Basic Authentication Example
 
 ```yaml
 sourceClusters:
-  my-es-source:
-    endpoint: https://source.example.com:9200
-    version: "7.10.2"
+  my-source:
+    endpoint: "https://source-cluster:9200"
+    version: "ES 7.10"
     authConfig:
       basic:
-        username: admin
-        password: your-password
-```
+        secretName: source-cluster-credentials
+    snapshotRepo:
+      awsRegion: "us-east-1"
+      s3RepoPathUri: "s3://my-migration-bucket/snapshots"
 
-**Target cluster:**
-
-```yaml
 targetClusters:
-  my-os-target:
-    endpoint: https://target.example.com:9200
-    version: "2.11.0"
+  my-target:
+    endpoint: "https://target-cluster:9200"
+    version: "OS 2.11"
     authConfig:
       basic:
-        username: admin
-        password: your-password
+        secretName: target-cluster-credentials
+
+migrationConfigs:
+  - fromSource: my-source
+    toTarget: my-target
+    snapshotExtractAndLoadConfigs:
+      - snapshotConfig:
+          snapshotNameConfig:
+            snapshotNamePrefix: "migration"
+        migrations:
+          - metadataMigrationConfig: {}
+            documentBackfillConfig: {}
 ```
 
-**Migration configuration:**
+### AWS Managed Service (SigV4) Example
+
+When using Amazon OpenSearch Service or Amazon Elasticsearch Service, use SigV4 authentication. The source cluster also requires `s3RoleArn` for snapshot repository access:
 
 ```yaml
-migrations:
-  - sourceCluster: my-es-source
-    targetCluster: my-os-target
-    snapshotMigrations:
-      - indices: ["logs-*", "metrics-*"]
-        metadataMigration:
-          enabled: true
-        documentBackfill:
-          enabled: true
+sourceClusters:
+  my-source:
+    endpoint: "https://my-source-domain.us-east-1.es.amazonaws.com"
+    version: "ES 7.10"
+    authConfig:
+      sigv4:
+        region: "us-east-1"
+        service: es
+    snapshotRepo:
+      awsRegion: "us-east-1"
+      s3RepoPathUri: "s3://my-migration-bucket/snapshots"
+      s3RoleArn: "arn:aws:iam::123456789012:role/SnapshotRole"
+
+targetClusters:
+  my-target:
+    endpoint: "https://my-target-domain.us-east-1.es.amazonaws.com"
+    version: "OS 2.11"
+    authConfig:
+      sigv4:
+        region: "us-east-1"
+        service: es
+
+migrationConfigs:
+  - fromSource: my-source
+    toTarget: my-target
+    snapshotExtractAndLoadConfigs:
+      - snapshotConfig:
+          snapshotNameConfig:
+            snapshotNamePrefix: "migration"
+        migrations:
+          - metadataMigrationConfig: {}
+            documentBackfillConfig: {}
 ```
 
-Save and exit (in vi: `Esc`, then `:wq`, then `Enter`).
+### Configuration Reference
 
-## Step 3: Verify cluster connectivity
+| Field | Description |
+|-------|-------------|
+| `version` | Format: `ES 7.10`, `OS 2.11` (prefix + major.minor) |
+| `authConfig.basic.secretName` | K8s secret with `username` and `password` keys |
+| `authConfig.sigv4.region` | AWS region for SigV4 signing |
+| `authConfig.sigv4.service` | `es` for Elasticsearch/OpenSearch domains |
+| `snapshotRepo.s3RoleArn` | Required for AWS managed service sources |
 
-Before submitting the workflow, verify that the source and target clusters are reachable:
-
-```bash
-console clusters connection-check
-```
-
-You should see successful connection status for both clusters. If there are connectivity issues, check your cluster endpoints and credentials in the configuration.
-
-## Step 4: Submit the workflow
-
-Submit your migration workflow:
+## Step 3: Submit the workflow
 
 ```bash
 workflow submit
 ```
 
-You'll see output like:
-
-```
-Initializing workflow from session: default
-Workflow initialized with prefix: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-Submitting workflow to namespace: ma
-Workflow submitted successfully
-  Name: migration-xwz9r
-  Prefix: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-  Namespace: ma
-```
-
-**Important:** Note the workflow name for monitoring.
-
-## Step 5: Monitor workflow progress
-
-Check the status of your workflow:
+## Step 4: Monitor progress
 
 ```bash
 workflow status
 ```
 
-You'll see a tree view showing progress:
+Status symbols:
+- `✓` Succeeded
+- `▶` Running
+- `○` Pending
+- `✗` Failed
+- `⟳` Waiting for approval
 
-```
-[*] Workflow: migration-xwz9r
-  Phase: Running
-  Started: 2024-01-15T10:30:00Z
-
-📋 Workflow Steps
-├── ✓ Initialize (Succeeded)
-├── ▶ Create Snapshot (Running)
-│   ├── ✓ Validate Indexes (Succeeded)
-│   └── ▶ Snapshot Creation (Running)
-├── ○ Register Snapshot (Pending)
-├── ○ Migrate Metadata (Pending)
-└── ○ Restore Documents (Pending)
-```
-
-**Status symbols:**
-
-| Symbol | Meaning |
-|--------|---------|
-| `✓` | Step completed successfully |
-| `▶` | Step currently running |
-| `○` | Step pending (waiting to run) |
-| `✗` | Step failed |
-| `⟳` | Step waiting for approval |
-
-## Step 6: Wait for completion
-
-The workflow runs asynchronously. You can monitor it in several ways:
-
-**Option A: Check manually**
-
-```bash
-workflow status
-```
-
-**Option B: Auto-refresh with watch**
-
-```bash
-watch -n 10 workflow status
-```
-
-(Refreshes every 10 seconds. Press `Ctrl+C` to exit.)
-
-**Option C: Submit with wait flag**
-
-```bash
-workflow submit --wait --timeout 3600
-```
-
-## Step 7: Handle approvals (if required)
-
-If the workflow requires manual approval, you'll see:
-
-```
-├── ⟳ Manual Approval Gate - WAITING FOR APPROVAL
-```
-
-Approve to continue:
+## Step 5: Handle approvals (if required)
 
 ```bash
 workflow approve
 ```
 
-Then check status again:
-
-```bash
-workflow status
-```
-
-## Step 8: Verify success
-
-When complete, you'll see:
-
-```
-[+] Workflow: migration-xwz9r
-  Phase: Succeeded
-  Started: 2024-01-15T10:30:00Z
-  Finished: 2024-01-15T11:45:00Z
-
-📋 Workflow Steps
-├── ✓ Initialize (Succeeded)
-├── ✓ Create Snapshot (Succeeded)
-├── ✓ Register Snapshot (Succeeded)
-├── ✓ Migrate Metadata (Succeeded)
-└── ✓ Restore Documents (Succeeded)
-```
-
-Verify data in your target cluster to confirm the migration succeeded.
-
-## Common scenarios
-
-### Migrate specific indexes only
-
-```yaml
-migrations:
-  - sourceCluster: my-source
-    targetCluster: my-target
-    snapshotMigrations:
-      - indices: ["user-data-*", "application-logs-2024-*"]
-        metadataMigration:
-          enabled: true
-        documentBackfill:
-          enabled: true
-```
-
-### Metadata only (no documents)
-
-```yaml
-migrations:
-  - sourceCluster: my-source
-    targetCluster: my-target
-    snapshotMigrations:
-      - indices: ["*"]
-        metadataMigration:
-          enabled: true
-        documentBackfill:
-          enabled: false
-```
-
-### Multiple index groups
-
-```yaml
-migrations:
-  - sourceCluster: my-source
-    targetCluster: my-target
-    snapshotMigrations:
-      # Critical data with metadata
-      - indices: ["orders-*", "customers-*"]
-        metadataMigration:
-          enabled: true
-        documentBackfill:
-          enabled: true
-      
-      # Logs without metadata
-      - indices: ["logs-*"]
-        metadataMigration:
-          enabled: false
-        documentBackfill:
-          enabled: true
-```
-
-## Troubleshooting
-
-### Configuration won't save
-
-**Problem:** Editor closes but configuration isn't saved.
-
-**Solution:**
-- Save the file before exiting (vi: `Esc` → `:wq` → `Enter`)
-- Check for YAML syntax errors
-
-### Workflow fails to submit
-
-**Problem:** Error: "No workflow configuration found"
-
-**Solution:**
-
-```bash
-# Check if configuration exists
-workflow configure view
-
-# If empty, create one
-workflow configure edit
-```
-
-### Workflow stuck in pending
-
-**Problem:** All steps show "Pending"
-
-**Solution:**
-
-1. Check workflow templates are deployed:
-   ```bash
-   kubectl get workflowtemplates -n ma
-   ```
-
-2. Check pod status:
-   ```bash
-   kubectl get pods -n ma
-   ```
-
-3. View workflow logs:
-   ```bash
-   workflow output
-   ```
-
 ## Quick reference
 
 ```bash
-# Configuration commands
-workflow configure sample --load    # Start with sample
-workflow configure edit            # Edit configuration
-workflow configure view            # Show configuration
-workflow configure clear           # Clear configuration
-
-# Execution commands
-workflow submit                    # Submit workflow
-workflow submit --wait             # Submit and wait for completion
-workflow status                    # Show all workflows
-workflow status                    # Show specific workflow
-workflow output                    # View workflow logs
-
-# Management commands
-workflow approve                   # Approve manual steps
-workflow stop                      # Stop a running workflow
+workflow configure edit      # Edit configuration
+workflow configure view      # Show configuration
+workflow submit              # Submit workflow
+workflow status              # Show workflow status
+workflow approve             # Approve manual steps
+workflow stop                # Stop a running workflow
+workflow output              # View workflow logs
 ```
 
 ## Next steps
 
-Now that you've completed your first migration:
-
-1. Verify data in your target cluster
-2. Learn about [[Backfill Workflow]] for more details on document migration
-3. Review the [[Workflow CLI Overview]] for architectural details
-4. Check [[Troubleshooting]] if you encounter issues
-
-## Getting help
-
-If you encounter issues:
-
-1. Check command help:
-   ```bash
-   workflow --help
-   workflow configure --help
-   workflow submit --help
-   ```
-
-2. Enable verbose logging:
-   ```bash
-   workflow -vv status
-   ```
-
-3. Check workflow logs:
-   ```bash
-   workflow output
-   ```
-
-4. Provide feedback through the [OpenSearch Migrations repository](https://github.com/opensearch-project/opensearch-migrations)
+- [[Backfill Workflow]] - Detailed backfill options
+- [[Troubleshooting]] - Common issues and solutions

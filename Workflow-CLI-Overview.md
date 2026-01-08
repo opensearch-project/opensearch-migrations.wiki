@@ -37,23 +37,33 @@ Instead of running commands step-by-step, you declare what you want to migrate:
 ```yaml
 sourceClusters:
   my-source:
-    endpoint: https://source-cluster:9200
-    version: "7.10.2"
+    endpoint: "https://source-cluster:9200"
+    version: "ES 7.10"
+    authConfig:
+      basic:
+        secretName: source-credentials
+    snapshotRepo:
+      awsRegion: "us-east-1"
+      s3RepoPathUri: "s3://my-bucket/snapshots"
 
 targetClusters:
   my-target:
-    endpoint: https://target-cluster:9200
-    version: "2.11.0"
+    endpoint: "https://target-cluster:9200"
+    version: "OS 2.11"
+    authConfig:
+      basic:
+        secretName: target-credentials
 
-migrations:
-  - sourceCluster: my-source
-    targetCluster: my-target
-    snapshotMigrations:
-      - indices: ["logs-*", "metrics-*"]
-        metadataMigration:
-          enabled: true
-        documentBackfill:
-          enabled: true
+migrationConfigs:
+  - fromSource: my-source
+    toTarget: my-target
+    snapshotExtractAndLoadConfigs:
+      - snapshotConfig:
+          snapshotNameConfig:
+            snapshotNamePrefix: "migration"
+        migrations:
+          - metadataMigrationConfig: {}
+            documentBackfillConfig: {}
 ```
 
 The system determines how to execute the migration based on your configuration.
@@ -167,8 +177,6 @@ workflow approve
 | Command | Description |
 |---------|-------------|
 | `workflow submit` | Submit workflow for execution |
-| `workflow submit --wait` | Submit and wait for completion |
-| `workflow submit --wait --timeout 3600` | Submit with timeout (seconds) |
 
 ### Monitoring commands
 
