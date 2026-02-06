@@ -130,7 +130,7 @@ workflow submit
 
 This command:
 - Validates your configuration
-- Transforms it to Argo Workflow format
+- Transforms it to run as an Argo Workflow
 - Initializes workflow state
 - Submits to Argo Workflows
 - Returns a workflow name for tracking
@@ -151,14 +151,14 @@ Argo Workflows executes the migration in stages:
 Track progress with status commands:
 
 ```bash
-# View all workflows
+# Interactive console to view overall progress, check logs, and approve steps
+workflow manage
+
+# View workflow progress
 workflow status
 
-# Check specific workflow
-workflow status migration-abc123
-
 # Approve manual steps if needed
-workflow approve
+workflow approve <STEP_NAME>
 ```
 
 ## Command reference
@@ -179,20 +179,24 @@ workflow approve
 |---------|-------------|
 | `workflow submit` | Submit workflow for execution |
 
-### Monitoring commands
-
-| Command | Description |
-|---------|-------------|
-| `workflow status` | List all workflows |
-| `workflow status` | Show specific workflow status |
-| `workflow output` | View workflow logs and output |
-
 ### Management commands
 
 | Command | Description |
 |---------|-------------|
-| `workflow approve` | Approve manual approval steps |
+| `workflow manage` | Watch the workflow run.  Approve blocked steps, view logs, and monitor progress within the application |
+| `workflow source.target.metadataMigrate` | Approve a single, specifically named step that is currently blocked |
+| `workflow "*.metadataMigrate"` | Approve all matching currently steps that are currently blocked |
+| `workflow step.a step.b step.c` | Approve multiple steps that are currently blocked |
 | `workflow stop` | Stop a running workflow |
+
+### Monitoring commands
+
+| Command | Description |
+|---------|-------------|
+| `workflow status`          | Show past workflow progress and the state of current tasks |
+| `workflow output`          | View workflow logs across all pods |
+| `workflow output --follow` | View workflow logs across all pods (tasks) as they are written |
+| `workflow output ... -l source=source,task=snapshot` | View logs for snapshot tasks for 'source' |
 
 ### Help commands
 
