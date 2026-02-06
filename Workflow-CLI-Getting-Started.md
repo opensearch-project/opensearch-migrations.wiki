@@ -142,6 +142,7 @@ workflow approve
 workflow configure edit      # Edit configuration
 workflow configure view      # Show configuration
 workflow submit              # Submit workflow
+workflow manage              # Interactive console to view progress and approve steps
 workflow status              # Show workflow status
 workflow approve             # Approve manual steps
 workflow stop                # Stop a running workflow
