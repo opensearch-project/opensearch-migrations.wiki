@@ -81,6 +81,19 @@ curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project
 ./aws-bootstrap.sh
 ```
 
+<details>
+<summary><strong>Build images from source (optional)</strong></summary>
+
+If you need to build container images from source (e.g., for development or testing unreleased changes):
+
+```bash
+rm -f aws-bootstrap.sh && rm -rf opensearch-migrations
+curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project/opensearch-migrations/main/deployment/k8s/aws/aws-bootstrap.sh && chmod +x aws-bootstrap.sh
+./aws-bootstrap.sh --build-images-locally --org-name opensearch-project --branch main
+```
+
+</details>
+
 ### Step 4: Access the Migration Console
 
 Once the bootstrap script completes, you will be automatically exec'd into the Migration Console pod to begin configuring your migration. You should see the welcome message:
