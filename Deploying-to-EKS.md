@@ -84,29 +84,23 @@ curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project
 <details>
 <summary><strong>Build images from source (optional)</strong></summary>
 
-If you need to build container images from source (e.g., for development or testing unreleased changes):
-
-```bash
-rm -f aws-bootstrap.sh && rm -rf opensearch-migrations
-curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project/opensearch-migrations/main/deployment/k8s/aws/aws-bootstrap.sh && chmod +x aws-bootstrap.sh
-./aws-bootstrap.sh --build-images-locally --org-name opensearch-project --branch main
-```
+See [this README](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/k8s/aws/README.md) if need to build container images from source (e.g., for development or testing unreleased changes).
 
 </details>
 
 ### Step 4: Access the Migration Console
 
-Once the bootstrap script completes, you will be automatically exec'd into the Migration Console pod to begin configuring your migration. You should see the welcome message:
-
-```
-Welcome to the Migration Assistant Console
-```
-
-If you need to reconnect later:
+At the completion of the bootstrap script, the Helm chart should be installed and you're ready to start using the Migration Assistant.  You can connect to the Migration Console with these commands.  These commands can be run from the cloudshell or anywhere else that you have credentials loaded and kubectl installed.
 
 ```bash
 aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>-<REGION>
 kubectl exec -it migration-console-0 -n ma -- /bin/bash
+```
+
+The first command above sets a global context for the current user and the second one runs a bash shell on the Migration Console pod.  You should see the following message followed by a prompt.
+
+```
+Welcome to the Migration Assistant Console
 ```
 
 ## Next steps
