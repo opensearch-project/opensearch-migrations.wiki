@@ -23,72 +23,51 @@ Migration Assistant on EKS can be deployed using CloudFormation with two VPC opt
 
 ## Installation
 
-### Step 1: Deploy the CloudFormation template
+### Step 1: Access AWS CloudShell
 
-Before deploying, ensure you are logged into the AWS Console with an IAM role that has permissions to deploy CloudFormation stacks in the account where you want to deploy Migration Assistant.
+Open AWS CloudShell from the AWS Console, using the account and identity that should do the EKS/Migration Assistant deployment. This provides a terminal with AWS CLI pre-configured.
 
-Deploy the Migration Assistant infrastructure using one of the CloudFormation quick-launch links below:
+> **Alternative**: If you don't have access to CloudShell, you can run the commands from any terminal with the AWS CLI and kubectl installed. Ensure you have the account credentials loaded.
 
-| Deployment Option | Description | Launch Link |
-|-------------------|-------------|-------------|
-| **Create VPC** | Creates a new VPC with all required networking | [Launch in new VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-create-vpc-eks.template&redirectId=SolutionWeb) |
-| **Import VPC** | Uses an existing VPC (requires proper subnet and security group configuration) | [Launch in existing VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-import-vpc-eks.template&redirectId=SolutionWeb) |
+### Step 2: Run the bootstrap script
 
-> **Note**: The links above default to the `us-east-1` region. After clicking a link, update the region in the AWS Console header if you want to deploy in a different region.
-
-Follow the CloudFormation wizard to configure parameters and deploy the stack.
-
-<details>
-<summary><strong>Building from source code (advanced)</strong></summary>
-
-If you need to deploy from source code (e.g., for development or customization), you can generate the CloudFormation templates locally:
-
-```bash
-# Within the opensearch-migrations repo
-cd deployment/migration-assistant-solution
-npm install --dev
-npx cdk synth "*"
-```
-
-This generates the following templates in the `cdk.out` folder:
-- `Migration-Assistant-Infra-Create-VPC-eks` - Creates a new VPC
-- `Migration-Assistant-Infra-Import-VPC-eks` - Uses an existing VPC
-
-Deploy the template via the AWS CloudFormation Console:
-1. Navigate to CloudFormation in the AWS Console
-2. Click **Create stack** → **With new resources**
-3. Select **Upload a template file**
-4. Upload the appropriate template from `cdk.out`
-5. Follow the wizard to configure parameters and deploy
-
-</details>
-
-### Step 2: Access AWS CloudShell
-
-Open AWS CloudShell from the AWS Console. This provides a terminal with AWS CLI pre-configured.
-
-> **Alternative**: If you don't have access to CloudShell, you can run the commands from any terminal with the AWS CLI and kubectl installed. Ensure you have the same credentials loaded that you used to deploy the CloudFormation stack, and that your CLI is configured for the same region.
-
-**Note**: See the [Debugging kubectl access](#debugging-kubectl-access) section if you encounter issues performing kubectl commands.
-
-### Step 3: Run the bootstrap script
-
-Download and run the bootstrap script to install Migration Assistant into EKS:
+**Download** the bootstrap script to install Migration Assistant into EKS:
 
 ```bash
 rm -f aws-bootstrap.sh && rm -rf opensearch-migrations
 curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project/opensearch-migrations/main/deployment/k8s/aws/aws-bootstrap.sh && chmod +x aws-bootstrap.sh
-./aws-bootstrap.sh
 ```
 
-<details>
-<summary><strong>Build images from source (optional)</strong></summary>
+`./aws-bootstrap.sh` deploys an EKS cluster using a CloudFormation template, followed by a Helm chart, and CloudWatch dashboards.  
 
-See [this README](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/k8s/aws/README.md) if need to build container images from source (e.g., for development or testing unreleased changes).
+`./aws-bootstrap.sh --help` shows available options, including the CloudFormation template to deploy (e.g. `--deploy-create-vpc-cfn`, etc).  The script will show possible values for any required flags or values that are missing (e.g. vpc or subnet ids).
+
+<details>
+<summary><strong>CloudFormation Templates (info)</strong></summary>
+
+Two CloudFormation templates are published.  One of these will deployed with the appropriate --deploy flags.
+  
+* [Create VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-create-vpc-eks.template&redirectId=SolutionWeb): Creates a new VPC with all required networking
+* [Import VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-import-vpc-eks.template&redirectId=SolutionWeb): Uses an existing VPC (requires proper subnet and security group configuration)
+
+If you choose to install the CloudFormation from the CloudFormation links above, use `-skip-cfn-deploy` when running aws-bootstrap.sh.  The links in the table above default to the `us-east-1` region. After clicking a link, update the region in the AWS Console header if you want to deploy in a different region.
+</details>
+
+<details>
+<summary><strong>Building from source code (advanced)</strong></summary>
+
+If you need to deploy from source code (e.g., for development or customization), you can generate the CloudFormation templates, images, and the helm resources locally:
+
+```bash
+git clone https://github.com/opensearch-project/opensearch-migrations
+./opensearch-migrations/deployment/k8s/aws/aws-bootstrap.sh --deploy-create-vpc-cfn --stack-name STACK_NAME --build-cfn --build-images --build-chart-and-dashboards
+```
+
+See [this README](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/k8s/aws/README.md) for more information for how to build from source.
 
 </details>
 
-### Step 4: Access the Migration Console
+### Step 3: Access the Migration Console
 
 At the completion of the bootstrap script, the Helm chart should be installed and you're ready to start using the Migration Assistant.  You can connect to the Migration Console with these commands.  These commands can be run from the cloudshell or anywhere else that you have credentials loaded and kubectl installed.
 
