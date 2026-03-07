@@ -40,14 +40,14 @@ sourceClusters:
     authConfig:
       basic:
         secretName: source-credentials
-    snapshotRepo:
-      awsRegion: "us-east-1"
-      s3RepoPathUri: "s3://my-bucket/snapshots"
+    snapshotRepos:
+      my-repo:
+        awsRegion: "us-east-1"
+        s3RepoPathUri: "s3://my-bucket/snapshots"
 
 targetClusters:
   my-target:
     endpoint: "https://target-cluster:9200"
-    version: "OS 2.11"
     authConfig:
       basic:
         secretName: target-credentials
@@ -57,6 +57,7 @@ migrationConfigs:
     toTarget: my-target
     snapshotExtractAndLoadConfigs:
       - snapshotConfig:
+          repoName: "my-repo"
           snapshotNameConfig:
             snapshotNamePrefix: "migration"
         createSnapshotConfig: {}
@@ -117,10 +118,11 @@ sourceClusters:
       sigv4:
         region: "us-east-1"
         service: es
-    snapshotRepo:
-      awsRegion: "us-east-1"
-      s3RepoPathUri: "s3://my-bucket/snapshots"
-      s3RoleArn: "arn:aws:iam::123456789012:role/SnapshotRole"
+    snapshotRepos:
+      my-repo:
+        awsRegion: "us-east-1"
+        s3RepoPathUri: "s3://my-bucket/snapshots"
+        s3RoleArn: "arn:aws:iam::123456789012:role/SnapshotRole"
 ```
 
 ## Running a backfill workflow
@@ -184,6 +186,7 @@ If you have an existing snapshot, reference it instead of creating a new one:
 ```yaml
 snapshotExtractAndLoadConfigs:
   - snapshotConfig:
+      repoName: "my-repo"
       snapshotNameConfig:
         externallyManagedSnapshot: "my-existing-snapshot-name"
     migrations:

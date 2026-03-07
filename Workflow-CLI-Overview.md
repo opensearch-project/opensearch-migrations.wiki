@@ -42,14 +42,14 @@ sourceClusters:
     authConfig:
       basic:
         secretName: source-credentials
-    snapshotRepo:
-      awsRegion: "us-east-1"
-      s3RepoPathUri: "s3://my-bucket/snapshots"
+    snapshotRepos:
+      my-repo:
+        awsRegion: "us-east-1"
+        s3RepoPathUri: "s3://my-bucket/snapshots"
 
 targetClusters:
   my-target:
     endpoint: "https://target-cluster:9200"
-    version: "OS 2.11"
     authConfig:
       basic:
         secretName: target-credentials
@@ -59,6 +59,7 @@ migrationConfigs:
     toTarget: my-target
     snapshotExtractAndLoadConfigs:
       - snapshotConfig:
+          repoName: "my-repo"
           snapshotNameConfig:
             snapshotNamePrefix: "migration"
         createSnapshotConfig: {}
@@ -158,7 +159,7 @@ workflow manage
 workflow status
 
 # Approve manual steps if needed
-workflow approve <STEP_NAME>
+workflow approve <TASK_NAMES>
 ```
 
 ## Command reference
@@ -184,9 +185,9 @@ workflow approve <STEP_NAME>
 | Command | Description |
 |---------|-------------|
 | `workflow manage` | Watch the workflow run.  Approve blocked steps, view logs, and monitor progress within the application |
-| `workflow source.target.metadataMigrate` | Approve a single, specifically named step that is currently blocked |
-| `workflow "*.metadataMigrate"` | Approve all matching currently steps that are currently blocked |
-| `workflow step.a step.b step.c` | Approve multiple steps that are currently blocked |
+| `workflow approve source.target.metadataMigrate` | Approve a single, specifically named step that is currently blocked |
+| `workflow approve "*.metadataMigrate"` | Approve all matching steps that are currently blocked |
+| `workflow approve step.a step.b step.c` | Approve multiple steps that are currently blocked |
 | `workflow stop` | Stop a running workflow |
 
 ### Monitoring commands

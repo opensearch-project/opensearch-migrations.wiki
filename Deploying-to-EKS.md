@@ -266,15 +266,15 @@ sourceClusters:
       sigv4:
         region: "us-east-1"
         service: es
-    snapshotRepo:
-      awsRegion: "us-east-1"
-      s3RepoPathUri: "s3://migrations-default-123456789012-dev-us-east-1/snapshots"
-      s3RoleArn: "arn:aws:iam::123456789012:role/migration-eks-cluster-dev-us-east-1-snapshot-role"
+    snapshotRepos:
+      my-repo:
+        awsRegion: "us-east-1"
+        s3RepoPathUri: "s3://migrations-default-123456789012-dev-us-east-1/snapshots"
+        s3RoleArn: "arn:aws:iam::123456789012:role/migration-eks-cluster-dev-us-east-1-snapshot-role"
 
 targetClusters:
   my-target:
     endpoint: "https://my-target-domain.us-east-1.es.amazonaws.com"
-    version: "OS 2.11"
     authConfig:
       sigv4:
         region: "us-east-1"
@@ -285,6 +285,7 @@ migrationConfigs:
     toTarget: my-target
     snapshotExtractAndLoadConfigs:
       - snapshotConfig:
+          repoName: "my-repo"
           snapshotNameConfig:
             snapshotNamePrefix: "migration"
         createSnapshotConfig: {}
@@ -306,7 +307,6 @@ For Amazon OpenSearch Service domains with IAM authentication, configure your wo
 targetClusters:
   my-aos-target:
     endpoint: https://search-my-domain-xxx.us-east-1.es.amazonaws.com
-    version: "2.11"
     authConfig:
       sigv4:
         region: us-east-1

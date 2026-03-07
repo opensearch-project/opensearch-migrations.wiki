@@ -36,14 +36,14 @@ sourceClusters:
     authConfig:
       basic:
         secretName: source-cluster-credentials
-    snapshotRepo:
-      awsRegion: "us-east-1"
-      s3RepoPathUri: "s3://my-migration-bucket/snapshots"
+    snapshotRepos:
+      my-repo:
+        awsRegion: "us-east-1"
+        s3RepoPathUri: "s3://my-migration-bucket/snapshots"
 
 targetClusters:
   my-target:
     endpoint: "https://target-cluster:9200"
-    version: "OS 2.11"
     authConfig:
       basic:
         secretName: target-cluster-credentials
@@ -53,6 +53,7 @@ migrationConfigs:
     toTarget: my-target
     snapshotExtractAndLoadConfigs:
       - snapshotConfig:
+          repoName: "my-repo"
           snapshotNameConfig:
             snapshotNamePrefix: "migration"
         createSnapshotConfig: {}
@@ -74,15 +75,15 @@ sourceClusters:
       sigv4:
         region: "us-east-1"
         service: es
-    snapshotRepo:
-      awsRegion: "us-east-1"
-      s3RepoPathUri: "s3://my-migration-bucket/snapshots"
-      s3RoleArn: "arn:aws:iam::123456789012:role/SnapshotRole"
+    snapshotRepos:
+      my-repo:
+        awsRegion: "us-east-1"
+        s3RepoPathUri: "s3://my-migration-bucket/snapshots"
+        s3RoleArn: "arn:aws:iam::123456789012:role/SnapshotRole"
 
 targetClusters:
   my-target:
     endpoint: "https://my-target-domain.us-east-1.es.amazonaws.com"
-    version: "OS 2.11"
     authConfig:
       sigv4:
         region: "us-east-1"
@@ -93,6 +94,7 @@ migrationConfigs:
     toTarget: my-target
     snapshotExtractAndLoadConfigs:
       - snapshotConfig:
+          repoName: "my-repo"
           snapshotNameConfig:
             snapshotNamePrefix: "migration"
         createSnapshotConfig: {}
@@ -105,11 +107,14 @@ migrationConfigs:
 
 | Field | Description |
 |-------|-------------|
-| `version` | Format: `ES 7.10`, `OS 2.11` (prefix + major.minor) |
+| `version` | Source cluster only. Format: `ES 7.10`, `OS 2.11` (prefix + major.minor) |
 | `authConfig.basic.secretName` | K8s secret with `username` and `password` keys |
 | `authConfig.sigv4.region` | AWS region for SigV4 signing |
 | `authConfig.sigv4.service` | `es` for Elasticsearch/OpenSearch domains |
-| `snapshotRepo.s3RoleArn` | Required for AWS managed service sources |
+| `authConfig.mtls.caCert` | CA certificate for mutual TLS authentication |
+| `authConfig.mtls.clientSecretName` | K8s secret containing client certificate and key |
+| `snapshotRepos.<name>.s3RoleArn` | Required for AWS managed service sources |
+| `snapshotConfig.repoName` | Must match a key in `snapshotRepos` on the source cluster |
 
 ## Step 3: Submit the workflow
 
@@ -133,8 +138,10 @@ Status symbols:
 ## Step 5: Handle approvals (if required)
 
 ```bash
-workflow approve
+workflow approve <TASK_NAMES>
 ```
+
+Each task name can be an exact name or glob pattern (e.g., `*.metadataMigrate`).
 
 ## Quick reference
 
@@ -144,7 +151,7 @@ workflow configure view      # Show configuration
 workflow submit              # Submit workflow
 workflow manage              # Interactive console to view progress and approve steps
 workflow status              # Show workflow status
-workflow approve             # Approve manual steps
+workflow approve <TASK_NAMES>  # Approve manual steps (supports glob patterns)
 workflow stop                # Stop a running workflow
 workflow output              # View workflow logs
 ```
