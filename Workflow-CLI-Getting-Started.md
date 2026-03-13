@@ -103,6 +103,24 @@ migrationConfigs:
             documentBackfillConfig: {}
 ```
 
+### Amazon OpenSearch Serverless Target Example
+
+Amazon OpenSearch Serverless collections must be pre-created via the AWS Console or API before migration. Index metadata (mappings, settings) can be migrated within an existing collection.
+
+To target a Serverless collection, use `service: aoss` in the target cluster's SigV4 auth config and drop the `version` field:
+
+```yaml
+targetClusters:
+  my-serverless-target:
+    endpoint: "https://<collection-id>.us-east-1.aoss.amazonaws.com"
+    authConfig:
+      sigv4:
+        region: "us-east-1"
+        service: aoss
+```
+
+> **Note:** The dedicated RFS work coordinator is used automatically when targeting Serverless (default behavior). TIMESERIES and VECTOR collection types use server-generated document IDs; SEARCH collections preserve source IDs.
+
 ### Configuration Reference
 
 | Field | Description |
@@ -110,7 +128,7 @@ migrationConfigs:
 | `version` | Source cluster only. Format: `ES 7.10`, `OS 2.11` (prefix + major.minor) |
 | `authConfig.basic.secretName` | K8s secret with `username` and `password` keys |
 | `authConfig.sigv4.region` | AWS region for SigV4 signing |
-| `authConfig.sigv4.service` | `es` for Elasticsearch/OpenSearch domains |
+| `authConfig.sigv4.service` | `es` for Elasticsearch/OpenSearch domains, `aoss` for Amazon OpenSearch Serverless |
 | `authConfig.mtls.caCert` | CA certificate for mutual TLS authentication |
 | `authConfig.mtls.clientSecretName` | K8s secret containing client certificate and key |
 | `snapshotRepos.<name>.s3RoleArn` | Required for AWS managed service sources |

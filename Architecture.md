@@ -100,6 +100,18 @@ RFS is the document migration engine:
 - **Parallel processing**: Multiple workers process indexes concurrently (max 1 worker per shard)
 - **Resumable**: Can resume from last checkpoint on failure
 
+### RFS Work Coordinator
+
+By default, Migration Assistant deploys a dedicated single-node OpenSearch 3.x cluster (as a Kubernetes StatefulSet) to manage work coordination for document backfill. This coordinator handles shard assignments, lease tracking, and completion status. It is:
+
+- Automatically deployed before backfill begins
+- Automatically torn down after backfill completes
+- Isolated from the target cluster, preventing coordination writes from competing with bulk indexing
+
+This architecture enables migration to targets that don't support OpenSearch index operations for coordination, such as Amazon OpenSearch Serverless.
+
+To use the target cluster for coordination instead, set `useTargetClusterForWorkCoordination: true` in `documentBackfillConfig`.
+
 ## Related pages
 
 - [[Home]] - Migration Assistant overview

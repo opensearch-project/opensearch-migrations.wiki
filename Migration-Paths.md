@@ -29,9 +29,11 @@ Migration Assistant supports the following deployment platforms:
 |----------|--------|--------|
 | Self-managed (on-premises) | ✓ | ✓ |
 | Amazon OpenSearch Service | ✓ | ✓ |
-| Amazon OpenSearch Serverless | ✗ | ✗ |
+| Amazon OpenSearch Serverless | ✗ | ✓ |
 | Elastic Cloud | ✓ | ✓ |
 | AWS EC2 | ✓ | ✓ |
+
+> **Note:** Amazon OpenSearch Serverless is supported as a target for document backfill and index metadata migration. Serverless collections must be pre-created via the AWS API; index creation within a collection is handled by the metadata migration tool. A dedicated RFS work coordinator is required (default behavior when `useTargetClusterForWorkCoordination` is `false`). TIMESERIES and VECTOR collection types use server-generated document IDs; SEARCH collections preserve source IDs.
 
 ## Component support
 

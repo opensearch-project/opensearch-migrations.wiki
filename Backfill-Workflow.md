@@ -105,6 +105,21 @@ migrations:
     # omit metadataMigrationConfig to skip metadata migration
 ```
 
+#### Work coordination mode
+
+By default, a dedicated single-node OpenSearch coordinator cluster is deployed to manage work coordination (shard assignments, lease tracking, completion status). This isolates coordination traffic from the target cluster and is required when migrating to Amazon OpenSearch Serverless.
+
+```yaml
+# Use dedicated coordinator (default - recommended)
+documentBackfillConfig: {}
+
+# Use target cluster for coordination
+documentBackfillConfig:
+  useTargetClusterForWorkCoordination: true
+```
+
+Use `useTargetClusterForWorkCoordination: true` when the coordination index overhead on the target is acceptable and you want fewer deployed resources. The dedicated coordinator (default) is recommended for production migrations and required for Amazon OpenSearch Serverless targets.
+
 #### S3 snapshot configuration for AWS Managed Service
 
 When using Amazon OpenSearch Service or Amazon Elasticsearch Service, include `s3RoleArn`:
