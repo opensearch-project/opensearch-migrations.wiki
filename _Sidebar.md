@@ -15,10 +15,11 @@
 7. [[Workflow CLI Overview]]
 8. [[Workflow CLI Getting Started]]
 9. [[Backfill Workflow]]
+10. [[Capture and Replay Workflow]]
 
 ### Reference
 
-10. [[Troubleshooting]]
+11. [[Troubleshooting]]
 
 ---
 
