@@ -258,7 +258,7 @@ This shows the complete configuration schema with inline documentation for your 
 
 ### Slow backfill
 
-**Check RFS worker count**: More workers increase parallelism but require more target cluster capacity.
+**Check RFS worker count**: More workers increase parallelism. Since RFS reads from the snapshot in S3 (not the source cluster), adding workers has no impact on the source — the bottleneck is almost always the target cluster's indexing capacity.
 
 **Monitor target cluster**:
 - Indexing rate (documents/second)
@@ -266,13 +266,15 @@ This shows the complete configuration schema with inline documentation for your 
 - Disk I/O
 - Rejected indexing requests (thread pool queue full)
 
-**Network bandwidth**: Cross-region migrations are limited by network throughput.
+**S3 read throughput**: Rarely a bottleneck, but cross-region reads are slower. Ensure the snapshot S3 bucket is in the same region as the migration workers.
 
 ### Slow snapshots
 
-**S3 throughput**: Large snapshots may be limited by S3 request rates.
+The initial snapshot creation is the only step that touches the source cluster.
 
-**Source cluster load**: Snapshots compete with production traffic. Consider running during low-traffic periods.
+**Source cluster load**: Snapshot creation does compete with production traffic on the source. Consider running during low-traffic periods or throttling with `maxSnapshotRateMbPerNode`.
+
+**S3 throughput**: Large snapshots may be limited by S3 request rates.
 
 **Snapshot size**: Initial snapshots are full; subsequent snapshots are incremental and faster.
 

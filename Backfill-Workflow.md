@@ -126,12 +126,12 @@ This means you don't lose progress on large migrations if a failure occurs.
 
 ### Parallelism
 
-RFS runs multiple workers in parallel. Higher parallelism increases throughput but also increases load on both source snapshots and target cluster.
+RFS runs multiple workers in parallel, each reading shard data directly from the snapshot in S3. Because workers read from object storage — not the source cluster — scaling up workers has **zero impact on the source cluster**. The only constraint on parallelism is the target cluster's indexing capacity and available Kubernetes resources.
 
 Consider:
-- Target cluster indexing capacity
-- Available Kubernetes node resources
-- Network bandwidth
+- Target cluster indexing capacity (the usual bottleneck)
+- Available Kubernetes node resources (CPU, memory for workers)
+- S3 read throughput (rarely a bottleneck)
 
 Start with defaults and increase if the target cluster has headroom.
 
@@ -148,9 +148,10 @@ Workflow pods use default resource requests and limits. For large migrations, yo
 | Factor | Impact |
 |--------|--------|
 | Total data volume | Primary factor |
-| Number of shards | Affects parallelism granularity |
+| Number of shards | Determines maximum parallelism (1 worker per shard) |
 | Document size | Larger documents = slower indexing |
-| Target cluster capacity | Indexing throughput ceiling |
+| Target cluster capacity | Indexing throughput is usually the bottleneck |
+| S3 read throughput | Rarely a bottleneck; scales with worker count |
 | Network bandwidth | Data transfer speed |
 
 ## Monitoring during backfill
