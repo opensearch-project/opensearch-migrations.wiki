@@ -130,10 +130,8 @@ workflow output
 # Stream logs in real-time
 workflow output --follow
 
-# Filter logs by task type
+# Filter logs by task (use tab-completion on -l to see available labels)
 workflow output -l task=snapshot
-workflow output -l task=metadata
-workflow output -l task=rfs
 ```
 
 ### Snapshot creation failures

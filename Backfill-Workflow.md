@@ -157,17 +157,14 @@ Workflow pods use default resource requests and limits. For large migrations, yo
 ## Monitoring during backfill
 
 ```bash
-# Interactive monitoring
+# Interactive TUI — view progress, approve steps, tail logs
 workflow manage
 
-# Check overall status
+# Check workflow status
 workflow status
 
-# Stream logs
+# Stream logs (use tab-completion on -l to discover available label filters)
 workflow output --follow
-
-# Filter to RFS task logs
-workflow output -l task=rfs
 ```
 
 ## Next steps

@@ -239,10 +239,7 @@ The workflow will restart. For document backfill, RFS checkpoints allow resuming
 | `workflow output --follow` | Stream logs as they are written |
 | `workflow output -l key=value` | Filter logs using label selectors |
 
-Label selectors for `workflow output`:
-- `-l source=<source-name>` — logs from a specific source cluster
-- `-l task=<task-type>` — logs from a specific task type (snapshot, metadata, rfs, etc.)
-- `-l source=my-source,task=snapshot` — combine selectors
+Label selectors for `workflow output` use tab-completion to discover available keys and values for your workflow. The `-l` flag auto-prefixes keys with `migrations.opensearch.org/`.
 
 ### Help commands
 
