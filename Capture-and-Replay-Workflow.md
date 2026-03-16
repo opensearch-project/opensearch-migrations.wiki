@@ -17,22 +17,13 @@ If you can tolerate a brief write pause, [[Backfill Workflow]] alone is simpler.
 
 Capture and Replay deploys three components, all managed by Migration Assistant on Kubernetes:
 
-```
-                    ┌──────────────┐
-Clients ──────────► │ Capture Proxy│──────────► Source Cluster
-                    │   (fleet)    │
-                    └──────┬───────┘
-                           │ records traffic
-                           ▼
-                    ┌──────────────┐
-                    │    Kafka     │
-                    └──────┬───────┘
-                           │ replays traffic
-                           ▼
-                    ┌──────────────┐
-                    │   Traffic    │──────────► Target Cluster
-                    │   Replayer   │
-                    └──────────────┘
+```mermaid
+flowchart LR
+    Clients --> Proxy[Capture Proxy\nfleet]
+    Proxy --> Source[Source Cluster]
+    Proxy -- records traffic --> Kafka
+    Kafka -- replays traffic --> Replayer[Traffic Replayer]
+    Replayer --> Target[Target Cluster]
 ```
 
 ### Capture Proxy
