@@ -1,11 +1,24 @@
-<!-- Document: Topic -->
 # Migration Paths
 
 This page describes the supported migration paths, version compatibility, and what components can be migrated using Migration Assistant.
 
-## Supported source and target versions
+## Determining your source version
 
-Migration Assistant supports migrations from the following source platforms to OpenSearch:
+Before configuring a migration, identify your source cluster version:
+
+```bash
+# Query the cluster directly
+curl -s <source-endpoint>/ | jq '.version.number'
+
+# For Kubernetes deployments, check the image tag
+kubectl get pods -n <namespace> -o jsonpath='{.items[*].spec.containers[*].image}'
+```
+
+Use the version string format expected by Migration Assistant configuration:
+- Elasticsearch: `ES 7.10`, `ES 6.8`, `ES 8.12`
+- OpenSearch: `OS 1.3`, `OS 2.11`
+
+## Supported source and target versions
 
 | Source Platform | Source Versions | Target Versions |
 |-----------------|-----------------|-----------------|
@@ -13,17 +26,32 @@ Migration Assistant supports migrations from the following source platforms to O
 | OpenSearch | 1.x | OpenSearch 1.x, 2.x, 3.x |
 | OpenSearch | 2.x | OpenSearch 2.x, 3.x |
 
-### Version notes
+### Version-specific guidance
 
-- **Elasticsearch 1.x - 5.x**: Legacy versions may require additional compatibility handling
-- **Elasticsearch 6.x**: Requires handling for multiple mapping types per index
-- **Elasticsearch 7.x**: Most compatible path due to shared codebase with OpenSearch 1.0
-- **Elasticsearch 8.x**: Supported with compatibility handling for post-fork features
-- **OpenSearch to OpenSearch**: Useful for cluster consolidation or major version upgrades
+**Elasticsearch 1.x - 5.x:**
+- Legacy versions with significant mapping and settings differences
+- Test with a subset of indexes first using index allowlists
+- Some index settings may not be compatible and will be skipped
+
+**Elasticsearch 6.x:**
+- Requires handling for multiple mapping types per index
+- Configure `multiTypeBehavior` in your migration config to specify how to handle multi-type indexes (e.g., merge types, split to separate indexes, or fail)
+- Run `workflow configure edit` to see available options
+
+**Elasticsearch 7.x:**
+- Most compatible path due to shared codebase with OpenSearch 1.0
+- Generally requires no special configuration
+
+**Elasticsearch 8.x:**
+- Supported with compatibility handling for post-fork features
+- Some 8.x-specific features may not have OpenSearch equivalents
+- Test metadata migration first to identify incompatibilities
+
+**OpenSearch to OpenSearch:**
+- Useful for cluster consolidation or major version upgrades
+- Most straightforward migration path
 
 ## Supported platforms
-
-Migration Assistant supports the following deployment platforms:
 
 | Platform | Source | Target |
 |----------|--------|--------|
@@ -33,13 +61,11 @@ Migration Assistant supports the following deployment platforms:
 | Elastic Cloud | ✓ | ✓ |
 | AWS EC2 | ✓ | ✓ |
 
-> **Note:** Amazon OpenSearch Serverless is supported as a target for document backfill and index metadata migration. Serverless collections must be pre-created via the AWS API; index creation within a collection is handled by the metadata migration tool. A dedicated RFS work coordinator is required (default behavior when `useTargetClusterForWorkCoordination` is `false`). TIMESERIES and VECTOR collection types use server-generated document IDs; SEARCH collections preserve source IDs.
+> **Note:** Amazon OpenSearch Serverless is supported as a target for document backfill and index metadata migration. Serverless collections must be pre-created via the AWS API; index creation within a collection is handled by the metadata migration tool. TIMESERIES and VECTOR collection types use server-generated document IDs; SEARCH collections preserve source IDs.
 
 ## Component support
 
 ### Fully supported
-
-The following components are fully supported for migration:
 
 | Component | Description |
 |-----------|-------------|
@@ -52,8 +78,6 @@ The following components are fully supported for migration:
 | **Aliases** | Index aliases and their configurations |
 
 ### Not supported
-
-The following components are **not** migrated automatically:
 
 | Component | Reason | Workaround |
 |-----------|--------|------------|
@@ -69,12 +93,12 @@ The following components are **not** migrated automatically:
 
 ## Pre-migration checklist
 
-Before starting your migration:
-
-- [ ] Verify source and target versions are compatible
-- [ ] Identify components that need manual migration
-- [ ] Test migration with a subset of data
-- [ ] Document any custom configurations to recreate
+- [ ] **Verify versions**: Confirm source and target versions are in the compatibility matrix above
+- [ ] **Determine source version**: Run `curl <source-endpoint>/` and note the version string
+- [ ] **Identify unsupported components**: Review the "Not supported" table and plan manual migration for those items
+- [ ] **Plan index scope**: Decide which indexes to migrate; use index allowlists to exclude system indexes or test with a subset first
+- [ ] **Test with subset**: Configure an index allowlist with 1-2 representative indexes and run a test migration
+- [ ] **Check for multi-type indexes** (ES 6.x): If migrating from ES 6.x, identify indexes with multiple mapping types
 
 ## Next steps
 

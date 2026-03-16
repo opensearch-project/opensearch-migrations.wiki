@@ -1,7 +1,6 @@
-<!-- Document: Topic -->
 # Workflow CLI Overview
 
-The Workflow CLI provides a declarative, workflow-driven approach to managing OpenSearch migrations on Kubernetes. Instead of running individual commands, you define your migration configuration in YAML and submit it as a workflow that Argo Workflows orchestrates.
+The Workflow CLI provides a declarative, workflow-driven approach to managing OpenSearch migrations on Kubernetes. Instead of running individual commands, you define your migration configuration and submit it as a workflow that Argo Workflows orchestrates.
 
 ## What is the Workflow CLI
 
@@ -26,62 +25,21 @@ aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>
 kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
-Then run `workflow` commands from within the pod. The CLI abstracts the complexity of Kubernetes and Argo Workflows, providing a simple interface for migration tasks.
+Then run `workflow` commands from within the pod.
 
 ## Key concepts
 
 ### Declarative configuration
 
-Instead of running commands step-by-step, you declare what you want to migrate:
+Instead of running commands step-by-step, you declare what you want to migrate. The configuration schema defines source clusters, target clusters, authentication, snapshot repositories, and migration options.
 
-```yaml
-sourceClusters:
-  my-source:
-    endpoint: "https://source-cluster:9200"
-    version: "ES 7.10"
-    authConfig:
-      basic:
-        secretName: source-credentials
-    snapshotRepos:
-      my-repo:
-        awsRegion: "us-east-1"
-        s3RepoPathUri: "s3://my-bucket/snapshots"
+To see the complete configuration schema for your installed version:
 
-targetClusters:
-  my-target:
-    endpoint: "https://target-cluster:9200"
-    authConfig:
-      basic:
-        secretName: target-credentials
-
-migrationConfigs:
-  - fromSource: my-source
-    toTarget: my-target
-    snapshotExtractAndLoadConfigs:
-      - snapshotConfig:
-          repoName: "my-repo"
-          snapshotNameConfig:
-            snapshotNamePrefix: "migration"
-        createSnapshotConfig: {}
-        migrations:
-          - metadataMigrationConfig: {}
-            documentBackfillConfig: {}
+```bash
+workflow configure sample
 ```
 
 The system determines how to execute the migration based on your configuration.
-
-### Workflow templates
-
-Pre-built workflow templates handle common migration scenarios:
-
-| Template | Description |
-|----------|-------------|
-| **Full migration** | Snapshots, metadata, and document backfill |
-| **Snapshot migration** | Create and restore snapshots |
-| **Metadata migration** | Migrate index templates and settings |
-| **Document bulk load** | Efficient document loading using RFS |
-
-These templates are pre-deployed on your Kubernetes cluster and don't need to be managed individually.
 
 ### Argo Workflows orchestration
 
@@ -91,6 +49,7 @@ Argo Workflows provides:
 - **Retry logic**: Automatic retry on transient failures
 - **Progress tracking**: Visual workflow status
 - **Resource management**: Controlled pod scheduling
+- **Approval gates**: Human checkpoints before critical operations
 
 You don't interact with Argo Workflows directly—the Workflow CLI handles this for you.
 
@@ -108,10 +67,10 @@ This state is managed automatically; you don't need to interact with it directly
 
 ### 1. Configuration phase
 
-You create a migration configuration file using the `workflow configure` commands:
+Create a migration configuration using the `workflow configure` commands:
 
 ```bash
-# Load a sample configuration
+# Load a sample configuration as your starting point
 workflow configure sample --load
 
 # Edit the configuration
@@ -134,7 +93,7 @@ This command:
 - Transforms it to run as an Argo Workflow
 - Initializes workflow state
 - Submits to Argo Workflows
-- Returns a workflow name for tracking
+- Prints the workflow name for tracking (runs asynchronously)
 
 ### 3. Execution phase
 
@@ -152,7 +111,7 @@ Argo Workflows executes the migration in stages:
 Track progress with status commands:
 
 ```bash
-# Interactive console to view overall progress, check logs, and approve steps
+# Interactive TUI to view progress, check logs, and approve steps
 workflow manage
 
 # View workflow progress
@@ -162,13 +121,94 @@ workflow status
 workflow approve <TASK_NAMES>
 ```
 
+## The `workflow manage` TUI
+
+The `workflow manage` command launches an interactive terminal interface for monitoring and controlling your workflow:
+
+- **Live status view**: See all workflow steps and their current state
+- **Log viewer**: Drill into logs for any step without leaving the interface
+- **Approval handling**: Approve pending steps directly from the TUI
+- **Progress tracking**: Watch steps transition through states in real-time
+
+This is the recommended way to monitor long-running migrations.
+
+## Approval gates
+
+Certain workflow steps require manual approval before proceeding. This provides checkpoints to verify the migration is progressing correctly.
+
+### When approvals happen
+
+- Before metadata migration (to verify snapshot completed correctly)
+- Before document backfill (to verify metadata migrated correctly)
+- At other critical transition points depending on your configuration
+
+### What approvals mean
+
+An approval gate indicates the workflow has completed a phase and is waiting for you to verify the results before continuing. The `⟳` status symbol indicates a step waiting for approval.
+
+### How to handle approvals
+
+```bash
+# Using the TUI (recommended)
+workflow manage
+
+# Approve a specific step
+workflow approve source.target.metadataMigrate
+
+# Approve multiple steps matching a pattern
+workflow approve "*.metadataMigrate"
+
+# Approve multiple specific steps
+workflow approve step.a step.b step.c
+```
+
+## Error recovery
+
+When a workflow fails (indicated by `✗` status):
+
+### 1. Check the status
+
+```bash
+workflow status
+```
+
+Identify which step failed and note the step name.
+
+### 2. Check the logs
+
+```bash
+# View all logs
+workflow output
+
+# View logs for a specific step using label selectors
+workflow output -l task=<task-name>
+```
+
+### 3. Fix the configuration
+
+If the failure was due to configuration issues:
+
+```bash
+workflow configure edit
+```
+
+### 4. Resubmit
+
+After fixing the issue:
+
+```bash
+workflow submit
+```
+
+The workflow will restart. For document backfill, RFS checkpoints allow resuming from where it left off rather than starting over.
+
 ## Command reference
 
 ### Configuration commands
 
 | Command | Description |
 |---------|-------------|
-| `workflow configure sample` | Display sample configuration |
+| `workflow configure sample` | Display sample configuration schema for your version |
 | `workflow configure sample --load` | Load sample as starting point |
 | `workflow configure edit` | Edit configuration in default editor |
 | `workflow configure view` | Display current configuration |
@@ -184,20 +224,25 @@ workflow approve <TASK_NAMES>
 
 | Command | Description |
 |---------|-------------|
-| `workflow manage` | Watch the workflow run.  Approve blocked steps, view logs, and monitor progress within the application |
-| `workflow approve source.target.metadataMigrate` | Approve a single, specifically named step that is currently blocked |
-| `workflow approve "*.metadataMigrate"` | Approve all matching steps that are currently blocked |
-| `workflow approve step.a step.b step.c` | Approve multiple steps that are currently blocked |
+| `workflow manage` | Interactive TUI: approve steps, view logs, monitor progress |
+| `workflow approve <step>` | Approve a single step that is currently blocked |
+| `workflow approve "*.pattern"` | Approve all matching steps (glob pattern) |
+| `workflow approve a b c` | Approve multiple steps |
 | `workflow stop` | Stop a running workflow |
 
 ### Monitoring commands
 
 | Command | Description |
 |---------|-------------|
-| `workflow status`          | Show past workflow progress and the state of current tasks |
-| `workflow output`          | View workflow logs across all pods |
-| `workflow output --follow` | View workflow logs across all pods (tasks) as they are written |
-| `workflow output ... -l source=source,task=snapshot` | View logs for snapshot tasks for 'source' |
+| `workflow status` | Show workflow progress and task states |
+| `workflow output` | View workflow logs across all pods |
+| `workflow output --follow` | Stream logs as they are written |
+| `workflow output -l key=value` | Filter logs using label selectors |
+
+Label selectors for `workflow output`:
+- `-l source=<source-name>` — logs from a specific source cluster
+- `-l task=<task-type>` — logs from a specific task type (snapshot, metadata, rfs, etc.)
+- `-l source=my-source,task=snapshot` — combine selectors
 
 ### Help commands
 
@@ -205,7 +250,6 @@ workflow approve <TASK_NAMES>
 |---------|-------------|
 | `workflow --help` | Show general help |
 | `workflow configure --help` | Show configure subcommand help |
-| `workflow submit --help` | Show submit subcommand help |
 | `workflow -vv status` | Enable verbose logging |
 
 ## Benefits
@@ -232,8 +276,6 @@ workflow approve <TASK_NAMES>
 - Scalable execution
 
 ## Limitations
-
-The Workflow CLI has some limitations:
 
 - Limited to backfill migrations (no live capture/replay)
 - Requires Kubernetes deployment

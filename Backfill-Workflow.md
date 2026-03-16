@@ -1,351 +1,188 @@
-<!-- Document: Guide -->
 # Backfill Workflow
 
-This page describes how to perform document backfill using the Workflow CLI on Kubernetes. The workflow-based approach provides declarative configuration, automatic retry handling, and progress monitoring through Argo Workflows.
+This page describes how to perform document backfill using the Workflow CLI. The backfill workflow migrates documents from your source cluster to your target cluster using snapshot-based reindexing (RFS).
 
-## Overview
+## The backfill mental model
 
-The backfill workflow migrates documents from your source cluster to your target cluster using snapshot-based reindexing (RFS). The workflow approach uses Argo Workflows to orchestrate the entire process automatically.
+A backfill migration follows this sequence:
 
-### What the workflow does
+1. **Snapshot** — Create a point-in-time snapshot of source indexes
+2. **Register** — Make the snapshot accessible to the migration tooling
+3. **Metadata** — Transfer index mappings, settings, and templates to the target
+4. **RFS Load** — Reindex documents from the snapshot to the target cluster
+5. **Cleanup** — Remove temporary coordination state
 
-The backfill workflow performs these steps automatically:
+Each phase completes before the next begins. Approval gates between phases let you verify progress before continuing.
 
-1. **Create snapshot**: Creates a snapshot of specified indexes on the source cluster
-2. **Register snapshot**: Makes the snapshot available to the target cluster
-3. **Migrate metadata** (optional): Transfers index templates and settings
-4. **Load documents**: Reindexes documents from the snapshot to the target cluster
-5. **Cleanup**: Removes temporary state and coordination data
+## Configuration categories
 
-## Prerequisites
+Run `workflow configure sample` to see all available options for your version. The configuration covers these categories:
 
-Before running a backfill workflow:
+### Source and target clusters
 
-- Have access to the migration console on your Kubernetes cluster
-- Have Argo Workflows installed and running
-- Ensure source and target clusters are accessible
-- Have an S3 bucket or persistent volume configured for snapshots
+Define endpoints, versions, and authentication for each cluster.
 
-## Configuring a backfill workflow
+### Snapshot repositories
 
-### Basic configuration
+Configure where snapshots are stored (S3 bucket, path, region, IAM role for AWS managed sources).
 
-A minimal backfill configuration includes:
+### Index allowlists
 
-```yaml
-sourceClusters:
-  my-source:
-    endpoint: "https://source-cluster:9200"
-    version: "ES 7.10"
-    authConfig:
-      basic:
-        secretName: source-credentials
-    snapshotRepos:
-      my-repo:
-        awsRegion: "us-east-1"
-        s3RepoPathUri: "s3://my-bucket/snapshots"
+Control which indexes are included at each phase:
+- Snapshot creation allowlist
+- Metadata migration allowlist
+- Document backfill allowlist
 
-targetClusters:
-  my-target:
-    endpoint: "https://target-cluster:9200"
-    authConfig:
-      basic:
-        secretName: target-credentials
+### Work coordination
 
-migrationConfigs:
-  - fromSource: my-source
-    toTarget: my-target
-    snapshotExtractAndLoadConfigs:
-      - snapshotConfig:
-          repoName: "my-repo"
-          snapshotNameConfig:
-            snapshotNamePrefix: "migration"
-        createSnapshotConfig: {}
-        migrations:
-          - metadataMigrationConfig: {}
-            documentBackfillConfig: {}
-```
+Configure how RFS coordinates parallel document loading across workers.
 
-### Configuration options
+### Resource allocation
 
-#### Index allowlist
+Tune parallelism and resource limits for the migration pods.
 
-Specify which indexes to migrate. Entries are matched as exact literal strings by default. Use the `regex:` prefix for pattern matching:
+## Index allowlist syntax
 
-```yaml
-createSnapshotConfig:
-  indexAllowlist: ["logs-2024-01", "metrics-prod"]  # Exact match
-migrations:
-  - metadataMigrationConfig:
-      indexAllowlist: ["regex:logs-.*", "regex:metrics-.*"]  # Regex patterns
-    documentBackfillConfig:
-      indexAllowlist: ["regex:logs-.*", "regex:metrics-.*"]
-```
+Allowlist entries are matched as exact literal strings by default. Use the `regex:` prefix for pattern matching:
 
-Index allowlist examples:
-- `"my-index"` - matches only "my-index" (exact literal match)
-- `"regex:logs-.*-2024"` - matches "logs-app-2024", "logs-web-2024", etc.
-- `"regex:test-\\d+"` - matches "test-1", "test-123", etc.
+| Entry | Matches |
+|-------|---------|
+| `my-index` | Only "my-index" (exact match) |
+| `*` | Only an index literally named "*" (not a wildcard) |
+| `regex:.*` | All indexes (regex wildcard) |
+| `regex:logs-.*` | "logs-app", "logs-web", etc. |
+| `regex:logs-.*-2024` | "logs-app-2024", "logs-web-2024", etc. |
 
-#### Metadata only (skip documents)
+Common mistake: Using `*` expecting it to match all indexes. Use `regex:.*` instead.
 
-```yaml
-migrations:
-  - metadataMigrationConfig:
-      indexAllowlist: ["*"]
-    # omit documentBackfillConfig to skip document migration
-```
+## Work coordination modes
 
-#### Documents only (skip metadata)
+RFS uses a coordination index to track shard assignments, leases, and completion status.
 
-```yaml
-migrations:
-  - documentBackfillConfig:
-      indexAllowlist: ["*"]
-    # omit metadataMigrationConfig to skip metadata migration
-```
+**Dedicated coordinator (default)**: A single-node OpenSearch cluster is deployed to manage coordination. This isolates coordination traffic from your target cluster and is required for Amazon OpenSearch Serverless targets.
 
-#### Work coordination mode
-
-By default, a dedicated single-node OpenSearch coordinator cluster is deployed to manage work coordination (shard assignments, lease tracking, completion status). This isolates coordination traffic from the target cluster and is required when migrating to Amazon OpenSearch Serverless.
-
-```yaml
-# Use dedicated coordinator (default - recommended)
-documentBackfillConfig: {}
-
-# Use target cluster for coordination
-documentBackfillConfig:
-  useTargetClusterForWorkCoordination: true
-```
-
-Use `useTargetClusterForWorkCoordination: true` when the coordination index overhead on the target is acceptable and you want fewer deployed resources. The dedicated coordinator (default) is recommended for production migrations and required for Amazon OpenSearch Serverless targets.
-
-#### S3 snapshot configuration for AWS Managed Service
-
-When using Amazon OpenSearch Service or Amazon Elasticsearch Service, include `s3RoleArn`:
-
-```yaml
-sourceClusters:
-  my-source:
-    endpoint: "https://my-domain.us-east-1.es.amazonaws.com"
-    version: "ES 7.10"
-    authConfig:
-      sigv4:
-        region: "us-east-1"
-        service: es
-    snapshotRepos:
-      my-repo:
-        awsRegion: "us-east-1"
-        s3RepoPathUri: "s3://my-bucket/snapshots"
-        s3RoleArn: "arn:aws:iam::123456789012:role/SnapshotRole"
-```
-
-## Running a backfill workflow
-
-### Step 1: Create configuration
-
-Access the migration console and create your configuration:
-
-```bash
-# Load sample and customize
-workflow configure sample --load
-workflow configure edit
-```
-
-### Step 2: Submit workflow
-
-Submit the workflow to Argo:
-
-```bash
-workflow submit
-```
-
-Note the workflow name from the output for monitoring.
-
-### Step 3: Monitor progress
-
-Check workflow status:
-
-```bash
-workflow status
-```
-
-Example output:
-
-```
-[*] Workflow: migration-abc123
-  Phase: Running
-  Started: 2024-01-15T10:30:00Z
-
-📋 Workflow Steps
-├── ✓ Initialize (Succeeded)
-├── ✓ Create Snapshot (Succeeded)
-├── ✓ Register Snapshot (Succeeded)
-├── ▶ Migrate Metadata (Running)
-├── ○ Restore Documents (Pending)
-└── ○ Cleanup (Pending)
-```
-
-### Step 4: Wait for completion
-
-The workflow runs asynchronously. Monitor until all steps succeed:
-
-```bash
-watch -n 10 workflow status
-```
+**Target cluster coordination**: Set `useTargetClusterForWorkCoordination: true` to use the target cluster for coordination. This reduces deployed resources but adds load to the target.
 
 ## Using existing snapshots
 
-If you have an existing snapshot, reference it instead of creating a new one:
-
-```yaml
-snapshotExtractAndLoadConfigs:
-  - snapshotConfig:
-      repoName: "my-repo"
-      snapshotNameConfig:
-        externallyManagedSnapshot: "my-existing-snapshot-name"
-    migrations:
-      - metadataMigrationConfig: {}
-        documentBackfillConfig: {}
-```
-
-## Monitoring and troubleshooting
-
-### Check workflow status
-
-```bash
-workflow status
-```
-
-### View workflow logs
-
-```bash
-workflow output
-```
-
-### Common issues
-
-#### Workflow stuck in pending
-
-**Problem:** Workflow shows all steps as Pending.
-
-**Solutions:**
-- Check if workflow templates are deployed: `kubectl get workflowtemplates -n ma`
-- Verify Argo Workflows is running: `kubectl get pods -n argo`
-- Check resource availability: `kubectl describe pod -n ma`
-
-#### Snapshot creation failed
-
-**Problem:** Snapshot creation step fails.
-
-**Solutions:**
-- Verify S3 bucket permissions
-- Check source cluster has snapshot repository configured
-- Ensure indexes exist and are accessible
-- Review snapshot step logs for specific errors
-
-#### Document loading slow or stalled
-
-**Problem:** Document restore is taking too long or appears stuck.
-
-**Solutions:**
-- Check target cluster health and capacity
-- Monitor shard allocation: `curl http://target:9200/_cat/shards?v`
-- Verify network connectivity between clusters
-- Check if target cluster has sufficient disk space
-
-#### Metadata migration errors
-
-**Problem:** Metadata migration fails with compatibility errors.
-
-**Solutions:**
-- Review breaking changes between source and target versions
-- Check for unsupported field types
-- See [[Migration Paths]] for version compatibility details
-
-### Stopping a workflow
-
-If you need to stop a running workflow:
-
-```bash
-workflow stop
-```
-
-This gracefully terminates the workflow and cleans up resources.
-
-## Performance considerations
-
-### Parallelism
-
-The workflow engine supports parallel execution of independent tasks. Configure parallelism based on your cluster capacity:
-
-- Default: Up to 100 concurrent pods
-- Limited by Kubernetes cluster resources
-- Balanced against source and target cluster capacity
-
-### Resource limits
-
-Workflow pods use default resource limits. For large migrations, you may need to adjust:
-
-- CPU and memory requests/limits
-- Storage for temporary data
-- Network bandwidth
-
-### Migration duration
-
-Factors affecting migration time:
-
-| Factor | Impact |
-|--------|--------|
-| Total data volume | Primary factor in duration |
-| Number of indexes and shards | Affects parallelism |
-| Source cluster load | May throttle snapshot speed |
-| Target cluster capacity | Affects indexing speed |
-| Network bandwidth | Affects data transfer |
-| S3 snapshot transfer speeds | Affects snapshot operations |
+If you already have a snapshot, reference it instead of creating a new one by setting `externallyManagedSnapshot` in your snapshot configuration. See `workflow configure sample` for the exact field path.
 
 ## Verification
 
-After the workflow completes:
+After the workflow completes, verify the migration:
 
-### 1. Check workflow status
+### Check document counts
 
-```bash
-workflow status
-```
-
-### 2. Verify document counts
+Use the console's authenticated curl wrapper:
 
 ```bash
 # Source cluster
-curl http://source:9200/_cat/indices?v
+console clusters curl source -- "/_cat/indices?v"
 
 # Target cluster
-curl http://target:9200/_cat/indices?v
+console clusters curl target -- "/_cat/indices?v"
 ```
 
-### 3. Compare index settings
+### Compare specific indexes
 
 ```bash
-# Check target cluster indexes
-curl http://target:9200/<index>/_settings
+console clusters curl target -- "/<index>/_count"
+console clusters curl target -- "/<index>/_settings"
 ```
 
-### 4. Test queries
+### Test queries
 
-Run test queries on the target cluster to ensure data is accessible and correctly indexed.
+Run representative queries against the target to verify data integrity.
+
+## Error recovery
+
+### When a workflow fails
+
+1. Check status to identify the failed step:
+   ```bash
+   workflow status
+   ```
+
+2. View logs for the failed step:
+   ```bash
+   workflow output
+   ```
+
+3. Fix the underlying issue (configuration, permissions, cluster health, etc.)
+
+4. Resubmit:
+   ```bash
+   workflow submit
+   ```
+
+### RFS checkpoints
+
+RFS tracks progress at the shard level. If a backfill fails partway through:
+
+- Completed shards are recorded in the coordination index
+- Resubmitting resumes from the last checkpoint
+- Already-migrated documents are not re-processed
+
+This means you don't lose progress on large migrations if a failure occurs.
+
+### Common failure causes
+
+| Symptom | Likely cause | Resolution |
+|---------|--------------|------------|
+| Snapshot creation fails | S3 permissions, missing IAM role | Check `s3RoleArn` for AWS managed sources |
+| Metadata migration fails | Version incompatibility | Review [[Migration Paths]] for supported versions |
+| RFS stalls | Target cluster overloaded | Reduce parallelism, check cluster health |
+| Authentication errors | Invalid credentials | Verify Kubernetes secrets exist and contain correct values |
+
+## Parallelism and resource tuning
+
+### Parallelism
+
+RFS runs multiple workers in parallel. Higher parallelism increases throughput but also increases load on both source snapshots and target cluster.
+
+Consider:
+- Target cluster indexing capacity
+- Available Kubernetes node resources
+- Network bandwidth
+
+Start with defaults and increase if the target cluster has headroom.
+
+### Resource limits
+
+Workflow pods use default resource requests and limits. For large migrations, you may need to adjust:
+
+- CPU and memory for RFS workers
+- Storage for temporary data
+- Pod count limits in Argo Workflows
+
+### Migration duration factors
+
+| Factor | Impact |
+|--------|--------|
+| Total data volume | Primary factor |
+| Number of shards | Affects parallelism granularity |
+| Document size | Larger documents = slower indexing |
+| Target cluster capacity | Indexing throughput ceiling |
+| Network bandwidth | Data transfer speed |
+
+## Monitoring during backfill
+
+```bash
+# Interactive monitoring
+workflow manage
+
+# Check overall status
+workflow status
+
+# Stream logs
+workflow output --follow
+
+# Filter to RFS task logs
+workflow output -l task=rfs
+```
 
 ## Next steps
 
-After completing the backfill workflow:
-
-1. Verify all data migrated successfully
-2. Test application connectivity to the target cluster
-3. Review [[Troubleshooting]] if you encounter issues
-
-## Related pages
-
-- [[Workflow CLI Overview]] - Learn about the workflow approach
-- [[Workflow CLI Getting Started]] - Step-by-step tutorial
+- [[Workflow CLI Overview]] - Concepts and full command reference
 - [[Migration Paths]] - Supported versions and compatibility
 - [[Troubleshooting]] - Common issues and solutions

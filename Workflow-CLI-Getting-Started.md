@@ -1,14 +1,13 @@
-<!-- Document: Guide -->
 # Workflow CLI Getting Started
 
-This guide walks you through configuring and running an OpenSearch migration using the Workflow CLI.
+This guide walks you through configuring and running your first OpenSearch migration using the Workflow CLI.
 
 ## Prerequisites
 
 - Access to the migration console on your Kubernetes cluster
 - Argo Workflows installed and running
 - Source and target clusters accessible
-- S3 bucket for snapshots
+- S3 bucket for snapshots (or persistent volume)
 
 ## Step 1: Access the Migration Console
 
@@ -20,127 +19,98 @@ aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>
 kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
-## Step 2: Edit the configuration
+## Step 2: Check your version
+
+Identify the installed version to ensure you're using the correct configuration schema:
+
+```bash
+console --version
+```
+
+## Step 3: Load the sample configuration
+
+Use the sample configuration as your starting point. This ensures you're working with the correct schema for your installed version:
+
+```bash
+workflow configure sample --load
+```
+
+To view the full schema without loading:
+
+```bash
+workflow configure sample
+```
+
+## Step 4: Edit the configuration
 
 ```bash
 workflow configure edit
 ```
 
-### Basic Authentication Example
+Customize the loaded sample for your environment:
 
-```yaml
-sourceClusters:
-  my-source:
-    endpoint: "https://source-cluster:9200"
-    version: "ES 7.10"
-    authConfig:
-      basic:
-        secretName: source-cluster-credentials
-    snapshotRepos:
-      my-repo:
-        awsRegion: "us-east-1"
-        s3RepoPathUri: "s3://my-migration-bucket/snapshots"
+- Set source and target cluster endpoints
+- Configure authentication (see below)
+- Set snapshot repository location
+- Define which indexes to migrate
 
-targetClusters:
-  my-target:
-    endpoint: "https://target-cluster:9200"
-    authConfig:
-      basic:
-        secretName: target-cluster-credentials
+View your changes:
 
-migrationConfigs:
-  - fromSource: my-source
-    toTarget: my-target
-    snapshotExtractAndLoadConfigs:
-      - snapshotConfig:
-          repoName: "my-repo"
-          snapshotNameConfig:
-            snapshotNamePrefix: "migration"
-        createSnapshotConfig: {}
-        migrations:
-          - metadataMigrationConfig: {}
-            documentBackfillConfig: {}
+```bash
+workflow configure view
 ```
 
-### AWS Managed Service (SigV4) Example
+## Step 5: Create Kubernetes secrets
 
-When using Amazon OpenSearch Service or Amazon Elasticsearch Service as a source cluster, SigV4 authentication and `s3RoleArn` are required:
+Cluster credentials are stored as Kubernetes secrets. Create secrets for each cluster that uses basic authentication:
 
-```yaml
-sourceClusters:
-  my-source:
-    endpoint: "https://my-source-domain.us-east-1.es.amazonaws.com"
-    version: "ES 7.10"
-    authConfig:
-      sigv4:
-        region: "us-east-1"
-        service: es
-    snapshotRepos:
-      my-repo:
-        awsRegion: "us-east-1"
-        s3RepoPathUri: "s3://my-migration-bucket/snapshots"
-        s3RoleArn: "arn:aws:iam::123456789012:role/SnapshotRole"
+```bash
+# Source cluster credentials
+kubectl create secret generic source-credentials \
+  --from-literal=username=<USERNAME> \
+  --from-literal=password=<PASSWORD> \
+  -n ma
 
-targetClusters:
-  my-target:
-    endpoint: "https://my-target-domain.us-east-1.es.amazonaws.com"
-    authConfig:
-      sigv4:
-        region: "us-east-1"
-        service: es
-
-migrationConfigs:
-  - fromSource: my-source
-    toTarget: my-target
-    snapshotExtractAndLoadConfigs:
-      - snapshotConfig:
-          repoName: "my-repo"
-          snapshotNameConfig:
-            snapshotNamePrefix: "migration"
-        createSnapshotConfig: {}
-        migrations:
-          - metadataMigrationConfig: {}
-            documentBackfillConfig: {}
+# Target cluster credentials
+kubectl create secret generic target-credentials \
+  --from-literal=username=<USERNAME> \
+  --from-literal=password=<PASSWORD> \
+  -n ma
 ```
 
-### Amazon OpenSearch Serverless Target Example
+Reference these secret names in your configuration under `authConfig.basic.secretName`.
 
-Amazon OpenSearch Serverless collections must be pre-created via the AWS Console or API before migration. Index metadata (mappings, settings) can be migrated within an existing collection.
+### Authentication options
 
-To target a Serverless collection, use `service: aoss` in the target cluster's SigV4 auth config and drop the `version` field:
+The configuration supports multiple authentication methods:
 
-```yaml
-targetClusters:
-  my-serverless-target:
-    endpoint: "https://<collection-id>.us-east-1.aoss.amazonaws.com"
-    authConfig:
-      sigv4:
-        region: "us-east-1"
-        service: aoss
-```
+| Method | Use case |
+|--------|----------|
+| `basic` | Username/password via Kubernetes secret |
+| `sigv4` | AWS SigV4 for Amazon OpenSearch Service (`service: es`) or Serverless (`service: aoss`) |
+| `mtls` | Mutual TLS with client certificates |
 
-> **Note:** The dedicated RFS work coordinator is used automatically when targeting Serverless (default behavior). TIMESERIES and VECTOR collection types use server-generated document IDs; SEARCH collections preserve source IDs.
+For mTLS authentication, create a secret containing the client certificate and key, then reference it in `authConfig.mtls.clientSecretName`.
 
-### Configuration Reference
-
-| Field | Description |
-|-------|-------------|
-| `version` | Source cluster only. Format: `ES 7.10`, `OS 2.11` (prefix + major.minor) |
-| `authConfig.basic.secretName` | K8s secret with `username` and `password` keys |
-| `authConfig.sigv4.region` | AWS region for SigV4 signing |
-| `authConfig.sigv4.service` | `es` for Elasticsearch/OpenSearch domains, `aoss` for Amazon OpenSearch Serverless |
-| `authConfig.mtls.caCert` | CA certificate for mutual TLS authentication |
-| `authConfig.mtls.clientSecretName` | K8s secret containing client certificate and key |
-| `snapshotRepos.<name>.s3RoleArn` | Required for AWS managed service sources |
-| `snapshotConfig.repoName` | Must match a key in `snapshotRepos` on the source cluster |
-
-## Step 3: Submit the workflow
+## Step 6: Submit the workflow
 
 ```bash
 workflow submit
 ```
 
-## Step 4: Monitor progress
+This prints the workflow name and returns immediately—the workflow runs asynchronously in the background.
+
+## Step 7: Monitor progress
+
+### Using the interactive TUI (recommended)
+
+```bash
+workflow manage
+```
+
+The TUI lets you watch progress, view logs, and approve steps all in one interface.
+
+### Using status commands
 
 ```bash
 workflow status
@@ -153,28 +123,74 @@ Status symbols:
 - `✗` Failed
 - `⟳` Waiting for approval
 
-## Step 5: Handle approvals (if required)
+## Step 8: Handle approvals
+
+When a step shows `⟳`, it's waiting for your approval to proceed:
 
 ```bash
-workflow approve <TASK_NAMES>
+# Approve via TUI
+workflow manage
+
+# Or approve directly
+workflow approve <STEP_NAME>
+
+# Approve multiple steps matching a pattern
+workflow approve "*.metadataMigrate"
 ```
 
-Each task name can be an exact name or glob pattern (e.g., `*.metadataMigrate`).
+## Step 9: Handle failures
+
+If a step shows `✗` (Failed):
+
+1. **Check logs** to identify the issue:
+   ```bash
+   workflow output
+   ```
+
+2. **Fix the configuration** if needed:
+   ```bash
+   workflow configure edit
+   ```
+
+3. **Resubmit** the workflow:
+   ```bash
+   workflow submit
+   ```
+
+## Configuration reference
+
+Key configuration fields (run `workflow configure sample` for the complete schema):
+
+| Field | Description |
+|-------|-------------|
+| `version` | Source cluster only. Format: `ES 7.10`, `OS 2.11` |
+| `authConfig.basic.secretName` | K8s secret with `username` and `password` keys |
+| `authConfig.sigv4.region` | AWS region for SigV4 signing |
+| `authConfig.sigv4.service` | `es` for managed OpenSearch, `aoss` for Serverless |
+| `authConfig.mtls.clientSecretName` | K8s secret with client cert and key |
+| `snapshotRepos.<name>.s3RoleArn` | Required for AWS managed service sources |
+| `snapshotConfig.repoName` | Must match a key in source cluster's `snapshotRepos` |
+
+Configuration fields may change between versions. Always use `workflow configure sample` to see the current schema.
 
 ## Quick reference
 
 ```bash
+console --version            # Check installed version
+workflow configure sample    # View configuration schema
+workflow configure sample --load  # Load sample as starting point
 workflow configure edit      # Edit configuration
 workflow configure view      # Show configuration
-workflow submit              # Submit workflow
-workflow manage              # Interactive console to view progress and approve steps
+workflow submit              # Submit workflow (async)
+workflow manage              # Interactive TUI
 workflow status              # Show workflow status
-workflow approve <TASK_NAMES>  # Approve manual steps (supports glob patterns)
+workflow approve <STEP>      # Approve a blocked step
 workflow stop                # Stop a running workflow
 workflow output              # View workflow logs
 ```
 
 ## Next steps
 
-- [[Backfill Workflow]] - Detailed backfill options
+- [[Backfill Workflow]] - Detailed backfill options and tuning
+- [[Workflow CLI Overview]] - Concepts and command reference
 - [[Troubleshooting]] - Common issues and solutions

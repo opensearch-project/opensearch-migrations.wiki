@@ -1,103 +1,127 @@
-<!-- Document: Guide -->
 # Deploying to Kubernetes
 
-> [!WARNING]
-> TODO, this should be updated to be similar to aws-bootstrap.sh perhaps (k8s-bootstrap.sh) and rewritten similar to [Deploying to EKS](https://github.com/opensearch-project/opensearch-migrations/wiki/Deploying-to-EKS).
-
-This guide covers deploying Migration Assistant to a generic Kubernetes cluster. For AWS EKS-specific deployment (recommended), see [[Deploying to EKS]].
-
-## Overview
-
-Migration Assistant can be deployed to any Kubernetes cluster that meets the requirements. The EKS deployment path is the most documented and tested option. For other Kubernetes distributions, the general approach is similar but may require adjustments for your specific environment.
+This guide covers deploying Migration Assistant to a generic Kubernetes cluster using Helm charts. For AWS EKS deployment (recommended for AWS users), see [[Deploying to EKS]].
 
 ## Prerequisites
 
-Before deploying Migration Assistant, ensure you have:
-
 - **Kubernetes cluster**: Version 1.24 or later
+- **Helm 3**: Installed and configured
 - **kubectl**: Configured to access your cluster
-- **Network access**: Connectivity from the cluster to both source and target OpenSearch/Elasticsearch clusters
-- **Storage**: Persistent volume support for state management
-- **S3-compatible storage**: For snapshot storage (or alternative snapshot repository)
+- **Network access**: Connectivity from the cluster to source and target clusters
+- **Persistent storage**: StorageClass with dynamic provisioning for state management
 
-## General deployment approach
+## Installation
 
-Migration Assistant deployment involves:
+Migration Assistant is deployed via Helm charts from the opensearch-migrations repository.
 
-1. **Infrastructure setup**: Kubernetes cluster with appropriate networking
-2. **Component installation**: Migration Console, Argo Workflows, and supporting services
-3. **Configuration**: Cluster connectivity and authentication settings
+### Step 1: Clone the repository
 
-For detailed installation steps, refer to the [opensearch-migrations repository](https://github.com/opensearch-project/opensearch-migrations) deployment documentation.
+```bash
+git clone https://github.com/opensearch-project/opensearch-migrations
+cd opensearch-migrations/deployment/k8s
+```
 
-## Accessing the Migration Console
+### Step 2: Review deployment documentation
 
-The Migration Console is a Kubernetes pod that serves as the primary interface for interacting with Migration Assistant. You connect to this pod to run the Workflow CLI and manage your migrations.
+See the `deployment/k8s/README.md` in the repository for:
+- Helm chart configuration options
+- Required values and customization
+- Environment-specific setup
 
-### Connect to the Migration Console pod
+### Step 3: Create the namespace
+
+```bash
+kubectl create namespace ma
+```
+
+### Step 4: Create authentication secrets
+
+Before deploying, create Kubernetes secrets for cluster authentication.
+
+**Basic authentication:**
+
+```bash
+kubectl create secret generic <secret-name> \
+  --from-literal=username=<user> \
+  --from-literal=password=<pass> \
+  -n ma
+```
+
+**mTLS authentication:**
+
+```bash
+kubectl create secret generic <secret-name> \
+  --from-file=client.crt=<path-to-cert> \
+  --from-file=client.key=<path-to-key> \
+  -n ma
+```
+
+### Step 5: Deploy with Helm
+
+```bash
+helm install migration-assistant ./charts/migration-assistant -n ma -f values.yaml
+```
+
+### Step 6: Verify deployment
+
+```bash
+kubectl get pods -n ma
+```
+
+Expected output:
+
+```
+NAME                                    READY   STATUS    RESTARTS   AGE
+argo-workflows-server-xxxxxxxxx-xxxxx   1/1     Running   0          5m
+argo-workflows-workflow-controller-xx   1/1     Running   0          5m
+migration-console-0                     1/1     Running   0          5m
+```
+
+### Step 7: Access the Migration Console
 
 ```bash
 kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
-Once connected, you should see the following prompt:
+You should see:
 
 ```
 Welcome to the Migration Assistant Console
-(22:30:20) migration-console (~) ->
 ```
 
-You'll run all migration commands (configure, submit, status, etc.) from within this pod.
+## Authentication configuration
 
-## Configuration options
+Configure authentication in your workflow configuration. Run `workflow configure sample` on the Migration Console to see the exact schema for your installed version.
 
-### Source and target cluster authentication
+### Authentication types
 
-Configure authentication for your clusters in the workflow configuration:
+| Type | Use case | Secret requirements |
+|------|----------|---------------------|
+| Basic | Username/password auth | Secret with `username` and `password` keys |
+| SigV4 | AWS managed OpenSearch/Elasticsearch | IAM role (no secret needed) |
+| mTLS | Certificate-based auth | Secret with `client.crt` and `client.key` |
 
-#### Basic authentication
+### Creating secrets for each auth type
 
-```yaml
-sourceClusters:
-  my-source:
-    endpoint: "https://source-cluster:9200"
-    version: "ES 7.10"
-    authConfig:
-      basic:
-        secretName: source-credentials
+**Basic auth:**
+```bash
+kubectl create secret generic source-credentials \
+  --from-literal=username=admin \
+  --from-literal=password=<password> \
+  -n ma
 ```
 
-#### SigV4 authentication (AWS Managed Service)
-
-```yaml
-sourceClusters:
-  my-source:
-    endpoint: "https://my-domain.us-east-1.es.amazonaws.com"
-    version: "ES 7.10"
-    authConfig:
-      sigv4:
-        region: "us-east-1"
-        service: es
+**mTLS:**
+```bash
+kubectl create secret generic source-mtls \
+  --from-file=client.crt=/path/to/client.crt \
+  --from-file=client.key=/path/to/client.key \
+  -n ma
 ```
 
-### TLS/SSL configuration
-
-For clusters with self-signed certificates:
-
-```yaml
-sourceClusters:
-  my-source:
-    endpoint: "https://source-cluster:9200"
-    version: "ES 7.10"
-    allowInsecure: true
-    authConfig:
-      basic:
-        secretName: source-credentials
-```
+Reference these secret names in your workflow configuration under the appropriate `authConfig` section.
 
 ## Network requirements
-
-Ensure the following network connectivity:
 
 | From | To | Port | Purpose |
 |------|-----|------|---------|
@@ -107,39 +131,30 @@ Ensure the following network connectivity:
 | Workflow pods | Source cluster | 9200/443 | Migration operations |
 | Workflow pods | Target cluster | 9200/443 | Migration operations |
 
-## Troubleshooting deployment
-
-### Cannot connect to clusters
-
-Verify network connectivity from the migration console:
-
-```bash
-kubectl exec -it migration-console-0 -n ma -- curl -k https://source-cluster:9200
-```
-
-Common issues:
-- **Network policies**: Ensure policies allow egress to cluster endpoints
-- **DNS resolution**: Verify cluster hostnames resolve correctly
-- **Firewall rules**: Check that ports 9200/443 are accessible
+## Troubleshooting
 
 ### Pods not starting
 
-Check pod events:
-
 ```bash
 kubectl describe pod <pod-name> -n ma
-```
-
-Check pod logs:
-
-```bash
 kubectl logs <pod-name> -n ma
 ```
 
+### Cannot connect to clusters
+
+Verify connectivity from the migration console:
+
+```bash
+kubectl exec -it migration-console-0 -n ma -- curl -k https://<cluster-endpoint>:9200
+```
+
+Common issues:
+- **Network policies**: Ensure egress to cluster endpoints is allowed
+- **DNS resolution**: Verify cluster hostnames resolve correctly
+- **Firewall rules**: Check that ports 9200/443 are accessible
+
 ## Next steps
 
-After deploying Migration Assistant:
-
-1. [[Workflow CLI Overview]] - Learn about the Workflow CLI concepts
-2. [[Workflow CLI Getting Started]] - Run your first migration
-3. [[Backfill Workflow]] - Configure and execute document backfill
+1. [[Workflow CLI Overview]] — Learn about the Workflow CLI concepts
+2. [[Workflow CLI Getting Started]] — Run your first migration
+3. [[Backfill Workflow]] — Configure and execute document backfill

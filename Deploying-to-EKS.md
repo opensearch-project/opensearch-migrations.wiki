@@ -1,4 +1,3 @@
-<!-- Document: Guide -->
 # Deploying to EKS
 
 This guide covers deploying Migration Assistant to Amazon Elastic Kubernetes Service (EKS) using CloudFormation and the bootstrap script.
@@ -7,103 +6,192 @@ For generic Kubernetes deployment, see [[Deploying to Kubernetes]].
 
 ## Prerequisites
 
-Before deploying Migration Assistant to EKS, ensure you have:
-
 - **AWS account** with appropriate permissions
 - **One of the following**:
-  - **AWS CloudShell** (recommended) - provides a pre-configured terminal environment
-  - **Local terminal** with AWS CLI 2.x and kubectl installed, configured with the same credentials and region used for deployment
+  - **AWS CloudShell** (recommended) — pre-configured terminal environment
+  - **Local terminal** with AWS CLI 2.x and kubectl installed
 
-## Deployment options
+## Understanding STAGE
 
-Migration Assistant on EKS can be deployed using CloudFormation with two VPC options:
+Throughout this guide, `<STAGE>` refers to a user-chosen deployment label (e.g., `dev`, `staging`, `prod`). This label:
+- Distinguishes multiple deployments in the same account/region
+- Appears in resource names: `migration-eks-cluster-<STAGE>-<REGION>`
+- Is set via the `--stage` flag in the bootstrap script (defaults to `dev`)
 
-1. **Create VPC**: Creates a new VPC with all required networking
-2. **Import VPC**: Uses an existing VPC (requires proper subnet and security group configuration)
+Choose a stage name that reflects your environment purpose.
 
 ## Installation
 
 ### Step 1: Access AWS CloudShell
 
-Open AWS CloudShell from the AWS Console, using the account and identity that should do the EKS/Migration Assistant deployment. This provides a terminal with AWS CLI pre-configured.
+Open AWS CloudShell from the AWS Console using the account and identity for the deployment.
 
-> **Alternative**: If you don't have access to CloudShell, you can run the commands from any terminal with the AWS CLI and kubectl installed. Ensure you have the account credentials loaded.
+> **Alternative**: Run from any terminal with AWS CLI and kubectl installed with credentials loaded.
 
 ### Step 2: Run the bootstrap script
 
-**Download** the bootstrap script to install Migration Assistant into EKS:
+Download and run the bootstrap script:
 
 ```bash
 rm -f aws-bootstrap.sh && rm -rf opensearch-migrations
 curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project/opensearch-migrations/main/deployment/k8s/aws/aws-bootstrap.sh && chmod +x aws-bootstrap.sh
 ```
 
-`./aws-bootstrap.sh` deploys an EKS cluster using a CloudFormation template, followed by a Helm chart, and CloudWatch dashboards.  
+The script deploys an EKS cluster via CloudFormation, installs the Helm chart, and configures CloudWatch dashboards.
 
-`./aws-bootstrap.sh --help` shows available options, including the CloudFormation template to deploy (e.g. `--deploy-create-vpc-cfn`, etc).  The script will show possible values for any required flags or values that are missing (e.g. vpc or subnet ids).
+```bash
+./aws-bootstrap.sh --help
+```
+
+Shows available options including:
+- `--deploy-create-vpc-cfn` — Create a new VPC
+- `--deploy-import-vpc-cfn` — Use an existing VPC
+- `--stage <name>` — Set the deployment stage label
+
+The script prompts for any required values (VPC IDs, subnet IDs, etc.) if not provided.
 
 <details>
-<summary><strong>CloudFormation Templates (info)</strong></summary>
+<summary><strong>CloudFormation templates</strong></summary>
 
-Two CloudFormation templates are published.  One of these will deployed with the appropriate --deploy flags.
-  
-* [Create VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-create-vpc-eks.template&redirectId=SolutionWeb): Creates a new VPC with all required networking
-* [Import VPC](https://console.aws.amazon.com/cloudformation/home?region=us-east-1#/stacks/new?templateURL=https://solutions-reference.s3.amazonaws.com/migration-assistant-for-amazon-opensearch-service/latest/migration-assistant-for-amazon-opensearch-service-import-vpc-eks.template&redirectId=SolutionWeb): Uses an existing VPC (requires proper subnet and security group configuration)
+Two templates are available:
+- **Create VPC**: Creates a new VPC with all required networking
+- **Import VPC**: Uses an existing VPC (requires proper subnet and security group configuration)
 
-If you choose to install the CloudFormation from the CloudFormation links above, use `-skip-cfn-deploy` when running aws-bootstrap.sh.  The links in the table above default to the `us-east-1` region. After clicking a link, update the region in the AWS Console header if you want to deploy in a different region.
+If deploying CloudFormation manually via the AWS Console, use `--skip-cfn-deploy` when running the bootstrap script.
 </details>
 
 <details>
-<summary><strong>Building from source code (advanced)</strong></summary>
+<summary><strong>Building from source (advanced)</strong></summary>
 
-If you need to deploy from source code (e.g., for development or customization), you can generate the CloudFormation templates, images, and the helm resources locally:
+For development or customization:
 
 ```bash
 git clone https://github.com/opensearch-project/opensearch-migrations
 ./opensearch-migrations/deployment/k8s/aws/aws-bootstrap.sh --deploy-create-vpc-cfn --stack-name STACK_NAME --build-cfn --build-images --build-chart-and-dashboards
 ```
 
-See [this README](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/k8s/aws/README.md) for more information for how to build from source.
-
+See the [deployment README](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/k8s/aws/README.md) for details.
 </details>
 
-### Step 3: Access the Migration Console
+### Step 3: Verify deployment
 
-At the completion of the bootstrap script, the Helm chart should be installed and you're ready to start using the Migration Assistant.  You can connect to the Migration Console with these commands.  These commands can be run from the cloudshell or anywhere else that you have credentials loaded and kubectl installed.
+After the bootstrap script completes, verify the deployment is healthy:
 
 ```bash
 aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>-<REGION>
+kubectl get pods -n ma
+```
+
+Expected output for a healthy deployment:
+
+```
+NAME                                    READY   STATUS    RESTARTS   AGE
+argo-workflows-server-xxxxxxxxx-xxxxx   1/1     Running   0          5m
+argo-workflows-workflow-controller-xx   1/1     Running   0          5m
+migration-console-0                     1/1     Running   0          5m
+```
+
+All pods should show `Running` status with `READY` showing full readiness (e.g., `1/1`).
+
+### Step 4: Access the Migration Console
+
+```bash
 kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
-The first command above sets a global context for the current user and the second one runs a bash shell on the Migration Console pod.  You should see the following message followed by a prompt.
+You should see:
 
 ```
 Welcome to the Migration Assistant Console
 ```
 
+### Error recovery: Bootstrap failures
+
+If the bootstrap script fails:
+
+1. **Check CloudFormation status**:
+   ```bash
+   aws cloudformation describe-stacks --stack-name <STACK_NAME> --query "Stacks[0].StackStatus"
+   ```
+
+2. **For partial failures** (stack in `ROLLBACK_COMPLETE` or `CREATE_FAILED`):
+   ```bash
+   aws cloudformation delete-stack --stack-name <STACK_NAME>
+   aws cloudformation wait stack-delete-complete --stack-name <STACK_NAME>
+   ```
+   Then re-run the bootstrap script.
+
+3. **For Helm failures** (CloudFormation succeeded but Helm failed):
+   ```bash
+   # Re-run bootstrap with --skip-cfn-deploy to retry only the Helm installation
+   ./aws-bootstrap.sh --skip-cfn-deploy --stage <STAGE>
+   ```
+
+4. **Check pod logs** if pods aren't starting:
+   ```bash
+   kubectl describe pod <pod-name> -n ma
+   kubectl logs <pod-name> -n ma
+   ```
+
+---
+
+## Post-Deployment: Snapshot Configuration
+
+When migrating from Amazon OpenSearch Service or Amazon Elasticsearch Service, you need the S3 bucket URI and snapshot role ARN for your workflow configuration.
+
+### Default S3 bucket
+
+The EKS deployment automatically creates an S3 bucket:
+
+```
+s3://migrations-default-<ACCOUNT_ID>-<STAGE>-<REGION>
+```
+
+Example: `s3://migrations-default-123456789012-dev-us-east-1`
+
+### Snapshot role ARN
+
+Find the snapshot role created by CloudFormation:
+
+```bash
+aws cloudformation describe-stacks \
+  --stack-name <YOUR_STACK_NAME> \
+  --query "Stacks[0].Outputs[?contains(OutputKey,'MigrationsExportString')].OutputValue" \
+  --output text
+```
+
+The output contains `SNAPSHOT_ROLE=arn:aws:iam::<ACCOUNT>:role/<CLUSTER_NAME>-snapshot-role`.
+
+Alternatively:
+
+```bash
+aws iam list-roles --query "Roles[?contains(RoleName,'snapshot-role')].Arn" --output text
+```
+
+### Using these values
+
+When configuring your migration, use these values in the source cluster's snapshot repository configuration. Run `workflow configure sample` on the Migration Console to see the exact schema for your installed version — the sample includes fields for S3 bucket URI and snapshot role ARN with inline documentation.
+
+---
+
 ## Next steps
 
-After deploying Migration Assistant on EKS:
-
-1. [[Workflow CLI Overview]] - Learn about the Workflow CLI concepts
-2. [[Workflow CLI Getting Started]] - Run your first migration
-3. [[Backfill Workflow]] - Configure and execute document backfill
+1. [[Workflow CLI Overview]] — Learn about the Workflow CLI concepts
+2. [[Workflow CLI Getting Started]] — Run your first migration
+3. [[Backfill Workflow]] — Configure and execute document backfill
 
 ---
 
 ## Appendix
-
-The following sections provide additional reference information for troubleshooting and advanced configuration. You can skip these sections during initial setup.
 
 <details>
 <summary><strong>IAM and security groups</strong></summary>
 
 ### EKS access entries
 
-An EKS access entry links an IAM role to Kubernetes RBAC groups and permissions. Access entries are required to give IAM roles the ability to perform kubectl commands.
+An EKS access entry links an IAM role to Kubernetes RBAC permissions. Required for any IAM role that did not perform the CloudFormation deployment.
 
-**List access entries for your EKS cluster:**
+**List access entries:**
 
 ```bash
 aws eks list-access-entries --cluster-name migration-eks-cluster-<STAGE>-<REGION>
@@ -115,7 +203,7 @@ aws eks list-access-entries --cluster-name migration-eks-cluster-<STAGE>-<REGION
 aws sts get-caller-identity
 ```
 
-**Create an access entry for an IAM role:**
+**Create an access entry:**
 
 ```bash
 aws eks create-access-entry \
@@ -124,7 +212,7 @@ aws eks create-access-entry \
   --type STANDARD
 ```
 
-**Grant EKS Admin permissions to the IAM role:**
+**Grant admin permissions:**
 
 ```bash
 aws eks associate-access-policy \
@@ -134,22 +222,13 @@ aws eks associate-access-policy \
   --access-scope type=cluster
 ```
 
-**Configure kubectl for the cluster:**
-
-```bash
-aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>-<REGION>
-```
-
 ### Required IAM permissions for managing access entries
-
-The IAM role that manages access entries needs the following permissions:
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "AllowManageEKSAccessEntries",
       "Effect": "Allow",
       "Action": [
         "eks:CreateAccessEntry",
@@ -162,35 +241,26 @@ The IAM role that manages access entries needs the following permissions:
         "eks:ListClusters",
         "eks:DescribeCluster"
       ],
-      "Resource": [
-        "arn:aws:eks:<REGION>:<ACCOUNT-ID>:cluster/<CLUSTER-NAME>"
-      ]
+      "Resource": ["arn:aws:eks:<REGION>:<ACCOUNT-ID>:cluster/<CLUSTER-NAME>"]
     }
   ]
 }
 ```
 
-### Pod identity associations
-
-Pod identity associations link IAM roles to Kubernetes service accounts. When a pod identity association exists between an IAM role and a service account, pods using that service account automatically have the IAM role's permissions.
-
 ### Security groups
 
-**Cluster security group**: Auto-created by EKS, this unified security group controls communications between the Kubernetes control plane and compute resources. It is applied to:
-- All EC2 instances created by EKS
-- Network-level access to the EKS API server (when API server endpoint access is private)
-
-**Source/target cluster access**: The source and target OpenSearch/Elasticsearch cluster security groups must allow inbound traffic from the EKS cluster security group to enable Migration Assistant pods to connect.
+- **Cluster security group**: Auto-created by EKS, controls communication between control plane and compute resources
+- **Source/target cluster access**: Security groups must allow inbound traffic from the EKS cluster security group
 
 ### Kubernetes API server endpoint access
 
 | Option | Description |
 |--------|-------------|
-| **Public only** | Anyone can attempt kubectl commands (can be restricted with CIDR range) |
-| **Private only** | Requires VPC access to perform kubectl commands |
-| **Public and private** | Anyone can attempt kubectl commands; worker node traffic stays within VPC |
+| Public only | kubectl from anywhere (can restrict with CIDR) |
+| Private only | Requires VPC access for kubectl |
+| Public and private | kubectl from anywhere; worker traffic stays in VPC |
 
-For detailed information, see the [AWS documentation on cluster endpoint access](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html).
+See [AWS documentation on cluster endpoint access](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html).
 
 </details>
 
@@ -199,99 +269,28 @@ For detailed information, see the [AWS documentation on cluster endpoint access]
 
 ### General requirements
 
-For any setup:
-
-1. **Access entry required**: An EKS access entry must be created for any IAM role that did not perform the CloudFormation deployment
+1. **Access entry required**: For any IAM role that did not perform the CloudFormation deployment
 2. **Security group configuration**: Source and target cluster security groups must allow ingress from the EKS cluster security group
 
 ### Public API server endpoint
 
-If the EKS API server endpoint has public access enabled:
-- kubectl commands can be performed from anywhere with internet access
-- Works with standard CloudShell terminal
+kubectl commands can be performed from anywhere with internet access.
 
 ### Private API server endpoint
 
-If the EKS API server endpoint only has private access:
-- kubectl commands must be performed from within the VPC
-- Use CloudShell VPC environment terminal configured with:
-  - Same VPC as the EKS cluster
-  - EKS cluster security group attached
+kubectl commands must be performed from within the VPC. Use CloudShell VPC environment configured with:
+- Same VPC as the EKS cluster
+- EKS cluster security group attached
 
 </details>
 
 <details>
-<summary><strong>Finding S3 bucket and snapshot role for AWS managed sources</strong></summary>
-
-When migrating from Amazon OpenSearch Service or Amazon Elasticsearch Service, you need the S3 bucket URI and snapshot role ARN for your workflow configuration.
-
-### Default S3 bucket
-
-The EKS deployment automatically creates an S3 bucket for snapshots with the naming convention:
-
-```
-s3://migrations-default-<ACCOUNT_ID>-<STAGE>-<REGION>
-```
-
-For example: `s3://migrations-default-123456789012-dev-us-east-1`
-
-### Snapshot role ARN
-
-The CloudFormation stack creates a snapshot role. To find it:
+<summary><strong>Reconnecting to the Migration Console</strong></summary>
 
 ```bash
-# Get the MigrationsExportString output from CloudFormation
-aws cloudformation describe-stacks \
-  --stack-name <YOUR_STACK_NAME> \
-  --query "Stacks[0].Outputs[?contains(OutputKey,'MigrationsExportString')].OutputValue" \
-  --output text
-```
-
-The output contains `SNAPSHOT_ROLE=arn:aws:iam::<ACCOUNT>:role/<CLUSTER_NAME>-snapshot-role`.
-
-Alternatively, find the role directly:
-
-```bash
-aws iam list-roles --query "Roles[?contains(RoleName,'snapshot-role')].Arn" --output text
-```
-
-### Example configuration for AWS managed source
-
-```yaml
-sourceClusters:
-  my-source:
-    endpoint: "https://my-source-domain.us-east-1.es.amazonaws.com"
-    version: "ES 7.10"
-    authConfig:
-      sigv4:
-        region: "us-east-1"
-        service: es
-    snapshotRepos:
-      my-repo:
-        awsRegion: "us-east-1"
-        s3RepoPathUri: "s3://migrations-default-123456789012-dev-us-east-1/snapshots"
-        s3RoleArn: "arn:aws:iam::123456789012:role/migration-eks-cluster-dev-us-east-1-snapshot-role"
-
-targetClusters:
-  my-target:
-    endpoint: "https://my-target-domain.us-east-1.es.amazonaws.com"
-    authConfig:
-      sigv4:
-        region: "us-east-1"
-        service: es
-
-migrationConfigs:
-  - fromSource: my-source
-    toTarget: my-target
-    snapshotExtractAndLoadConfigs:
-      - snapshotConfig:
-          repoName: "my-repo"
-          snapshotNameConfig:
-            snapshotNamePrefix: "migration"
-        createSnapshotConfig: {}
-        migrations:
-          - metadataMigrationConfig: {}
-            documentBackfillConfig: {}
+aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>-<REGION>
+kubectl get pods -n ma
+kubectl exec -it migration-console-0 -n ma -- /bin/bash
 ```
 
 </details>
@@ -299,60 +298,8 @@ migrationConfigs:
 <details>
 <summary><strong>Connecting to Amazon OpenSearch Service</strong></summary>
 
-### IAM authentication
+For Amazon OpenSearch Service domains with IAM authentication, configure SigV4 auth in your workflow configuration. Run `workflow configure sample` to see the exact schema.
 
-For Amazon OpenSearch Service domains with IAM authentication, configure your workflow with SigV4:
-
-```yaml
-targetClusters:
-  my-aos-target:
-    endpoint: https://search-my-domain-xxx.us-east-1.es.amazonaws.com
-    authConfig:
-      sigv4:
-        region: us-east-1
-        service: es
-```
-
-### Fine-grained access control
-
-If your OpenSearch Service domain uses fine-grained access control, map the Migration Assistant IAM role to an OpenSearch role using the Security API or Dashboards UI.
-
-</details>
-
-<details>
-<summary><strong>Reconnecting to the Migration Console</strong></summary>
-
-If you need to reconnect to the Migration Console after the initial setup:
-
-### Step 1: Configure kubectl for your EKS cluster
-
-```bash
-aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>-<REGION>
-```
-
-Replace:
-- `<REGION>` with your AWS region (e.g., `us-east-1`)
-- `<STAGE>` with your deployment stage (e.g., `dev`, `prod`)
-
-Verify the connection:
-
-```bash
-kubectl get pods -n ma
-```
-
-### Step 2: Connect to the Migration Console pod
-
-```bash
-kubectl exec -it migration-console-0 -n ma -- /bin/bash
-```
-
-Once connected, you should see the following prompt:
-
-```
-Welcome to the Migration Assistant Console
-(22:30:20) migration-console (~) ->
-```
-
-You'll run all migration commands (configure, submit, status, etc.) from within this pod.
+If your domain uses fine-grained access control, map the Migration Assistant IAM role to an OpenSearch role using the Security API or Dashboards UI.
 
 </details>
