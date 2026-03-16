@@ -6,7 +6,25 @@ Migration Assistant is a tool for migrating data from Elasticsearch and OpenSear
 
 ## Already deployed?
 
-If you're already on the Migration Console pod:
+Reconnect to your Migration Console:
+
+```bash
+# Set kubectl context to your EKS cluster
+aws eks update-kubeconfig --region <REGION> --name migration-eks-cluster-<STAGE>-<REGION>
+
+# Connect to the Migration Console pod
+kubectl exec -it migration-console-0 -n ma -- /bin/bash
+```
+
+Or resume / start a Kiro AI assistant session:
+
+```bash
+# Bootstrap a new Kiro agent session (installs Kiro CLI if needed)
+curl -sL -H 'Accept: application/vnd.github.raw' \
+  'https://api.github.com/repos/opensearch-project/opensearch-migrations/contents/bootstrap-kiro-agent.sh?ref=kiro-agent' | bash
+```
+
+Once on the Migration Console, check your version and schema:
 
 ```bash
 console --version                # Check your installed version
