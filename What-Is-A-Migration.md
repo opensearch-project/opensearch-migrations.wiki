@@ -104,15 +104,15 @@ Capture and Replay enables zero-downtime migration by recording live traffic and
 
 ### The process
 
-1. **Capture Proxy**: A proxy is placed in front of the source cluster's coordinating nodes. It forwards all requests to the source as normal, but also records the raw request/response streams to a durable queue (Kafka).
+1. **Capture Proxy**: An isolated fleet of capture proxy instances is deployed alongside (not in front of) the source cluster. Client traffic is routed to the proxy fleet, which forwards every request to the source cluster as normal while simultaneously recording the raw request/response streams to a durable queue (Kafka). The source cluster itself is never modified.
 2. **Backfill** (if using Scenario 3): While traffic is being captured, a snapshot-based backfill brings historical data to the target.
 3. **Traffic Replayer**: Reads captured traffic from Kafka and replays it against the target cluster, transforming requests as needed (auth headers, index names, etc.).
 4. **Comparison**: The replayer can compare source and target responses to surface behavioral differences.
-5. **Switchover**: Once the target is caught up and validated, client traffic is redirected from the source (or capture proxy) to the target.
+5. **Switchover**: Once the target is caught up and validated, client traffic is redirected from the capture proxy to the target.
 
 ### Key characteristics
 
-- **Non-intrusive**: The capture proxy adds minimal latency to source traffic
+- **Isolated deployment**: The capture proxy runs as its own fleet — the source cluster is untouched
 - **Durable**: Kafka ensures no traffic is lost even if the replayer falls behind
 - **Transformable**: Request transformers can modify headers, auth, index names, and document content during replay
 - **Validating**: Response comparison helps catch behavioral differences before switchover
