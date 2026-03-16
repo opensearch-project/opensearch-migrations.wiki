@@ -79,7 +79,7 @@ RFS is the engine behind document backfill. Understanding it helps you reason ab
 1. **Snapshot**: A point-in-time snapshot of the source cluster is created and stored (typically in S3)
 2. **Shard splitting**: The snapshot is split into its component shards. Each shard is an independent unit of work.
 3. **Parallel processing**: A fleet of RFS workers each pick up a shard, extract the Elasticsearch/OpenSearch documents from the raw Lucene files, apply any necessary transformations, and bulk-index them on the target cluster
-4. **Coordination**: A work coordinator (either a dedicated OpenSearch instance or the target cluster itself) tracks which shards have been claimed, which are in progress, and which are complete
+4. **Coordination**: Progress is tracked automatically so that completed shards are not reprocessed on retry
 
 ### Why this matters
 
@@ -180,7 +180,7 @@ Configure → Submit → Monitor → Validate → Adjust → Repeat
 
 ### When to start over vs. resume
 
-- **RFS backfill failed mid-shard**: The workflow can be resubmitted. RFS tracks completed shards via the work coordinator — only incomplete shards are reprocessed.
+- **RFS backfill failed mid-shard**: The workflow can be resubmitted. RFS tracks completed shards automatically — only incomplete shards are reprocessed.
 - **Metadata migration had errors**: Fix the configuration (e.g., add a transformer), clear the problematic indexes on the target, and resubmit.
 - **Wrong indexes migrated**: Clear the target indexes and resubmit with corrected allowlists.
 - **Everything succeeded but you want to re-run**: A fresh snapshot captures any changes since the last run.

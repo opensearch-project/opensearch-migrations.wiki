@@ -77,7 +77,7 @@ If a workflow step fails:
 
 ### RFS backfill resumption
 
-RFS tracks progress in the Work Coordinator. If backfill is interrupted:
+RFS tracks progress automatically. If backfill is interrupted:
 - RFS automatically resumes from the last checkpoint when restarted
 - Already-migrated shards are skipped
 - No data is duplicated
@@ -113,18 +113,6 @@ RFS is the document migration engine:
 - **High throughput**: Optimized for bulk document loading
 - **Parallel processing**: Multiple workers process indexes concurrently (max 1 worker per shard)
 - **Resumable**: Resumes from last checkpoint on failure
-
-### RFS Work Coordinator
-
-By default, Migration Assistant deploys a dedicated single-node OpenSearch cluster to manage work coordination for document backfill. This coordinator handles shard assignments, lease tracking, and completion status. It is:
-
-- Automatically deployed before backfill begins
-- Automatically torn down after backfill completes
-- Isolated from the target cluster, preventing coordination writes from competing with bulk indexing
-
-This architecture enables migration to targets that don't support OpenSearch index operations for coordination, such as Amazon OpenSearch Serverless.
-
-To use the target cluster for coordination instead, set the appropriate option in your configuration (run `workflow configure edit` to see available options).
 
 ## Related pages
 

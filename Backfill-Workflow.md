@@ -33,10 +33,6 @@ Control which indexes are included at each phase:
 - Metadata migration allowlist
 - Document backfill allowlist
 
-### Work coordination
-
-Configure how RFS coordinates parallel document loading across workers.
-
 ### Resource allocation
 
 Tune parallelism and resource limits for the migration pods.
@@ -54,14 +50,6 @@ Allowlist entries are matched as exact literal strings by default. Use the `rege
 | `regex:logs-.*-2024` | "logs-app-2024", "logs-web-2024", etc. |
 
 Common mistake: Using `*` expecting it to match all indexes. Use `regex:.*` instead.
-
-## Work coordination modes
-
-RFS uses a coordination index to track shard assignments, leases, and completion status.
-
-**Dedicated coordinator (default)**: A single-node OpenSearch cluster is deployed to manage coordination. This isolates coordination traffic from your target cluster and is required for Amazon OpenSearch Serverless targets.
-
-**Target cluster coordination**: Set `useTargetClusterForWorkCoordination: true` to use the target cluster for coordination. This reduces deployed resources but adds load to the target.
 
 ## Using existing snapshots
 
