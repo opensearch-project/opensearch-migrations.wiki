@@ -183,7 +183,7 @@ Configure → Submit → Monitor → Validate → Adjust → Repeat
 - **RFS backfill failed mid-shard**: The workflow can be resubmitted. RFS tracks completed shards automatically — only incomplete shards are reprocessed.
 - **Metadata migration had errors**: Fix the configuration (e.g., add a transformer), clear the problematic indexes on the target, and resubmit.
 - **Wrong indexes migrated**: Clear the target indexes and resubmit with corrected allowlists.
-- **Everything succeeded but you want to re-run**: A fresh snapshot captures any changes since the last run.
+- **Everything succeeded but you want to re-run with fresh data**: Delete the target indexes first, then resubmit. RFS only performs puts (inserts/updates) — it does not delete documents that were removed from the source. Re-running without clearing the target will update existing docs and add new ones, but deleted docs will remain on the target. Deleting the target index and re-running is also faster since RFS won't need to read-then-update every existing document.
 
 ## Choosing your migration scenario
 
