@@ -40,15 +40,35 @@ Start capturing traffic → Snapshot source → Migrate metadata → Backfill do
 
 > **Note:** Capture and Replay support is version-dependent. Check your installed version's capabilities with `console --version` and the [[Migration Paths]] page.
 
-## Why not just snapshot and restore?
+## Why not just snapshot/restore or the `_reindex` API?
 
-Elasticsearch and OpenSearch support native snapshot/restore, but it has limitations:
+There are two built-in approaches people commonly try. Both have significant limitations for cross-version migrations:
 
-- **Major version gap**: Snapshot/restore only works within the same major version or one major version up (e.g., ES 7.x → OS 1.x). If you need to jump further (e.g., ES 6.x → OS 3.x), you'd have to do multiple intermediate upgrades, reindexing at each step.
-- **Downtime**: Native restore requires the target to be offline or empty. There's no built-in way to keep the target in sync with ongoing writes.
+### Native snapshot/restore
+
+- **Major version gap**: Only works within the same major version or one major version up (e.g., ES 7.x → OS 1.x). Jumping further (e.g., ES 6.x → OS 3.x) requires multiple intermediate upgrades, reindexing at each step.
+- **Downtime**: Restore requires the target to be offline or empty. No built-in way to keep the target in sync with ongoing writes.
 - **No transformation**: If field types or mappings need to change between versions, snapshot/restore can't help.
 
-Migration Assistant solves these by using **Reindex-from-Snapshot (RFS)**, which reads the snapshot's raw Lucene segment files and re-indexes documents directly on the target — skipping the version compatibility limit entirely.
+### The `_reindex` API
+
+The `_reindex` API (or remote reindex) reads documents from a source cluster over HTTP and bulk-indexes them on the target:
+
+- **Source cluster load**: Every document is read through the source cluster's HTTP and search layers, putting significant load on a production cluster during migration.
+- **Fragile**: Sensitive to source node failures, network interruptions, and cluster instability. A single node going down can stall or fail the entire operation.
+- **Slow**: Works through the distributed system's HTTP layer on both sides — much slower than reading raw data files directly.
+- **Version limits**: Remote reindex has its own compatibility constraints and may not work across large version gaps without intermediate clusters.
+- **No parallelism control**: Limited ability to fan out across shards. Scaling up means more load on the source.
+
+### How RFS is different
+
+**Reindex-from-Snapshot (RFS)** takes a fundamentally different approach. Instead of reading documents through the source cluster's HTTP API, it:
+
+1. Takes a **one-time snapshot** of the source cluster (the only time the source is touched)
+2. Reads the **raw Lucene segment files** directly from the snapshot in storage (S3)
+3. Extracts documents from the Lucene files, applies transformations, and **bulk-indexes them on the target**
+
+This means: **zero ongoing source load**, **no version compatibility limit** (works across any supported gap, e.g., ES 1.x → OS 3.x), **massive parallelism** (one worker per shard), and **full resumability** (failed shards are retried without restarting).
 
 ## How Reindex-from-Snapshot (RFS) works
 
