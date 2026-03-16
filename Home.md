@@ -64,25 +64,29 @@ kubectl exec -it deployment/migration-console -n <namespace> -- bash
 
 ## Getting started
 
-### 1. Check your version
+### 1. Understand what a migration involves
+
+Read [[What Is a Migration]] to understand the three aspects of a migration (metadata, backfill, capture and replay), how Reindex-from-Snapshot works, and how to choose your migration scenario.
+
+### 2. Check your version
 
 Run `console --version` and `workflow configure sample` to understand your installed version's capabilities and configuration schema.
 
-### 2. Understand the architecture
+### 3. Understand the architecture
 
 Review the [[Architecture]] page to understand the end-to-end migration process and components.
 
-### 3. Check compatibility
+### 4. Check compatibility
 
 Review the [[Migration Paths]] page to verify your source and target versions are supported.
 
-### 4. Deploy Migration Assistant
+### 5. Deploy Migration Assistant
 
 Choose your deployment option:
 - [[Deploying to Kubernetes]] - Generic Kubernetes deployment
 - [[Deploying to EKS]] - AWS EKS-specific deployment with IAM integration
 
-### 5. Run your migration
+### 6. Run your migration
 
 Configure and execute your migration:
 - [[Workflow CLI Overview]] - Concepts and architecture

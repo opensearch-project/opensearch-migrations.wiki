@@ -1,0 +1,182 @@
+# What Is a Migration?
+
+A migration moves your data, metadata, and (optionally) live traffic from one Elasticsearch or OpenSearch cluster to another. This page explains the concepts — the *what* and *why* — independent of any specific Migration Assistant version.
+
+## The three aspects of a migration
+
+Every migration involves up to three independent concerns. You may need all three, or just one or two, depending on your situation.
+
+| Aspect | What it does | When you need it |
+|--------|-------------|-----------------|
+| **Metadata migration** | Copies index settings, mappings, templates, component templates, and aliases | Always — the target cluster needs to know how your data is structured before documents arrive |
+| **Backfill (historical data)** | Moves existing documents from the source to the target | Always — unless you're starting fresh with an empty target |
+| **Capture and Replay (live traffic)** | Records ongoing writes to the source and replays them on the target so it stays in sync | When you need zero-downtime migration and can't pause writes during the backfill window |
+
+These three aspects can be combined into different migration scenarios:
+
+### Scenario 1: Backfill only
+
+Best for clusters where you can tolerate a brief write freeze or where writes can be paused and replayed from an external queue.
+
+```
+Snapshot source → Migrate metadata → Backfill documents → Verify → Switch traffic
+```
+
+### Scenario 2: Capture and Replay only
+
+Best when the data is small enough that live replay alone can synchronize the target, or when you only need to validate that the target handles your traffic correctly.
+
+```
+Start capturing traffic → Migrate metadata → Replay traffic → Verify → Switch traffic
+```
+
+### Scenario 3: Backfill + Capture and Replay (zero-downtime)
+
+The most comprehensive approach. Capture begins first so no writes are lost, then backfill brings over historical data, then replay catches the target up to real-time.
+
+```
+Start capturing traffic → Snapshot source → Migrate metadata → Backfill documents → Replay captured traffic → Verify → Switch traffic
+```
+
+> **Note:** Capture and Replay support is version-dependent. Check your installed version's capabilities with `console --version` and the [[Migration Paths]] page.
+
+## Why not just snapshot and restore?
+
+Elasticsearch and OpenSearch support native snapshot/restore, but it has limitations:
+
+- **Major version gap**: Snapshot/restore only works within the same major version or one major version up (e.g., ES 7.x → OS 1.x). If you need to jump further (e.g., ES 6.x → OS 3.x), you'd have to do multiple intermediate upgrades, reindexing at each step.
+- **Downtime**: Native restore requires the target to be offline or empty. There's no built-in way to keep the target in sync with ongoing writes.
+- **No transformation**: If field types or mappings need to change between versions, snapshot/restore can't help.
+
+Migration Assistant solves these by using **Reindex-from-Snapshot (RFS)**, which reads the snapshot's raw Lucene segment files and re-indexes documents directly on the target — skipping the version compatibility limit entirely.
+
+## How Reindex-from-Snapshot (RFS) works
+
+RFS is the engine behind document backfill. Understanding it helps you reason about performance and failure recovery.
+
+### The process
+
+1. **Snapshot**: A point-in-time snapshot of the source cluster is created and stored (typically in S3)
+2. **Shard splitting**: The snapshot is split into its component shards. Each shard is an independent unit of work.
+3. **Parallel processing**: A fleet of RFS workers each pick up a shard, extract the Elasticsearch/OpenSearch documents from the raw Lucene files, apply any necessary transformations, and bulk-index them on the target cluster
+4. **Coordination**: A work coordinator (either a dedicated OpenSearch instance or the target cluster itself) tracks which shards have been claimed, which are in progress, and which are complete
+
+### Why this matters
+
+- **Parallelism**: Each shard is independent. More workers = faster migration. The maximum useful worker count equals your primary shard count.
+- **Resumability**: If a worker dies, its shard lease expires and another worker picks it up. Work is never lost — only the in-progress shard restarts from the beginning of that shard.
+- **No source impact**: After the initial snapshot, the source cluster is not touched. All reads come from the snapshot in storage.
+- **Version independence**: Because RFS re-indexes documents through the target's ingestion pipeline, it works across any supported version gap (e.g., ES 1.x → OS 3.x).
+
+### Performance characteristics
+
+| Factor | Impact |
+|--------|--------|
+| Number of primary shards | Determines maximum parallelism (1 worker per shard max) |
+| Shard size | Larger shards take longer per worker. Default max is 80 GB per shard. |
+| Target cluster capacity | Indexing throughput is usually the bottleneck |
+| Network/S3 bandwidth | Affects snapshot read speed |
+| Worker count | More workers = more parallel shards processed |
+
+## How Capture and Replay works
+
+Capture and Replay enables zero-downtime migration by recording live traffic and replaying it on the target.
+
+### The process
+
+1. **Capture Proxy**: A proxy is placed in front of the source cluster's coordinating nodes. It forwards all requests to the source as normal, but also records the raw request/response streams to a durable queue (Kafka).
+2. **Backfill** (if using Scenario 3): While traffic is being captured, a snapshot-based backfill brings historical data to the target.
+3. **Traffic Replayer**: Reads captured traffic from Kafka and replays it against the target cluster, transforming requests as needed (auth headers, index names, etc.).
+4. **Comparison**: The replayer can compare source and target responses to surface behavioral differences.
+5. **Switchover**: Once the target is caught up and validated, client traffic is redirected from the source (or capture proxy) to the target.
+
+### Key characteristics
+
+- **Non-intrusive**: The capture proxy adds minimal latency to source traffic
+- **Durable**: Kafka ensures no traffic is lost even if the replayer falls behind
+- **Transformable**: Request transformers can modify headers, auth, index names, and document content during replay
+- **Validating**: Response comparison helps catch behavioral differences before switchover
+
+> **Note:** Capture and Replay requires that clients provide explicit document IDs for index and update operations. Automatically generated document IDs are not preserved during replay.
+
+## Metadata migration
+
+Metadata migration copies the structural definitions from your source cluster to the target:
+
+- **Index templates** (legacy and composable)
+- **Component templates**
+- **Index settings** (shard count, replicas, refresh interval, analyzers)
+- **Index mappings** (field types, dynamic templates)
+- **Aliases**
+
+### What's NOT migrated automatically
+
+Some components require manual recreation on the target:
+
+| Component | Why | What to do |
+|-----------|-----|-----------|
+| ISM / ILM policies | Different syntax between ES and OS | Recreate manually on target |
+| Security configuration | Cluster-specific, security-sensitive | Configure separately |
+| Kibana / Dashboards objects | Separate application data | Export/import via Dashboards UI |
+| Ingest pipelines | May contain version-specific processors | Recreate manually |
+| Data streams | Not currently supported | Recreate manually |
+| Cluster settings | Cluster-specific tuning | Configure separately |
+
+### Type mapping transformations
+
+When migrating across major versions, some field types may need transformation:
+
+- **ES 6.x multiple types per index**: Configurable via `multiTypeBehavior` (NONE, UNION, or SPLIT)
+- **`string` → `text`/`keyword`**: Automatic in most cases
+- **`dense_vector` → `knn_vector`**: May need manual mapping adjustment
+- **`flattened` → `flat_object`**: OpenSearch equivalent
+
+The metadata migration tool handles common transformations automatically. Check `workflow configure sample` for available transformation options in your version.
+
+## Iterative migration workflows
+
+Migrations are rarely one-shot. Plan for iteration:
+
+### Test with a subset first
+
+Use index allowlists to migrate a small representative set of indexes before doing the full migration. This lets you:
+- Validate field type compatibility
+- Estimate total migration time
+- Tune worker count and resource allocation
+- Verify application behavior against the target
+
+### The iterative cycle
+
+```
+Configure → Submit → Monitor → Validate → Adjust → Repeat
+```
+
+1. **Configure**: Set up your migration with a subset of indexes
+2. **Submit**: Run the workflow
+3. **Monitor**: Watch progress and resource utilization
+4. **Validate**: Check document counts, run test queries, verify mappings
+5. **Adjust**: Tune worker count, fix mapping issues, adjust allowlists
+6. **Repeat**: Run again with more indexes or the full set
+
+### When to start over vs. resume
+
+- **RFS backfill failed mid-shard**: The workflow can be resubmitted. RFS tracks completed shards via the work coordinator — only incomplete shards are reprocessed.
+- **Metadata migration had errors**: Fix the configuration (e.g., add a transformer), clear the problematic indexes on the target, and resubmit.
+- **Wrong indexes migrated**: Clear the target indexes and resubmit with corrected allowlists.
+- **Everything succeeded but you want to re-run**: A fresh snapshot captures any changes since the last run.
+
+## Choosing your migration scenario
+
+| Question | If yes... |
+|----------|-----------|
+| Can you pause writes during migration? | Scenario 1 (Backfill only) is simplest |
+| Do you need zero downtime? | Scenario 3 (Backfill + Capture and Replay) |
+| Is your data small and write-heavy? | Scenario 2 (Capture and Replay only) may suffice |
+| Are you just upgrading versions with the same data? | Scenario 1 with a fresh snapshot |
+| Do you need to validate target behavior before switching? | Any scenario — use `console clusters curl` to run test queries |
+
+## Next steps
+
+- [[Architecture]] — How Migration Assistant implements these concepts
+- [[Migration Paths]] — Supported source and target versions
+- [[Workflow CLI Overview]] — How to configure and run migrations
