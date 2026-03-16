@@ -93,7 +93,7 @@ RFS is the engine behind document backfill. Understanding it helps you reason ab
 | Factor | Impact |
 |--------|--------|
 | Number of primary shards | Determines maximum parallelism (1 worker per shard max) |
-| Shard size | Larger shards take longer per worker. Default max is 80 GB per shard. |
+| Shard size | Larger shards take longer per worker. Shard size helps you decide between scaling workers vertically (more CPU/memory per worker for large shards) vs horizontally (more workers for many smaller shards). |
 | Target cluster capacity | Indexing throughput is usually the bottleneck |
 | Network/S3 bandwidth | Affects snapshot read speed |
 | Worker count | More workers = more parallel shards processed |
