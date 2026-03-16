@@ -2,23 +2,18 @@
 
 Migration Assistant is a tool for migrating data from Elasticsearch and OpenSearch clusters to OpenSearch. It provides a Kubernetes-native, workflow-driven approach to orchestrate migrations using declarative YAML configuration.
 
-## Check your version
-
-Before proceeding, verify your Migration Assistant version:
-
-```bash
-console --version
-```
-
-> **Important**: The configuration schema changes between versions. Always generate a fresh sample configuration for your installed version:
-> ```bash
-> workflow configure sample
-> ```
-> Do not copy configuration examples from documentation verbatim—use the sample output as your starting point.
+> **Important**: The configuration schema changes between Migration Assistant versions. Do not copy YAML examples from documentation verbatim. After deploying, run `workflow configure sample` on the Migration Console to get the accurate schema for your installed version.
 
 ## Already deployed?
 
-If you're already on the Migration Console pod, skip to:
+If you're already on the Migration Console pod:
+
+```bash
+console --version                # Check your installed version
+workflow configure sample        # See the configuration schema for your version
+```
+
+Skip ahead to:
 1. [[Workflow CLI Overview]] - Understand the concepts
 2. [[Workflow CLI Getting Started]] - Configure and run your migration
 
