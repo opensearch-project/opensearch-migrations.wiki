@@ -30,12 +30,27 @@ Open AWS CloudShell from the AWS Console using the account and identity for the 
 
 ### Step 2: Run the bootstrap script
 
-Download and run the bootstrap script:
+Download and run the bootstrap script from the latest release:
 
 ```bash
 rm -f aws-bootstrap.sh && rm -rf opensearch-migrations
-curl -s -o aws-bootstrap.sh https://raw.githubusercontent.com/opensearch-project/opensearch-migrations/main/deployment/k8s/aws/aws-bootstrap.sh && chmod +x aws-bootstrap.sh
+curl -sL -o aws-bootstrap.sh "https://github.com/opensearch-project/opensearch-migrations/releases/latest/download/aws-bootstrap.sh" && chmod +x aws-bootstrap.sh
 ```
+
+<details>
+<summary><strong>Download from a specific branch</strong></summary>
+
+To use the bootstrap script from a specific branch (e.g. for testing unreleased changes):
+
+```bash
+rm -f aws-bootstrap.sh && rm -rf opensearch-migrations
+BRANCH="main"
+curl -sL -o aws-bootstrap.sh "https://raw.githubusercontent.com/opensearch-project/opensearch-migrations/${BRANCH}/deployment/k8s/aws/aws-bootstrap.sh" && chmod +x aws-bootstrap.sh
+```
+
+Replace `main` with the desired branch name.
+
+</details>
 
 The script deploys an EKS cluster via CloudFormation, installs the Helm chart, and configures CloudWatch dashboards.
 
