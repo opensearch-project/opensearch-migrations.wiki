@@ -114,6 +114,53 @@ RFS is the document migration engine:
 - **Parallel processing**: Multiple workers process indexes concurrently (max 1 worker per shard)
 - **Resumable**: Resumes from last checkpoint on failure
 
+## Solr migration architecture
+
+Solr migrations use a different architecture than Elasticsearch migrations because Solr and OpenSearch have fundamentally different HTTP APIs, query syntax, and schema formats.
+
+### Solr architecture diagram
+
+```
+┌─────────────┐
+│ Solr Backup  │──── SolrReader ────► Schema translation ──► Bulk index ──► OpenSearch
+│ (Lucene      │     (reads Lucene    (schema.xml →            (documents)     (target)
+│  segments)   │      segment files)   OS mappings)
+└─────────────┘
+
+┌─────────────┐                    ┌──────────────────┐              ┌───────────┐
+│ Solr Client  │── Solr HTTP ────► │ Transformation   │── OS API ──►│ OpenSearch │
+│ (application)│   request         │ Shim (proxy)     │   request    │ (target)  │
+│              │◄── Solr HTTP ──── │                  │◄── OS API ── │           │
+│              │   response        │ Port 8080        │   response   │           │
+└─────────────┘                    └──────┬───────────┘              └───────────┘
+                                          │
+                                          │ (dual-target mode only)
+                                          ▼
+                                   ┌───────────┐
+                                   │ Solr       │
+                                   │ (source)   │
+                                   └───────────┘
+```
+
+### Solr migration components
+
+**SolrReader** — Reads Solr backup data (Lucene segment files) from SolrCloud or standalone Solr backups. Extracts documents and translates Solr `schema.xml` field types into OpenSearch mappings. This is the data migration engine for Solr, analogous to RFS for Elasticsearch.
+
+**Transformation Shim** — A Netty-based HTTP proxy that sits between Solr clients and OpenSearch. It translates Solr HTTP requests (e.g., `/solr/{collection}/select?q=*:*`) into OpenSearch `_search` API requests, and converts OpenSearch responses back to Solr format. This is the traffic migration engine for Solr, enabling incremental cutover without application code changes.
+
+**Dual-target validation** — In dual-target mode, the shim sends every query to both Solr and OpenSearch simultaneously, runs validators (field equality, document count, document ID comparison), and reports match/mismatch results in HTTP response headers. This enables real-time validation during the migration.
+
+### Solr migration phases
+
+| Phase | Component | What happens |
+|-------|-----------|-------------|
+| **Data migration** | SolrReader | Solr backup → extract documents → translate schema → bulk-index into OpenSearch |
+| **Shadow validation** | Shim (Solr-primary) | Solr serves production; OpenSearch runs in shadow; validation headers report match/mismatch |
+| **Cutover** | Shim (OpenSearch-primary) | OpenSearch serves production; Solr is the safety net; one config change to roll back |
+| **Direct** | Shim (OpenSearch-only) or none | Solr decommissioned; shim is a transform-only proxy or removed entirely |
+
+For the complete Solr migration guide, see [[Solr Migration Overview]]. For details on the Transformation Shim, see [[Solr Query Translation Shim]].
+
 ## Related pages
 
 - [[Home]] - Migration Assistant overview
@@ -121,3 +168,5 @@ RFS is the document migration engine:
 - [[Workflow CLI Overview]] - Workflow CLI concepts
 - [[Workflow CLI Getting Started]] - Step-by-step tutorial
 - [[Backfill Workflow]] - Document backfill details
+- [[Solr Migration Overview]] - Solr-specific migration guide
+- [[Solr Query Translation Shim]] - Solr query translation details

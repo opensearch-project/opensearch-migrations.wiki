@@ -17,9 +17,14 @@
 9. [[Backfill Workflow]]
 10. [[Capture and Replay Workflow]]
 
+### Solr Migrations
+
+11. [[Solr Migration Overview]]
+12. [[Solr Query Translation Shim]]
+
 ### Reference
 
-11. [[Troubleshooting]]
+13. [[Troubleshooting]]
 
 ---
 

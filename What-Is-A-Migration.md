@@ -1,6 +1,6 @@
 # What Is a Migration?
 
-A migration moves your data, metadata, and (optionally) live traffic from one Elasticsearch or OpenSearch cluster to another. This page explains the concepts — the *what* and *why* — independent of any specific Migration Assistant version.
+A migration moves your data, metadata, and (optionally) live traffic from one search cluster to another. Migration Assistant supports Elasticsearch, OpenSearch, and Apache Solr as source platforms, with OpenSearch as the target. This page explains the concepts — the *what* and *why* — independent of any specific Migration Assistant version.
 
 ## The three aspects of a migration
 
@@ -194,6 +194,28 @@ Configure → Submit → Monitor → Validate → Adjust → Repeat
 | Is your data small and write-heavy? | Scenario 2 (Capture and Replay only) may suffice |
 | Are you just upgrading versions with the same data? | Scenario 1 with a fresh snapshot |
 | Do you need to validate target behavior before switching? | Any scenario — use `console clusters curl` to run test queries |
+| Are you migrating from Apache Solr? | See [[Solr Migration Overview]] — Solr uses a different migration architecture |
+
+## Migrating from Apache Solr
+
+Solr migrations share the same high-level concepts — metadata, backfill, and traffic migration — but the implementation differs because Solr and OpenSearch use fundamentally different HTTP APIs, schema formats, and query syntax.
+
+### How Solr migrations differ
+
+| Aspect | Elasticsearch/OpenSearch migration | Solr migration |
+|--------|-----------------------------------|----------------|
+| **Metadata** | Direct mapping of index settings, templates, and aliases | Solr `schema.xml` field types are translated to OpenSearch mappings |
+| **Document backfill** | RFS reads Elasticsearch/OpenSearch snapshots | SolrReader reads Solr backup data and extracts documents from Lucene segment files |
+| **Traffic migration** | Capture Proxy records and replays raw HTTP traffic | Transformation Shim translates Solr HTTP API requests to OpenSearch `_search` API in real time |
+
+### The Solr migration process
+
+1. **Data migration** — Create a Solr backup, then use SolrReader to extract documents and translate the Solr schema into OpenSearch mappings. Documents are bulk-indexed into OpenSearch.
+2. **Query traffic migration** — Deploy the Transformation Shim as a transparent HTTP proxy between your Solr clients and OpenSearch. The shim translates Solr select requests to OpenSearch queries and converts responses back to Solr format. Your application code does not need to change.
+3. **Validation** — Use the shim's dual-target mode to send every query to both Solr and OpenSearch simultaneously, comparing responses in real time via validation headers.
+4. **Cutover** — Switch the shim from Solr-primary to OpenSearch-primary. Once confident, remove the shim entirely or keep it as a long-term compatibility layer.
+
+For the complete Solr migration guide, see [[Solr Migration Overview]].
 
 ## Next steps
 

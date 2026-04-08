@@ -25,6 +25,7 @@ Use the version string format expected by Migration Assistant configuration:
 | Elasticsearch | 1.x - 8.x | OpenSearch 1.x, 2.x, 3.x |
 | OpenSearch | 1.x | OpenSearch 1.x, 2.x, 3.x |
 | OpenSearch | 2.x | OpenSearch 2.x, 3.x |
+| Apache Solr | 8.x | OpenSearch 3.x |
 
 ### Version-specific guidance
 
@@ -51,6 +52,14 @@ Use the version string format expected by Migration Assistant configuration:
 - Useful for cluster consolidation or major version upgrades
 - Most straightforward migration path
 
+**Apache Solr 8.x:**
+- Solr migrations use a different architecture than Elasticsearch migrations — see [[Solr Migration Overview]]
+- **Document backfill**: SolrReader reads Solr backup data (Lucene segment files), translates Solr `schema.xml` field types to OpenSearch mappings, and bulk-indexes documents
+- **Query traffic**: The Transformation Shim translates Solr HTTP API requests (`/solr/{collection}/select`) to OpenSearch `_search` API in real time — no application code changes required
+- **Schema translation**: Solr field types (`solr.TextField`, `solr.StrField`, `solr.IntPointField`, etc.) are automatically mapped to OpenSearch equivalents (`text`, `keyword`, `integer`, etc.)
+- **Validation**: Dual-target mode sends queries to both Solr and OpenSearch simultaneously and compares responses before cutover
+- SolrCloud and standalone Solr deployments are both supported as sources
+
 ## Supported platforms
 
 | Platform | Source | Target |
@@ -60,6 +69,7 @@ Use the version string format expected by Migration Assistant configuration:
 | Amazon OpenSearch Serverless | ✗ | ✓ |
 | Elastic Cloud | ✓ | ✓ |
 | AWS EC2 | ✓ | ✓ |
+| Apache Solr (SolrCloud / Standalone) | ✓ | ✗ |
 
 > **Note:** Amazon OpenSearch Serverless is supported as a target for document backfill and index metadata migration. Serverless collections must be pre-created via the AWS API; index creation within a collection is handled by the metadata migration tool. TIMESERIES and VECTOR collection types use server-generated document IDs; SEARCH collections preserve source IDs.
 
@@ -90,6 +100,26 @@ Use the version string format expected by Migration Assistant configuration:
 | **Cluster settings** | Cluster-specific tuning | Configure separately on target |
 | **ILM policies** | Elasticsearch-specific, replaced by ISM | Create equivalent ISM policies |
 | **Amazon OpenSearch Service UltraWarm** | Not supported as source or target tier | UltraWarm data will be migrated into hot indexes |
+
+### Solr component support
+
+When migrating from Apache Solr, a different set of components is relevant:
+
+| Component | Supported | Notes |
+|-----------|-----------|-------|
+| **Documents** | ✓ | Extracted from Solr backup Lucene segment files |
+| **Schema (field types & mappings)** | ✓ | Solr `schema.xml` field types translated to OpenSearch mappings |
+| **Query translation (select)** | ✓ | Transformation Shim converts Solr select queries to OpenSearch `_search` API |
+| **Facets** | ✓ | Terms, range, date range, JSON facets, pivot facets |
+| **Highlighting** | ✓ | Basic and advanced highlighting |
+| **Cursor pagination** | ✓ | `cursorMark` translated to `search_after` |
+| **Solr plugins** | ✗ | Custom Solr plugins must be reimplemented as OpenSearch plugins or removed |
+| **ZooKeeper configuration** | ✗ | Not applicable to OpenSearch |
+| **Custom request handlers** | ✗ | Only `/select` endpoint is translated; custom handlers need manual migration |
+| **UpdateProcessorChain** | ✗ | Recreate equivalent logic using OpenSearch ingest pipelines |
+| **DIH (Data Import Handler)** | ✗ | Replace with an external indexing pipeline |
+
+For the full list of supported query types and known limitations, see [[Solr Query Translation Shim]].
 
 ## Pre-migration checklist
 

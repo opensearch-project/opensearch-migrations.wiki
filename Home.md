@@ -1,6 +1,6 @@
 # Migration Assistant for OpenSearch
 
-Migration Assistant is a tool for migrating data from Elasticsearch and OpenSearch clusters to OpenSearch. It provides a Kubernetes-native, workflow-driven approach to orchestrate migrations using declarative YAML configuration.
+Migration Assistant is a tool for migrating data from Elasticsearch, OpenSearch, and Apache Solr clusters to OpenSearch. It provides a Kubernetes-native, workflow-driven approach to orchestrate migrations using declarative YAML configuration.
 
 > **Important**: The configuration schema changes between Migration Assistant versions. Do not copy YAML examples from documentation verbatim. After deploying, run `workflow configure sample` on the Migration Console to get the accurate schema for your installed version.
 
@@ -43,6 +43,8 @@ Skip ahead to:
 | **Document backfill** | Migrate existing documents using snapshot-based reindexing (RFS) |
 | **Version compatibility** | Support for a range of Elasticsearch and OpenSearch source versions to OpenSearch targets |
 | **Amazon OpenSearch Serverless** | Supported as a migration target for document backfill and index metadata |
+| **Solr query translation** | Transparent HTTP proxy (Transformation Shim) that converts Solr API requests to OpenSearch, enabling incremental cutover without application changes |
+| **Solr document backfill** | Migrate documents from Solr backups using SolrReader with automatic schema translation |
 
 ## Architecture overview
 
@@ -105,6 +107,8 @@ Configure and execute your migration:
 - [[Workflow CLI Overview]] - Concepts and architecture
 - [[Workflow CLI Getting Started]] - Step-by-step tutorial
 - [[Backfill Workflow]] - Document and metadata migration
+
+> **Migrating from Apache Solr?** See [[Solr Migration Overview]] for the Solr-specific migration approach, which uses a different architecture than Elasticsearch migrations.
 
 ## What's included
 
