@@ -6,23 +6,16 @@ The Transformation Shim is a Netty-based HTTP proxy that translates Apache Solr 
 
 The shim intercepts Solr HTTP requests, applies TypeScript-based transforms executed via GraalVM, and forwards the translated request to OpenSearch. The response is then converted back to Solr's response format before being returned to the client.
 
-```
-Solr Client                    Transformation Shim              OpenSearch
-    │                                │                              │
-    │ GET /solr/demo/select?q=*:*   │                              │
-    │──────────────────────────────►│                              │
-    │                                │ POST /demo/_search           │
-    │                                │ {"query":{"match_all":{}}}   │
-    │                                │─────────────────────────────►│
-    │                                │                              │
-    │                                │◄─────────────────────────────│
-    │                                │ {"hits":{"total":{"value":3},│
-    │                                │  "hits":[{"_source":{...}}]}}│
-    │                                │                              │
-    │◄──────────────────────────────│                              │
-    │ {"responseHeader":{"status":0},│                              │
-    │  "response":{"numFound":3,     │                              │
-    │   "docs":[{...}]}}             │                              │
+```mermaid
+sequenceDiagram
+    participant Client as Solr Client
+    participant Shim as Transformation Shim
+    participant OS as OpenSearch
+
+    Client->>Shim: GET /solr/demo/select?q=*:*
+    Shim->>OS: POST /demo/_search<br/>{"query":{"match_all":{}}}
+    OS-->>Shim: {"hits":{"total":{"value":3},<br/>"hits":[{"_source":{...}}]}}
+    Shim-->>Client: {"responseHeader":{"status":0},<br/>"response":{"numFound":3,"docs":[{...}]}}
 ```
 
 ### Request translation
