@@ -17,14 +17,18 @@
 9. [[Backfill Workflow]]
 10. [[Capture and Replay Workflow]]
 
+### Target Types
+
+11. [[Amazon OpenSearch Serverless]]
+
 ### Solr Migrations
 
-11. [[Solr Migration Overview]]
-12. [[Running the Transform Proxy]]
+12. [[Solr Migration Overview]]
+13. [[Running the Transform Proxy]]
 
 ### Reference
 
-13. [[Troubleshooting]]
+14. [[Troubleshooting]]
 
 ---
 

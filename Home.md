@@ -41,7 +41,7 @@ Skip ahead to:
 | **Metadata migration** | Migrate index templates, component templates, index settings, and aliases |
 | **Document backfill** | Migrate existing documents using snapshot-based reindexing (RFS) |
 | **Version compatibility** | Support for a range of Elasticsearch and OpenSearch source versions to OpenSearch targets |
-| **Amazon OpenSearch Serverless** | Supported as a migration target for document backfill and index metadata |
+| **Amazon OpenSearch Serverless** | Supported as a migration target for document backfill and index metadata. See [[Amazon OpenSearch Serverless]]. |
 | **Solr query translation** | Transparent HTTP proxy (Transformation Shim) that converts Solr API requests to OpenSearch, helping customers identify a viable migration path from Solr to OpenSearch |
 | **Solr document backfill** | Migrate documents from Solr backups using SolrReader with automatic schema translation |
 

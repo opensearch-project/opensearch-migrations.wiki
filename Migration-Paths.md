@@ -23,8 +23,11 @@ Use the version string format expected by Migration Assistant configuration:
 | Source Platform | Source Versions | Target Versions |
 |-----------------|-----------------|-----------------|
 | Elasticsearch | 1.x - 8.x | OpenSearch 1.x, 2.x, 3.x |
+| Elasticsearch | 1.x - 8.x | [Amazon OpenSearch Serverless](Amazon-OpenSearch-Serverless) |
 | OpenSearch | 1.x | OpenSearch 1.x, 2.x, 3.x |
+| OpenSearch | 1.x | [Amazon OpenSearch Serverless](Amazon-OpenSearch-Serverless) |
 | OpenSearch | 2.x | OpenSearch 2.x, 3.x |
+| OpenSearch | 2.x | [Amazon OpenSearch Serverless](Amazon-OpenSearch-Serverless) |
 | Apache Solr | 8.x | OpenSearch 3.x |
 
 ### Version-specific guidance
@@ -71,7 +74,7 @@ Use the version string format expected by Migration Assistant configuration:
 | AWS EC2 | ✓ | ✓ |
 | Apache Solr (SolrCloud / Standalone) | ✓ | ✗ |
 
-> **Note:** Amazon OpenSearch Serverless is supported as a target for document backfill and index metadata migration. Serverless collections must be pre-created via the AWS API; index creation within a collection is handled by the metadata migration tool. TIMESERIES and VECTOR collection types use server-generated document IDs; SEARCH collections preserve source IDs.
+> **Note:** Amazon OpenSearch Serverless is supported as a target. See [[Amazon OpenSearch Serverless]] for collection type differences, authentication setup, and configuration details.
 
 ## Component support
 
