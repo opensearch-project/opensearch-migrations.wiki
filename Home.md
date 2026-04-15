@@ -20,8 +20,7 @@ Or resume / start a Kiro AI assistant session:
 
 ```bash
 # Bootstrap a new Kiro agent session (installs Kiro CLI if needed)
-curl -sL -H 'Accept: application/vnd.github.raw' \
-  'https://api.github.com/repos/opensearch-project/opensearch-migrations/contents/bootstrap-kiro-agent.sh?ref=kiro-agent' | bash
+curl -sL https://github.com/opensearch-project/opensearch-migrations/releases/latest/download/bootstrap-kiro-agent.sh | bash
 ```
 
 Once on the Migration Console, check your version and schema:
