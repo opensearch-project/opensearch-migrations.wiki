@@ -43,7 +43,7 @@ Skip ahead to:
 | **Document backfill** | Migrate existing documents using snapshot-based reindexing (RFS) |
 | **Version compatibility** | Support for a range of Elasticsearch and OpenSearch source versions to OpenSearch targets |
 | **Amazon OpenSearch Serverless** | Supported as a migration target for document backfill and index metadata |
-| **Solr query translation** | Transparent HTTP proxy (Transformation Shim) that converts Solr API requests to OpenSearch, enabling migration without application changes |
+| **Solr query translation** | Transparent HTTP proxy (Transformation Shim) that converts Solr API requests to OpenSearch, helping customers identify a viable migration path from Solr to OpenSearch |
 | **Solr document backfill** | Migrate documents from Solr backups using SolrReader with automatic schema translation |
 
 ## Architecture overview
@@ -114,7 +114,7 @@ Configure and execute your migration:
 
 > **Preview**: Solr query translation is currently available as a preview feature. This release comes with pre-bundled transforms for common Solr query patterns and does not support custom transformations. Full support, including custom transforms and additional query coverage, will be available in a future release.
 
-If you're migrating from Solr, you don't need to rewrite your application's queries. The [[Solr Query Translation Shim]] is an HTTP proxy that accepts Solr API requests (`/solr/{collection}/select?q=...`) and translates them to OpenSearch `_search` API calls on the fly. Responses are converted back to Solr format, so your existing clients work without code changes.
+If you're migrating from Solr, the [[Solr Query Translation Shim]] is an HTTP proxy that accepts Solr API requests (`/solr/{collection}/select?q=...`) and translates them to OpenSearch `_search` API calls on the fly. Responses are converted back to Solr format. This helps you validate that OpenSearch can serve your query traffic and identify what application changes are needed for a full migration.
 
 Point your Solr clients at the shim and start querying your OpenSearch cluster immediately — no application changes required. See [[Running the Transform Proxy]] for a step-by-step guide on pulling the image and running the shim with Docker.
 

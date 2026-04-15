@@ -55,7 +55,7 @@ Use the version string format expected by Migration Assistant configuration:
 **Apache Solr 8.x:**
 - Solr migrations use a different architecture than Elasticsearch migrations — see [[Solr Migration Overview]]
 - **Document backfill**: SolrReader reads Solr backup data (Lucene segment files), translates Solr `schema.xml` field types to OpenSearch mappings, and bulk-indexes documents
-- **Query traffic**: The Transformation Shim translates Solr HTTP API requests (`/solr/{collection}/select`) to OpenSearch `_search` API in real time — no application code changes required
+- **Query traffic**: The Transformation Shim translates Solr HTTP API requests (`/solr/{collection}/select`) to OpenSearch `_search` API in real time, helping validate a viable migration path before making application changes
 - **Schema translation**: Solr field types (`solr.TextField`, `solr.StrField`, `solr.IntPointField`, etc.) are automatically mapped to OpenSearch equivalents (`text`, `keyword`, `integer`, etc.)
 - **Validation**: Dual-target mode sends queries to both Solr and OpenSearch simultaneously and compares responses before cutover
 - SolrCloud and standalone Solr deployments are both supported as sources
