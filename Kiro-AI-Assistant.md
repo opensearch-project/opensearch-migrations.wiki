@@ -10,12 +10,6 @@ Run this in your terminal:
 curl -sL https://github.com/opensearch-project/opensearch-migrations/releases/latest/download/bootstrap-kiro-agent.sh | bash
 ```
 
-To pin to a specific release version:
-
-```bash
-curl -sL https://github.com/opensearch-project/opensearch-migrations/releases/download/2.9.0/bootstrap-kiro-agent.sh | bash -s -- --version 2.9.0
-```
-
 Works on Linux and macOS (x64 and ARM). Also works in [AWS CloudShell](https://console.aws.amazon.com/cloudshell).
 
 ### Developer mode
