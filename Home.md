@@ -43,7 +43,7 @@ Skip ahead to:
 | **Document backfill** | Migrate existing documents using snapshot-based reindexing (RFS) |
 | **Version compatibility** | Support for a range of Elasticsearch and OpenSearch source versions to OpenSearch targets |
 | **Amazon OpenSearch Serverless** | Supported as a migration target for document backfill and index metadata |
-| **Solr query translation** | Transparent HTTP proxy (Transformation Shim) that converts Solr API requests to OpenSearch, enabling incremental cutover without application changes |
+| **Solr query translation** | Transparent HTTP proxy (Transformation Shim) that converts Solr API requests to OpenSearch, enabling migration without application changes |
 | **Solr document backfill** | Migrate documents from Solr backups using SolrReader with automatic schema translation |
 
 ## Architecture overview
