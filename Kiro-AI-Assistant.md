@@ -1,6 +1,6 @@
 # Kiro AI Assistant
 
-An AI assistant that walks you through deploying and operating OpenSearch Migrations on EKS — from infrastructure setup to traffic replay.
+An AI assistant that walks you through deploying and operating OpenSearch Migrations on EKS — from infrastructure setup to traffic replay. Supports migrations from Elasticsearch (1.x–8.x), OpenSearch (1.x–2.x), and Apache Solr (8.x) to OpenSearch.
 
 ## Getting Started
 
@@ -45,6 +45,7 @@ Once the assistant is running, you can ask it to help with:
 
 - **Deploy** — set up the Migration Assistant on EKS with your source and target clusters
 - **Migrate** — create and run metadata, backfill, and traffic replay operations
+- **Solr migration** — migrate from Apache Solr using SolrReader for data backfill and the Transformation Shim for live query translation (see [[Solr Migration Overview]])
 - **Troubleshoot** — diagnose issues with your migration components
 - **Operate** — check status, scale workers, and manage the migration lifecycle
 
