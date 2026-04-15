@@ -119,7 +119,7 @@ When migrating from Apache Solr, a different set of components is relevant:
 | **UpdateProcessorChain** | ✗ | Recreate equivalent logic using OpenSearch ingest pipelines |
 | **DIH (Data Import Handler)** | ✗ | Replace with an external indexing pipeline |
 
-For the full list of supported query types and known limitations, see [[Solr Query Translation Shim]].
+For the full list of supported query types and known limitations, see [[Running the Transform Proxy]].
 
 ## Pre-migration checklist
 

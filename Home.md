@@ -114,7 +114,7 @@ Configure and execute your migration:
 
 > **Preview**: Solr query translation is currently available as a preview feature. This release comes with pre-bundled transforms for common Solr query patterns and does not support custom transformations. Full support, including custom transforms and additional query coverage, will be available in a future release.
 
-If you're migrating from Solr, the [[Solr Query Translation Shim]] is an HTTP proxy that accepts Solr API requests (`/solr/{collection}/select?q=...`) and translates them to OpenSearch `_search` API calls on the fly. Responses are converted back to Solr format. This helps you validate that OpenSearch can serve your query traffic and identify what application changes are needed for a full migration.
+If you're migrating from Solr, the [[Running the Transform Proxy]] is an HTTP proxy that accepts Solr API requests (`/solr/{collection}/select?q=...`) and translates them to OpenSearch `_search` API calls on the fly. Responses are converted back to Solr format. This helps you validate that OpenSearch can serve your query traffic and identify what application changes are needed for a full migration.
 
 Point your Solr clients at the shim and start querying your OpenSearch cluster immediately — no application changes required. See [[Running the Transform Proxy]] for a step-by-step guide on pulling the image and running the shim with Docker.
 

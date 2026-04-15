@@ -128,7 +128,7 @@ The Transformation Shim is a Netty-based HTTP proxy with four operating modes:
 | Dual-target, Solr-primary | 8083 | Both backends, return Solr response, validate against OpenSearch |
 | Dual-target, OpenSearch-primary | 8084 | Both backends, return OpenSearch response, validate against Solr |
 
-For the full list of supported query types, validation modes, and known limitations, see [[Solr Query Translation Shim]].
+For the full list of supported query types, validation modes, and known limitations, see [[Running the Transform Proxy]].
 
 ## What's migrated and what's not
 
@@ -137,7 +137,7 @@ For the full list of supported query types, validation modes, and known limitati
 | Documents | ✓ | Extracted from Solr backup Lucene segment files |
 | Schema (field types) | ✓ | `schema.xml` → OpenSearch mappings |
 | Query traffic (`/select`) | ✓ | Via Transformation Shim |
-| Facets, highlighting, pagination | ✓ | See [[Solr Query Translation Shim]] for coverage |
+| Facets, highlighting, pagination | ✓ | See [[Running the Transform Proxy]] for coverage |
 | Solr plugins | ✗ | Must be reimplemented or removed |
 | ZooKeeper configuration | ✗ | Not applicable to OpenSearch |
 | Custom request handlers | ✗ | Only `/select` is translated |
@@ -157,7 +157,7 @@ For the full list of supported query types, validation modes, and known limitati
 
 ## Known limitations
 
-- **Terms facet offset**: OpenSearch `terms` aggregation has no `offset` equivalent. The shim over-fetches and clients must trim leading buckets. See [[Solr Query Translation Shim]] for details.
+- **Terms facet offset**: OpenSearch `terms` aggregation has no `offset` equivalent. The shim over-fetches and clients must trim leading buckets. See [[Running the Transform Proxy]] for details.
 - **Multi-unit date range gaps**: Gaps like `+2MONTHS` are approximated using fixed intervals (30 days/month, 365 days/year). Bucket boundaries may drift slightly.
 - **Cursor pagination uniqueKey**: The shim assumes `id` as the Solr `uniqueKey` field. Deployments using a custom `uniqueKey` may see incorrect behavior.
 - **Only `/select` endpoint**: The shim translates Solr select (search) requests. Update, admin, and custom handler requests are not translated.
@@ -166,7 +166,7 @@ For the complete list, see [`TrafficCapture/SolrTransformations/docs/LIMITATIONS
 
 ## Related pages
 
-- [[Solr Query Translation Shim]] — Supported query types, validation modes, and limitations
+- [[Running the Transform Proxy]] — Supported query types, validation modes, and limitations
 - [[Migration Paths]] — Version compatibility matrix
 - [[Architecture]] — Overall Migration Assistant architecture
 - [[What Is a Migration]] — Migration concepts

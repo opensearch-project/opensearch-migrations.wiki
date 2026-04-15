@@ -20,8 +20,7 @@
 ### Solr Migrations
 
 11. [[Solr Migration Overview]]
-12. [[Solr Query Translation Shim]]
-13. [[Running the Transform Proxy]]
+12. [[Running the Transform Proxy]]
 
 ### Reference
 

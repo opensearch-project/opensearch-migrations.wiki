@@ -159,7 +159,7 @@ Solr migrations use a different architecture than Elasticsearch migrations becau
 | **Cutover** | Shim (OpenSearch-primary) | OpenSearch serves production; Solr is the safety net; one config change to roll back |
 | **Direct** | Shim (OpenSearch-only) or none | Solr decommissioned; shim is a transform-only proxy or removed entirely |
 
-For the complete Solr migration guide, see [[Solr Migration Overview]]. For details on the Transformation Shim, see [[Solr Query Translation Shim]].
+For the complete Solr migration guide, see [[Solr Migration Overview]]. For details on the Transformation Shim, see [[Running the Transform Proxy]].
 
 ## Related pages
 
@@ -169,4 +169,4 @@ For the complete Solr migration guide, see [[Solr Migration Overview]]. For deta
 - [[Workflow CLI Getting Started]] - Step-by-step tutorial
 - [[Backfill Workflow]] - Document backfill details
 - [[Solr Migration Overview]] - Solr-specific migration guide
-- [[Solr Query Translation Shim]] - Solr query translation details
+- [[Running the Transform Proxy]] - Solr query translation details

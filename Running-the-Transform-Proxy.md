@@ -1,148 +1,147 @@
-# Running the Transformation Shim as a Solr-to-OpenSearch Transform Proxy
+# Running the Transform Proxy
 
-The Transformation Shim is an HTTP proxy that translates Solr API requests into OpenSearch `_search` API calls and converts responses back to Solr format. Your Solr clients continue speaking Solr — the shim handles the translation transparently.
+The Transformation Shim is a Netty-based HTTP proxy that translates Apache Solr HTTP API requests into OpenSearch `_search` API requests and converts responses back to Solr format. It helps customers identify a viable migration path from Solr to OpenSearch by validating query compatibility before making application changes.
 
-The Docker image comes with Solr-to-OpenSearch transforms pre-bundled at `/transforms/`.
+## How it works
 
-## How It Works
+The shim intercepts Solr HTTP requests on the `/select` endpoint, runs them through a pipeline of TypeScript-based micro-transforms executed via GraalVM, and forwards the translated request to OpenSearch. The response is then converted back to Solr's response format before being returned to the client.
 
-```
-Solr Client                    Shim Proxy                     OpenSearch
-    |                              |                              |
-    |-- GET /solr/col/select ----->|                              |
-    |                              |-- POST /col/_search -------->|
-    |                              |<-- { hits: { ... } } --------|
-    |<-- { response: { docs: [] } }|                              |
-```
+### Request translation
 
-The shim rewrites:
-- `/solr/{collection}/select?q=...` → `POST /{collection}/_search` with a JSON query body
-- OpenSearch `hits.hits[]._source` → Solr `response.docs[]` format
-- Adds a synthetic `responseHeader` with `status` and `QTime`
+| Solr | OpenSearch |
+|------|-----------|
+| `GET /solr/{collection}/select?q=...` | `POST /{collection}/_search` with JSON body |
+| `q=*:*` | `{"query":{"match_all":{}}}` |
+| `q=title:search` | `{"query":{"term":{"title":"search"}}}` |
+| `q="exact phrase"` | `{"query":{"query_string":{"query":"\"exact phrase\""}}}` |
+| `fq=category:books` | Added to `bool.filter` |
+| `rows=10&start=20` | `{"size":10,"from":20}` |
+| `sort=date desc` | `{"sort":[{"date":"desc"}]}` |
+| `fl=id,title` | `{"_source":["id","title"]}` |
 
-## Prerequisites
+### Response translation
 
-- Docker
-- An OpenSearch cluster accessible from the shim container
+| OpenSearch | Solr |
+|-----------|------|
+| `hits.total.value` | `response.numFound` |
+| `hits.hits[]._source` | `response.docs[]` |
+| HTTP status code | `responseHeader.status` |
+| — | `responseHeader.QTime` (synthesized) |
+| `aggregations` | `facet_counts` |
+| `highlight` | `highlighting` |
 
-## Pull the Image
+## Operating modes
 
-```bash
-docker pull public.ecr.aws/opensearchproject/opensearch-migrations-transformation-shim:latest
-```
+The shim supports four operating modes:
 
-See [ECR](https://gallery.ecr.aws/opensearchproject/opensearch-migrations-transformation-shim) for a list of all available versions.
+| Mode | Description | Use case |
+|------|-------------|----------|
+| **Solr-only passthrough** | Proxy to Solr, no transforms | Baseline verification |
+| **OpenSearch-only** | Transform requests → OpenSearch, transform responses back | Production after decommissioning Solr |
+| **Dual-target, Solr-primary** | Both backends, return Solr response, validate against OpenSearch | Shadow validation before cutover |
+| **Dual-target, OpenSearch-primary** | Both backends, return OpenSearch response, validate against Solr | Cutover with Solr safety net |
 
-## Run the Shim
+## Supported query features
 
-```bash
-docker run -p 8080:8080 \
-  public.ecr.aws/opensearchproject/opensearch-migrations-transformation-shim:latest \
-  --listenPort 8080 \
-  --target opensearch=http://your-opensearch-host:9200 \
-  --primary opensearch \
-  --transformTarget opensearch \
-  --transformer-config '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-request.js","bindingsObject":"{}"}}]' \
-  --response-transformer-config '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-response.js","bindingsObject":"{}"}}]'
-```
+The following features are natively translated by the shim's transform pipeline. Queries using unsupported constructs fall back to OpenSearch's `query_string` passthrough (which may or may not produce correct results depending on the query).
 
-Replace `your-opensearch-host:9200` with the address of your OpenSearch cluster.
+### Search queries
 
-### With OpenSearch Authentication
+| Feature | Solr syntax | Status |
+|---------|-------------|--------|
+| Match all | `q=*:*` | ✓ Translated |
+| Field term query | `q=title:search` | ✓ Translated |
+| Phrase query | `q=title:"exact phrase"` | ✓ Translated |
+| Bare term (no field) | `q=search` | ✓ Translated (via `query_string`) |
+| Boolean operators | `q=title:search AND category:books` | ✓ Translated |
+| Range query | `q=price:[10 TO 100]` | ✓ Translated |
+| Boosting | `q=title:search^2` | ✓ Translated |
+| Grouping (parentheses) | `q=(a OR b) AND c` | ✓ Translated |
+| Default field | `df=title` | ✓ Applied via `solrconfig-defaults` or param |
+| Filter query | `fq=category:books` | ✓ Translated |
+| Wildcard | `q=titl*` | ✗ Falls back to `query_string` passthrough |
+| Fuzzy | `q=serch~2` | ✗ Falls back to `query_string` passthrough |
+| DisMax / eDisMax | `defType=dismax` | ✗ Not supported |
+| Function queries | `{!func}` | ✗ Not supported |
+| More Like This | `mlt=true` | ✗ Not supported |
 
-Add `--targetAuth` for authenticated clusters:
+### Pagination and sorting
 
-**AWS SigV4:**
-```bash
-docker run -p 8080:8080 \
-  -e AWS_ACCESS_KEY_ID \
-  -e AWS_SECRET_ACCESS_KEY \
-  -e AWS_SESSION_TOKEN \
-  public.ecr.aws/opensearchproject/opensearch-migrations-transformation-shim:latest \
-  --listenPort 8080 \
-  --target opensearch=https://your-opensearch-domain.us-east-1.es.amazonaws.com \
-  --primary opensearch \
-  --transformTarget opensearch \
-  --transformer-config '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-request.js","bindingsObject":"{}"}}]' \
-  --response-transformer-config '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-response.js","bindingsObject":"{}"}}]' \
-  --targetAuth opensearch=sigv4:es,us-east-1
-```
+| Feature | Solr syntax | Status |
+|---------|-------------|--------|
+| Rows / start | `rows=10&start=20` | ✓ Translated |
+| Sort | `sort=date desc,score asc` | ✓ Translated |
+| Cursor pagination | `cursorMark=*` / `cursorMark=AoE...` | ✓ Translated (assumes `id` as uniqueKey) |
 
-**Basic auth:**
-```bash
-  --targetAuth opensearch=basic:admin:yourpassword
-```
+### Facets (JSON Facet API only)
 
-### With TLS (self-signed certs)
+Only the Solr JSON Facet API (`json.facet`) is supported. Traditional facet parameters (`facet.field`, `facet.range`, `facet.pivot`) are **not** translated.
 
-Add `--insecureBackend` to trust self-signed certificates on the OpenSearch backend.
+| Feature | Solr syntax | Status |
+|---------|-------------|--------|
+| Terms facet | `json.facet={"cat":{"type":"terms","field":"category"}}` | ✓ Translated |
+| Range facet | `json.facet={"price":{"type":"range",...}}` | ✓ Translated |
+| Date range facet | `json.facet={"date":{"type":"range","field":"date","gap":"+1MONTH",...}}` | ✓ Translated (single-unit gaps only; multi-unit approximated) |
+| Query facet | `json.facet={"expensive":{"type":"query","q":"price:[100 TO *]"}}` | ✓ Translated |
+| Nested facets | Nested `facet` within a facet definition | ✓ Translated |
+| Traditional `facet.field` | `facet=true&facet.field=category` | ✗ Not supported |
+| Traditional `facet.range` | `facet=true&facet.range=price` | ✗ Not supported |
+| Traditional `facet.pivot` | `facet.pivot=category,brand` | ✗ Not supported |
 
-## Verify It Works
+### Other features
 
-Send a standard Solr query through the shim:
+| Feature | Solr syntax | Status |
+|---------|-------------|--------|
+| Highlighting | `hl=true&hl.fl=title` | ✓ Translated |
+| Field list | `fl=id,title,score` | ✓ Translated |
+| `solrconfig.xml` defaults | Auto-discovered from mount path | ✓ Applied (defaults merged, invariants enforced) |
 
-```bash
-curl -s "http://localhost:8080/solr/myindex/select?q=*:*&wt=json" | python3 -m json.tool
-```
+## Validation
 
-You should get a Solr-format response with data from OpenSearch:
+In dual-target mode, the shim runs validators on every request and reports results in HTTP response headers.
 
-```json
-{
-    "responseHeader": {
-        "status": 0,
-        "QTime": 0
-    },
-    "response": {
-        "numFound": 3,
-        "start": 0,
-        "docs": [
-            { "id": "1", "title": "Introduction to OpenSearch" },
-            { "id": "2", "title": "Migrating from Solr" }
-        ]
-    }
-}
-```
-
-Check the response headers for diagnostic info:
-
-```bash
-curl -sD- "http://localhost:8080/solr/myindex/select?q=*:*&wt=json" 2>&1 | grep -i "x-"
-```
+### Validation headers
 
 ```
-X-Shim-Primary: opensearch
-X-Shim-Targets: opensearch
+X-Shim-Primary: solr
+X-Shim-Targets: solr,opensearch
+X-Target-solr-StatusCode: 200
 X-Target-opensearch-StatusCode: 200
-X-Target-opensearch-Latency: 45
+X-Validation-Status: PASS
+X-Validation-Details: field-equality(solr,opensearch):PASS, doc-count(solr,opensearch):PASS
 ```
 
-## CLI Reference
+### Built-in validators
 
-| Flag | Required | Description |
-|------|----------|-------------|
-| `--listenPort <port>` | Yes | Port the shim listens on |
-| `--target <name=uri>` | Yes | Named backend target |
-| `--primary <name>` | Yes | Target whose response is returned to the client |
-| `--transformTarget <name>` | No | Target to apply transforms to |
-| `--transformer-config <json>` | No | Request transformer config JSON array |
-| `--response-transformer-config <json>` | No | Response transformer config JSON array |
-| `--targetAuth <spec>` | No | Auth: `sigv4:service,region`, `basic:user:pass`, `header:value`, `none` |
-| `--insecureBackend` | No | Trust all backend TLS certificates |
-| `--timeout <ms>` | No | Target timeout in milliseconds (default: 30000) |
+| Validator | What it checks |
+|-----------|---------------|
+| **field-equality** | Deep JSON diff of responses |
+| **doc-count** | Document count matches between targets |
+| **doc-ids** | Same document IDs returned |
+| **JavaScript** | Custom validator via GraalVM |
 
-## What's Supported
+## Hot-reload
 
-The bundled Solr-to-OpenSearch transforms handle:
-- `/solr/{collection}/select` queries with `q=*:*` and basic query strings
-- Response format conversion (hits → docs)
-- Synthetic `responseHeader` generation
+The shim supports live transform reloading with `--watchTransforms`. Edit a TypeScript transform file, and the next request uses the updated transform — no restart needed.
 
-Non-select endpoints (update, admin, etc.) are passed through without transformation.
+## Solr configuration defaults
 
-For the full list of supported Solr query features, see [[Solr Query Translation Shim]].
+The shim automatically discovers and applies `solrconfig.xml` request handler defaults and invariants when a `solrconfig.xml` file is present at a well-known mount path. Defaults are merged when the client doesn't provide them; invariants are always applied regardless of client parameters.
 
-## Related Pages
+## Known limitations
 
-- [[Solr Query Translation Shim]] — Supported query types, validation modes, and known limitations
+| Shortcode | Summary |
+|-----------|---------|
+| TERMS-OFFSET | OpenSearch `terms` aggregation has no `offset` — shim over-fetches, clients must trim leading buckets |
+| DATE-RANGE-GAP | Multi-unit gaps like `+2MONTHS` approximated using fixed intervals (30 days/month, 365 days/year) |
+| CURSOR-UNIQUEKEY | Cursor pagination assumes `id` as Solr `uniqueKey` field |
+| CURSOR-REPLAY | Offline traffic replay with `cursorMark` tokens not supported (live proxy works correctly) |
+| SOLRCONFIG-REPLAYER | Traffic replayer requires manual solrConfig in bindingsObject |
+
+A race condition in dual-target mode where both targets shared a mutable request map was fixed in version 2.9.0. Ensure you are running 2.9.0 or later if using dual-target mode.
+
+## Related pages
+
 - [[Solr Migration Overview]] — End-to-end Solr migration guide
+- [[Migration Paths]] — Version compatibility matrix
+- [[Architecture]] — Overall Migration Assistant architecture
