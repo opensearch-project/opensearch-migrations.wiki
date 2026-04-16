@@ -24,11 +24,12 @@
 ### Solr Migrations
 
 12. [[Solr Migration Overview]]
-13. [[Running the Transform Proxy]]
+13. [[Solr Backfill Guide]]
+14. [[Running the Transform Proxy]]
 
 ### Reference
 
-14. [[Troubleshooting]]
+15. [[Troubleshooting]]
 
 ---
 
