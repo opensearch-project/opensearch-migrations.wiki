@@ -1,5 +1,3 @@
-# Running the Transform Proxy
-
 The Transformation Shim is a Netty-based HTTP proxy that translates Apache Solr HTTP API requests into OpenSearch `_search` API requests and converts responses back to Solr format. It helps customers identify a viable migration path from Solr to OpenSearch by validating query compatibility before making application changes.
 
 > **Preview**: Solr query translation is currently available as a preview feature. This release comes with pre-bundled transforms for common Solr query patterns and does not support custom transformations. Full support, including custom transforms and additional query coverage, will be available in a future release.
