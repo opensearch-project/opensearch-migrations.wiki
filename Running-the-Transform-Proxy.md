@@ -2,9 +2,27 @@
 
 The Transformation Shim is a Netty-based HTTP proxy that translates Apache Solr HTTP API requests into OpenSearch `_search` API requests and converts responses back to Solr format. It helps customers identify a viable migration path from Solr to OpenSearch by validating query compatibility before making application changes.
 
+> **Preview**: Solr query translation is currently available as a preview feature. This release comes with pre-bundled transforms for common Solr query patterns and does not support custom transformations. Full support, including custom transforms and additional query coverage, will be available in a future release.
+
+The Docker image comes with Solr-to-OpenSearch transforms pre-bundled at `/transforms/`.
+
 ## How it works
 
 The shim intercepts Solr HTTP requests on the `/select` endpoint, runs them through a pipeline of TypeScript-based micro-transforms executed via GraalVM, and forwards the translated request to OpenSearch. The response is then converted back to Solr's response format before being returned to the client.
+
+```
+Solr Client                    Shim Proxy                     OpenSearch
+    |                              |                              |
+    |-- GET /solr/col/select ----->|                              |
+    |                              |-- POST /col/_search -------->|
+    |                              |<-- { hits: { ... } } --------|
+    |<-- { response: { docs: [] } }|                              |
+```
+
+The shim rewrites:
+- `/solr/{collection}/select?q=...` → `POST /{collection}/_search` with a JSON query body
+- OpenSearch `hits.hits[]._source` → Solr `response.docs[]` format
+- Adds a synthetic `responseHeader` with `status` and `QTime`
 
 ### Request translation
 
@@ -29,6 +47,109 @@ The shim intercepts Solr HTTP requests on the `/select` endpoint, runs them thro
 | — | `responseHeader.QTime` (synthesized) |
 | `aggregations` | `facet_counts` |
 | `highlight` | `highlighting` |
+
+## Prerequisites
+
+- Docker
+- An OpenSearch cluster accessible from the shim container
+
+## Pull the image
+
+```bash
+docker pull public.ecr.aws/opensearchproject/opensearch-migrations-transformation-shim:latest
+```
+
+See [ECR Gallery](https://gallery.ecr.aws/opensearchproject/opensearch-migrations-transformation-shim) for a list of all available versions.
+
+## Run the shim
+
+```bash
+docker run -p 8080:8080 \
+  public.ecr.aws/opensearchproject/opensearch-migrations-transformation-shim:latest \
+  --listenPort 8080 \
+  --target opensearch=http://your-opensearch-host:9200 \
+  --primary opensearch \
+  --transformerConfig '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-request.js","bindingsObject":"{}"}}]' \
+  --responseTransformerConfig '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-response.js","bindingsObject":"{}"}}]'
+```
+
+Replace `your-opensearch-host:9200` with the address of your OpenSearch cluster.
+
+### With OpenSearch authentication
+
+Add `--targetAuth` for authenticated clusters:
+
+**AWS SigV4:**
+```bash
+docker run -p 8080:8080 \
+  -e AWS_ACCESS_KEY_ID \
+  -e AWS_SECRET_ACCESS_KEY \
+  -e AWS_SESSION_TOKEN \
+  public.ecr.aws/opensearchproject/opensearch-migrations-transformation-shim:latest \
+  --listenPort 8080 \
+  --target opensearch=https://your-opensearch-domain.us-east-1.es.amazonaws.com \
+  --primary opensearch \
+  --transformerConfig '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-request.js","bindingsObject":"{}"}}]' \
+  --responseTransformerConfig '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-response.js","bindingsObject":"{}"}}]' \
+  --targetAuth opensearch=sigv4:es,us-east-1
+```
+
+**Basic auth:**
+```bash
+  --targetAuth opensearch=basic:admin:yourpassword
+```
+
+## Verify it works
+
+Send a standard Solr query through the shim:
+
+```bash
+curl -s "http://localhost:8080/solr/myindex/select?q=*:*&wt=json" | python3 -m json.tool
+```
+
+You should get a Solr-format response with data from OpenSearch:
+
+```json
+{
+    "responseHeader": {
+        "status": 0,
+        "QTime": 0
+    },
+    "response": {
+        "numFound": 3,
+        "start": 0,
+        "docs": [
+            { "id": "1", "title": "Introduction to OpenSearch" },
+            { "id": "2", "title": "Migrating from Solr" }
+        ]
+    }
+}
+```
+
+Check the response headers for diagnostic info:
+
+```bash
+curl -sD- "http://localhost:8080/solr/myindex/select?q=*:*&wt=json" 2>&1 | grep -i "x-"
+```
+
+```
+X-Shim-Primary: opensearch
+X-Shim-Targets: opensearch
+X-Target-opensearch-StatusCode: 200
+X-Target-opensearch-Latency: 45
+```
+
+## CLI reference
+
+| Flag | Required | Description |
+|------|----------|-------------|
+| `--listenPort <port>` | Yes | Port the shim listens on |
+| `--target <name=uri>` | Yes | Named backend target |
+| `--primary <name>` | Yes | Target whose response is returned to the client |
+| `--transformerConfig <json>` | No | Request transformer config JSON array |
+| `--responseTransformerConfig <json>` | No | Response transformer config JSON array |
+| `--targetAuth <spec>` | No | Auth: `sigv4:service,region`, `basic:user:pass`, `header:value`, `none` |
+| `--watchTransforms` | No | Hot-reload transforms when files change on disk |
 
 ## Operating modes
 
@@ -140,8 +261,24 @@ The shim automatically discovers and applies `solrconfig.xml` request handler de
 
 A race condition in dual-target mode where both targets shared a mutable request map was fixed in version 2.9.0. Ensure you are running 2.9.0 or later if using dual-target mode.
 
+## What's supported
+
+The bundled Solr-to-OpenSearch transforms handle:
+- `/solr/{collection}/select` queries with `q=*:*` and basic query strings
+- Response format conversion (hits → docs)
+- Synthetic `responseHeader` generation
+
+Non-select endpoints (update, admin, etc.) are passed through without transformation.
+
+For the full list of supported Solr query features, see [[Solr Query Translation Shim]].
+
 ## Related pages
 
+- [[Solr Query Translation Shim]] — Supported query types, validation modes, and known limitations
 - [[Solr Migration Overview]] — End-to-end Solr migration guide
 - [[Migration Paths]] — Version compatibility matrix
 - [[Architecture]] — Overall Migration Assistant architecture
+
+**Encountering a compatibility issue or missing feature?**
+- [Search existing issues](https://github.com/opensearch-project/opensearch-migrations/issues) to see if it's already reported. If it is, feel free to **upvote** and **comment**.
+- Can't find it? [Create a new issue](https://github.com/opensearch-project/opensearch-migrations/issues/new/choose) to let us know.
