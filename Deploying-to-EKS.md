@@ -82,7 +82,7 @@ For development or customization:
 
 ```bash
 git clone https://github.com/opensearch-project/opensearch-migrations
-./opensearch-migrations/deployment/k8s/aws/aws-bootstrap.sh --deploy-create-vpc-cfn --stack-name STACK_NAME --build-cfn --build-images --build-chart-and-dashboards
+./opensearch-migrations/deployment/k8s/aws/aws-bootstrap.sh --deploy-create-vpc-cfn --stack-name STACK_NAME --build
 ```
 
 See the [deployment README](https://github.com/opensearch-project/opensearch-migrations/blob/main/deployment/k8s/aws/README.md) for details.
