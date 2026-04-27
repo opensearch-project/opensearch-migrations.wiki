@@ -66,6 +66,7 @@ docker run -p 8080:8080 \
   public.ecr.aws/opensearchproject/opensearch-migrations-transformation-shim:latest \
   --listenPort 8080 \
   --target opensearch=http://your-opensearch-host:9200 \
+  --transformTarget opensearch \
   --primary opensearch \
   --transformerConfig '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-request.js","bindingsObject":"{}"}}]' \
   --responseTransformerConfig '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-response.js","bindingsObject":"{}"}}]'
