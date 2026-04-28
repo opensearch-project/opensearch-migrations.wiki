@@ -70,6 +70,7 @@ docker run -p 8080:8080 \
   --primary opensearch \
   --transformerConfig '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-request.js","bindingsObject":"{}"}}]' \
   --responseTransformerConfig '[{"SolrTransformerProvider":{"initializationScriptFile":"/transforms/solr-to-opensearch-response.js","bindingsObject":"{}"}}]'
+  --reportingConfig '[{"FileSystemReportingSink":{"outputDir":"/var/shim/reports","includeRequestBody":true,"includeResponseBody":true}}]'
 ```
 
 Replace `your-opensearch-host:9200` with the address of your OpenSearch cluster.
@@ -135,7 +136,6 @@ curl -sD- "http://localhost:8080/solr/myindex/select?q=*:*&wt=json" 2>&1 | grep 
 X-Shim-Primary: opensearch
 X-Shim-Targets: opensearch
 X-Target-opensearch-StatusCode: 200
-X-Target-opensearch-Latency: 45
 ```
 
 ## CLI reference
@@ -163,7 +163,7 @@ The shim supports four operating modes:
 
 ## Supported query features
 
-The following features are natively translated by the shim's transform pipeline. Queries using unsupported constructs fall back to OpenSearch's `query_string` passthrough (which may or may not produce correct results depending on the query).
+The following features are natively translated by the shim's transform pipeline. Queries using unsupported constructs are returned with errors.
 
 ### Search queries
 
@@ -172,17 +172,18 @@ The following features are natively translated by the shim's transform pipeline.
 | Match all | `q=*:*` | ✓ Translated |
 | Field term query | `q=title:search` | ✓ Translated |
 | Phrase query | `q=title:"exact phrase"` | ✓ Translated |
-| Bare term (no field) | `q=search` | ✓ Translated (via `query_string`) |
+| Bare term (no field) | `q=search` | ✓ Translated |
 | Boolean operators | `q=title:search AND category:books` | ✓ Translated |
 | Range query | `q=price:[10 TO 100]` | ✓ Translated |
 | Boosting | `q=title:search^2` | ✓ Translated |
 | Grouping (parentheses) | `q=(a OR b) AND c` | ✓ Translated |
 | Default field | `df=title` | ✓ Applied via `solrconfig-defaults` or param |
 | Filter query | `fq=category:books` | ✓ Translated |
-| Wildcard | `q=titl*` | ✗ Falls back to `query_string` passthrough |
-| Fuzzy | `q=serch~2` | ✗ Falls back to `query_string` passthrough |
-| DisMax / eDisMax | `defType=dismax` | ✗ Not supported |
-| Function queries | `{!func}` | ✗ Not supported |
+| Wildcard | `q=titl*` | ✓ Translated |
+| Fuzzy | `q=serch~2` | ✓ Translated |
+| eDisMax | `defType=edismax` | ✓ Translated |
+| eDisMax | `defType=dismax` | ✗ Not supported |
+| Function queries | `{!func}` | ✓ Translated |
 | More Like This | `mlt=true` | ✗ Not supported |
 
 ### Pagination and sorting
