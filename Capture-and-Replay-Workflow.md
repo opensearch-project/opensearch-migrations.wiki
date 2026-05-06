@@ -126,7 +126,7 @@ workflow manage
 workflow status
 
 # Stream logs (use tab-completion on -l for available filters)
-workflow output --follow
+workflow log filter --task trafficReplayer --follow
 ```
 
 ## Next steps
