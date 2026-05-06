@@ -60,25 +60,19 @@ View your changes:
 workflow configure view
 ```
 
-## Step 5: Create Kubernetes secrets
+## Step 5: Create HTTP basic auth credentials
 
-Cluster credentials are stored as Kubernetes secrets. Create secrets for each cluster that uses basic authentication:
+When `workflow configure edit` is used interactively, after exiting the editor, it will prompt the user to create secrets that were referenced but have yet to be created.  Users that skip that step, set the configuration via --stdin (non-interactively), or need to update the secret settings should use `workflow configure credentials`.  Notice that secrets can be shared amongst multiple clusters or not actively used.
 
 ```bash
-# Source cluster credentials
-kubectl create secret generic source-credentials \
-  --from-literal=username=<USERNAME> \
-  --from-literal=password=<PASSWORD> \
-  -n ma
+# Create a new username:password pair
+workflow configure credentials create SECRET_NAME
 
-# Target cluster credentials
-kubectl create secret generic target-credentials \
-  --from-literal=username=<USERNAME> \
-  --from-literal=password=<PASSWORD> \
-  -n ma
+# Other operations for credentials
+workflow configure credentials <create|delete|list|update>
 ```
 
-Reference these secret names in your configuration under `authConfig.basic.secretName`.
+For tools to use these credentials, reference the SECRET_NAME in the `authConfig.basic.secretName` definitions for each cluster that require HTTP Basic Auth.
 
 ### Authentication options
 
@@ -132,19 +126,19 @@ When a step shows `⟳`, it's waiting for your approval to proceed:
 workflow manage
 
 # Or approve directly
-workflow approve <STEP_NAME>
+workflow approve step <STEP_NAME>
 
 # Approve multiple steps matching a pattern
-workflow approve "*.metadataMigrate"
+workflow approve step "metadatamigrate.*"
 ```
 
 ## Step 9: Handle failures
 
 If a step shows `✗` (Failed):
 
-1. **Check logs** to identify the issue:
+1. **Check logs** to identify the issue (this shows all, can be scoped down too):
    ```bash
-   workflow output
+   workflow log all
    ```
 
 2. **Fix the configuration** if needed:
@@ -176,17 +170,26 @@ Configuration fields may change between versions. Always use `workflow configure
 ## Quick reference
 
 ```bash
-console --version            # Check installed version
-workflow configure sample    # View configuration schema
+console --version                 # Check installed version
+workflow configure sample         # View configuration schema
 workflow configure sample --load  # Load sample as starting point
-workflow configure edit      # Edit configuration
-workflow configure view      # Show configuration
-workflow submit              # Submit workflow (async)
-workflow manage              # Interactive TUI
-workflow status              # Show workflow status
-workflow approve <STEP>      # Approve a blocked step
-workflow stop                # Stop a running workflow
-workflow output              # View workflow logs
+workflow configure edit           # Edit configuration
+workflow configure view           # Show configuration
+workflow submit                   # Submit workflow; replaces existing workflow if needed
+workflow manage                   # Interactive TUI
+workflow status                   # Show workflow status
+workflow approve step <STEP>      # Approve a blocked migration step
+workflow approve change <NAME>    # Approve a gated config/resource change
+workflow approve retry <NAME>     # Confirm recovery after an impossible change
+workflow log all                  # View all workflow pod logs
+workflow log resource <RESOURCE>  # View logs for one migration resource
+workflow log filter --task <TASK> # View logs matching labels
+workflow show --list              # List resources with retained output artifacts
+workflow show <RESOURCE> [TASK]   # Show latest artifact output for a resource/task
+workflow show --all               # Show latest artifact outputs for all resources
+workflow reset --list             # List resettable migration resources
+workflow reset <RESOURCE>         # Delete one migration resource
+workflow reset --all              # Delete all migration resources
 ```
 
 ## Next steps
