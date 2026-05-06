@@ -169,11 +169,6 @@ workflow approve step step.a step.b step.c
 workflow approve change --all
 ```
 
-## Resetting resources
-
-Drop this after **Error recovery** or near the command reference:
-
-
 ## Resetting workflow resources
 
 Use `workflow reset` to delete migration resources when you need to clean up a failed run, rerun part of a migration, or remove workflow-created Kubernetes objects.
