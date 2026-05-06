@@ -238,7 +238,6 @@ X-Validation-Details: field-equality(solr,opensearch):PASS, doc-count(solr,opens
 |-----------|---------------|
 | **field-equality** | Deep JSON diff of responses |
 | **doc-count** | Document count matches between targets |
-| **doc-ids** | Same document IDs returned |
 | **JavaScript** | Custom validator via GraalVM |
 
 ## Hot-reload
