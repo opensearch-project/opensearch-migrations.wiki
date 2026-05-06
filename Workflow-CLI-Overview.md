@@ -117,8 +117,11 @@ workflow manage
 # View workflow progress
 workflow status
 
-# Approve manual steps if needed
-workflow approve <TASK_NAMES>
+# View output from a step (`evaluatemetadata` and `migratemetadata`)
+workflow show <RESOURCE> [TASK]
+
+# Approve manual steps or changes (if needed)
+workflow approve ...
 ```
 
 ## The `workflow manage` TUI
@@ -140,7 +143,7 @@ Certain workflow steps require manual approval before proceeding. This provides 
 
 - Before metadata migration (to verify snapshot completed correctly)
 - Before document backfill (to verify metadata migrated correctly)
-- At other critical transition points depending on your configuration
+- At other critical transition points depending on your configuration (when you re-submit with different settings)
 
 ### What approvals mean
 
@@ -153,14 +156,58 @@ An approval gate indicates the workflow has completed a phase and is waiting for
 workflow manage
 
 # Approve a specific step
-workflow approve source.target.metadataMigrate
+workflow approve step evaluatemetadata.source-target-snap1-migration-0
 
 # Approve multiple steps matching a pattern
-workflow approve "*.metadataMigrate"
+workflow approve step "evaluatemetadata.*"
 
-# Approve multiple specific steps
-workflow approve step.a step.b step.c
+# Approve changes for specific resources
+workflow approve change capturedtraffic.capture-proxy-topic
+
+# Approve multiple specific pending steps (or changes)
+workflow approve step step.a step.b step.c
+workflow approve change --all
 ```
+
+## Resetting resources
+
+Drop this after **Error recovery** or near the command reference:
+
+
+## Resetting workflow resources
+
+Use `workflow reset` to delete migration resources when you need to clean up a failed run, rerun part of a migration, or remove workflow-created Kubernetes objects.
+
+`workflow reset` only deletes resources managed by the migration workflow. It does not modify external systems such as source clusters, target clusters, or data already written to the target. If you need to fully rerun a phase such as backfill, pair reset with the appropriate cleanup commands for the target cluster.
+
+### Example reset commands
+
+```
+# List migration resources and their status
+workflow reset --list
+
+# Delete one migration resource
+workflow reset snapshotmigration.migration-0
+
+# Delete matching resources using a glob pattern
+workflow reset "snapshotmigration.*"
+
+# Delete a resource and dependent migration resources
+workflow reset snapshotmigration.migration-0 --cascade
+
+# Delete all migration resources, including proxies, which are otherwise protected from deletion
+workflow reset --all  --include-proxies
+```
+
+### Important options
+
+* `--cascade` deletes dependent migration resources too. Without it, reset stops if other resources still depend on the selected resource.
+* `--include-proxies` also deletes capture proxies. Capture proxies are protected by default so traffic endpoints are not accidentally removed.
+* `--delete-storage` deletes Kafka PVCs and orphaned PVs when resetting Kafka resources.
+* `--keep-output-artifacts` keeps retained workflow output artifacts instead of deleting their S3 prefixes.
+
+Resource names use the `type.name` form shown by `workflow reset --list`, such as `snapshotmigration.migration-0`, `kafkacluster.kafka`, or `captureproxy.proxy-0`. Tab completion is available for resource names.
+
 
 ## Error recovery
 
@@ -178,19 +225,25 @@ Identify which step failed and note the step name.
 
 ```bash
 # View all logs
-workflow output
+workflow log
 
 # View logs for a specific step using label selectors
-workflow output -l task=<task-name>
+workflow log -l task=<task-name>
 ```
 
-### 3. Fix the configuration
+### 3. Fix the issue (change the config or the resource)
+
+#### 3.a Edit the configuration
 
 If the failure was due to configuration issues:
 
 ```bash
 workflow configure edit
 ```
+
+#### 3.b Reset the resource
+
+
 
 ### 4. Resubmit
 
@@ -225,10 +278,10 @@ The workflow will restart. For document backfill, RFS checkpoints allow resuming
 | Command | Description |
 |---------|-------------|
 | `workflow manage` | Interactive TUI: approve steps, view logs, monitor progress |
-| `workflow approve <step>` | Approve a single step that is currently blocked |
-| `workflow approve "*.pattern"` | Approve all matching steps (glob pattern) |
-| `workflow approve a b c` | Approve multiple steps |
-| `workflow stop` | Stop a running workflow |
+| `workflow approve step` | Approve a step that is blocked |
+| `workflow approve change` | Approve a change to a resource blocked |
+| `workflow approve retry`  | Approve an INCOMPATIBLE change to a resource, but only after the resource has been reset |
+| `workflow reset` | Delete a reset so that the next `workflow submit` will recreate, causing the appropriate tasks to rerun |
 
 ### Monitoring commands
 
@@ -246,8 +299,7 @@ Label selectors for `workflow output` use tab-completion to discover available k
 | Command | Description |
 |---------|-------------|
 | `workflow --help` | Show general help |
-| `workflow configure --help` | Show configure subcommand help |
-| `workflow -vv status` | Enable verbose logging |
+| `workflow SUBCOMMAND... --help` | Show configure subcommand help.  Works for every subcommand |
 
 ## Benefits
 
@@ -271,13 +323,6 @@ Label selectors for `workflow output` use tab-completion to discover available k
 - Resource limits and requests
 - Integration with Kubernetes ecosystem
 - Scalable execution
-
-## Limitations
-
-- Limited to backfill migrations (no live capture/replay)
-- Requires Kubernetes deployment
-- Requires Argo Workflows installation
-- Configuration changes require workflow resubmission
 
 ## Next steps
 
