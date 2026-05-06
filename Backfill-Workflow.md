@@ -93,7 +93,7 @@ Run representative queries against the target to verify data integrity.
 
 2. View logs for the failed step:
    ```bash
-   workflow output
+   workflow log
    ```
 
 3. Fix the underlying issue (configuration, permissions, cluster health, etc.)
@@ -163,8 +163,9 @@ workflow manage
 # Check workflow status
 workflow status
 
-# Stream logs (use tab-completion on -l to discover available label filters)
-workflow output --follow
+# Stream logs (either command works)
+workflow log resource snapshotmigration.source-target-snap1-migration-0 --follow
+workflow log filter --follow --source source --target target --from-snapshot-migration migration-0
 ```
 
 ## Next steps
