@@ -238,7 +238,6 @@ X-Validation-Details: field-equality(solr,opensearch):PASS, doc-count(solr,opens
 |-----------|---------------|
 | **field-equality** | Deep JSON diff of responses |
 | **doc-count** | Document count matches between targets |
-| **JavaScript** | Custom validator via GraalVM |
 
 ## Hot-reload
 
@@ -250,13 +249,7 @@ The shim automatically discovers and applies `solrconfig.xml` request handler de
 
 ## Known limitations
 
-| Shortcode | Summary |
-|-----------|---------|
-| TERMS-OFFSET | OpenSearch `terms` aggregation has no `offset` — shim over-fetches, clients must trim leading buckets |
-| DATE-RANGE-GAP | Multi-unit gaps like `+2MONTHS` approximated using fixed intervals (30 days/month, 365 days/year) |
-| CURSOR-UNIQUEKEY | Cursor pagination assumes `id` as Solr `uniqueKey` field |
-| CURSOR-REPLAY | Offline traffic replay with `cursorMark` tokens not supported (live proxy works correctly) |
-| SOLRCONFIG-REPLAYER | Traffic replayer requires manual solrConfig in bindingsObject |
+For the full list of known limitations, workarounds, and residual impact details, see [LIMITATIONS.md](https://github.com/opensearch-project/opensearch-migrations/blob/main/TrafficCapture/SolrTransformations/docs/LIMITATIONS.md).
 
 A race condition in dual-target mode where both targets shared a mutable request map was fixed in version 2.9.0. Ensure you are running 2.9.0 or later if using dual-target mode.
 
